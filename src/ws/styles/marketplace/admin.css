@@ -7,7 +7,6 @@
 .ws-case-sla { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cx-s-2); color: var(--cx-text-2); font-size: var(--cx-small); }
 .ws-admin-signin { width: min(100%, 520px); }
 .ws-staff-list { display: grid; gap: var(--cx-s-2); width: 100%; margin: 0; padding: 0; list-style: none; }
-.ws-staff-list .ws-choice { width: 100%; color: var(--cx-text); font: inherit; text-align: start; }
 .ws-staff-list svg { flex: none; width: var(--cx-s-6); height: var(--cx-s-6); color: var(--cx-ember-text); }
 .ws-admin-who { display: grid; gap: var(--cx-s-2); margin-top: var(--cx-s-4); padding-top: var(--cx-s-4); border-top: 1px solid var(--cx-hairline); }
 .ws-admin-who > span { display: grid; }

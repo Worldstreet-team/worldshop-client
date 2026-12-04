@@ -15,8 +15,8 @@ export function Field({ label, htmlFor, hint, error, children, className }: {
       <div className="flex flex-col gap-stack-xs">
         {htmlFor ? <Label htmlFor={htmlFor}>{label}</Label> : <span className="type-label">{label}</span>}
         {children}
-        {hint && <p className="type-caption text-fg-muted">{hint}</p>}
-        {error && <p role="alert" className="type-caption text-error-text">{error}</p>}
+        {hint && <p id={htmlFor && `${htmlFor}-hint`} className="type-caption text-fg-muted">{hint}</p>}
+        {error && <p id={htmlFor && `${htmlFor}-error`} role="alert" className="type-caption text-error-text">{error}</p>}
       </div>
     </div>
   );

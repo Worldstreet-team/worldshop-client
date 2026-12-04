@@ -2,11 +2,14 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
-import { StoreIcon, WarningIcon } from "@ws/components/icons";
-import { buttonClass } from "@ws/components/ui";
-import { signIn, useSession } from "@ws/features/auth/session";
+import { Shop, Warning } from "reicon-react";
+import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/app/alert";
+import { Spinner } from "@/components/app/spinner";
+import { EmptyState } from "@/features/marketplace/EmptyState";
 import { storeService } from "@/features/stores/api";
 import { toApiError } from "@/shared/lib/api";
+import { signIn, useSession } from "@ws/features/auth/session";
 
 /*
  * VendorRoute's rules in the WorldStore UI. Owning a store is what makes someone a
@@ -25,47 +28,32 @@ export function SellerGate({ children }: { children: ReactNode }) {
     staleTime: 60_000,
   });
 
-  if (!loaded || (signedIn && store.isPending)) return <p className="ws-sell-loading" role="status">Loading your shop…</p>;
+  if (!loaded || (signedIn && store.isPending)) return <Spinner label="Loading your shop…" className="py-section" />;
   if (!signedIn)
     return (
-      <section className="ws-sell-empty">
-        <StoreIcon />
-        <h1>Seller Hub</h1>
-        <p>Sign in to manage your shop, drafts and listings.</p>
-        <button type="button" className={buttonClass({})} onClick={signIn}>
-          Sign in
-        </button>
-      </section>
+      <EmptyState level="h1" icon={<Shop />} title="Seller Hub" action={<Button type="button" onClick={signIn}>Sign in</Button>}>
+        Sign in to manage your shop, drafts and listings.
+      </EmptyState>
     );
   if (store.isError) {
     if (toApiError(store.error, "").statusCode === 404) return <Navigate to="/vendor/register" replace />;
     return (
-      <section className="ws-sell-empty">
-        <WarningIcon />
-        <h1>We couldn't confirm your shop</h1>
-        <p>Check your connection and try again. This isn't the same as not having a shop.</p>
-        <button type="button" className={buttonClass({})} onClick={() => void store.refetch()}>
-          Try again
-        </button>
-      </section>
+      <EmptyState level="h1" icon={<Warning />} title="We couldn't confirm your shop" action={<Button type="button" onClick={() => void store.refetch()}>Try again</Button>}>
+        Check your connection and try again. This isn&apos;t the same as not having a shop.
+      </EmptyState>
     );
   }
   if (store.data?.status === "BANNED")
     return (
-      <section className="ws-sell-empty">
-        <WarningIcon />
-        <h1>Your shop is banned</h1>
-        <p>Contact support if you think this is a mistake.</p>
-      </section>
+      <EmptyState level="h1" icon={<Warning />} title="Your shop is banned">
+        Contact support if you think this is a mistake.
+      </EmptyState>
     );
   return (
     <>
       {/* Suspended sellers keep read-only access; this is what tells them why nothing saves. */}
       {store.data?.status === "SUSPENDED" && (
-        <p className="ws-sell-alert" role="status">
-          <WarningIcon />
-          Your shop is suspended and hidden from buyers. You can look around, but changes won't save. Contact support.
-        </p>
+        <Alert tone="info">Your shop is suspended and hidden from buyers. You can look around, but changes won&apos;t save. Contact support.</Alert>
       )}
       {children}
     </>

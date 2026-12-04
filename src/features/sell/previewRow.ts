@@ -1,0 +1,60 @@
+import type { VendorDashboard } from '@/features/stores/api';
+import type { Row } from '@ws/lib/data/api';
+import type { Editor } from './model';
+
+/** The editor's state as the API row a buyer's card is drawn from. */
+export function previewRow(ed: Editor, store: VendorDashboard['store'] | undefined, now: number): Row {
+  const at = new Date(now).toISOString();
+  return {
+    id: ed.listing?.id ?? 'draft',
+    slug: ed.listing?.slug ?? 'draft',
+    name: ed.name.trim() || 'Your title appears here',
+    description: ed.description,
+    shortDesc: null,
+    categoryId: null,
+    priceType: ed.priceType,
+    basePrice: ed.basePrice === '' ? null : Number(ed.basePrice),
+    maxPrice: ed.maxPrice === '' ? null : Number(ed.maxPrice),
+    compareAtPrice: ed.priceType === 'FIXED' && ed.onDeal && ed.compareAtPrice ? Number(ed.compareAtPrice) : null,
+    isNegotiable: ed.isNegotiable,
+    condition: ed.condition || null,
+    brand: null,
+    material: null,
+    tags: [],
+    images: ed.images,
+    attributes: ed.attributes,
+    customFields: ed.customFields,
+    variants: ed.variants,
+    status: 'PUBLISHED',
+    publishedAt: at,
+    country: ed.country,
+    state: ed.state || null,
+    city: ed.city || null,
+    viewCount: 0,
+    inquiryCount: 0,
+    updatedAt: at,
+    store: {
+      id: store?.id ?? 'me',
+      name: store?.name ?? 'Your shop',
+      slug: store?.slug ?? 'your-shop',
+      description: null,
+      logo: store?.logo ?? null,
+      banner: null,
+      phone: null,
+      whatsapp: null,
+      website: null,
+      country: store?.country ?? ed.country,
+      state: store?.state ?? ed.state,
+      city: store?.city ?? null,
+      address: null,
+      status: store?.status ?? 'ACTIVE',
+      verificationTier: store?.verificationTier ?? 'NONE',
+      avgRating: 0,
+      reviewCount: 0,
+      listingCount: 0,
+      responseRate: null,
+      avgResponseMins: null,
+      createdAt: at,
+    },
+  };
+}

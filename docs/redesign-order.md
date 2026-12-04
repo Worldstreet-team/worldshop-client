@@ -22,7 +22,7 @@ loading, empty and error states, and works at 390px and 1280px.
 | 13 | Help and legal | `/help/*`, `/terms`, `/privacy`, `/cookies`, `/safety-tips` | Done |
 | 14 | Not found and error screens | `*` | Done |
 | 15 | Open a store or a mall | `/vendor/register`, `/mall/register` | Done |
-| 16 | Sell wizard | `/sell/:id` | |
+| 16 | Sell wizard | `/sell/:id` | Done |
 | 17 | Seller Hub | `/vendor`, `/vendor/listings` | |
 | 18 | Shop settings and reviews | `/vendor/settings`, `/vendor/reviews` | |
 | 19 | Mall console | `/mall/*` | |
