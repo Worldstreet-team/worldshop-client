@@ -120,6 +120,9 @@ function toSeller(s: PublicStore): SellerProfile {
     joined_at: joined ?? new Date(0).toISOString(),
     show_watchers: false,
     logo: s.logo ?? undefined,
+    phone: s.phone ?? undefined,
+    whatsapp: s.whatsapp ?? undefined,
+    website: s.website ?? undefined,
   };
 }
 

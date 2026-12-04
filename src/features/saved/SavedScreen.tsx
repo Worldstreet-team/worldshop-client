@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, SearchNormal, Shop, Trash } from 'reicon-react';
+import { Heart, SearchNormal, Trash } from 'reicon-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Skeleton } from '@/components/app/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toast';
 import { EmptyState } from '@/features/marketplace/EmptyState';
 import { ListingTile } from '@/features/marketplace/ListingTile';
+import { FollowedShops } from '@/features/saved/FollowedShops';
 import { useSpaLinks } from '@/features/shell/useSpaLinks';
 import { rules } from '@ws/config/marketplace-rules';
 import { searchTotal } from '@ws/features/alerts/AlertsWatcher';
@@ -37,11 +38,7 @@ export function SavedScreen({ tab, anchor }: { tab: SavedTab; anchor: Anchor }) 
           <TabsTrigger value="searches">Searches</TabsTrigger>
         </TabsList>
         <TabsContent value="listings"><Listings anchor={anchor} /></TabsContent>
-        <TabsContent value="sellers">
-          <EmptyState icon={<Shop />} title="No sellers saved yet">
-            Following a seller comes with shop pages, in Phase 3 of the build. You&apos;ll see their new listings here.
-          </EmptyState>
-        </TabsContent>
+        <TabsContent value="sellers"><FollowedShops /></TabsContent>
         <TabsContent value="searches"><Searches /></TabsContent>
       </Tabs>
     </div>

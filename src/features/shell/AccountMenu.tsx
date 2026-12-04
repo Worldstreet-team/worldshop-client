@@ -2,6 +2,7 @@ import { DropdownMenu } from 'radix-ui';
 import { ChevronDown, User } from 'reicon-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { WalletBalance } from '@/features/wallet/WalletBalance';
 import { requestSignIn, signOut, useSession } from '@ws/features/auth/session';
 import { ACCOUNT_PLACES } from './accountPlaces';
 
@@ -26,6 +27,7 @@ export function AccountMenu() {
               <DropdownMenu.Item asChild className={ITEM}><a href="/auth/register">Register</a></DropdownMenu.Item>
             </>
           )}
+          {signedIn && <WalletBalance className={ITEM} />}
           {ACCOUNT_PLACES.map((place) => (
             <DropdownMenu.Item key={place.href} asChild className={ITEM}>
               <Link to={place.href}>{place.label}</Link>

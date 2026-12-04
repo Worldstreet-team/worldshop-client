@@ -74,6 +74,10 @@ export type SellerProfile = {
   reply_hours?: number;
   /** The shop's own logo, where it has one. */
   logo?: string;
+  /** How the shop can be reached outside the chat, where it says. */
+  phone?: string;
+  whatsapp?: string;
+  website?: string;
   joined_at: ISODateTime;
   /** Show the watcher count publicly once over the threshold (R-025). */
   show_watchers: boolean;

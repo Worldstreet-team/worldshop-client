@@ -4,7 +4,6 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useVoiceAgent } from '@/features/voice/hooks/useVoiceAgent';
 import type { VoiceAgentState } from '@/features/voice/voiceAgent';
 
-// not mounted on any screen yet
 const STATE_LABELS: Record<VoiceAgentState, string> = {
   idle: 'Start voice assistant',
   connecting: 'Connecting voice assistant',

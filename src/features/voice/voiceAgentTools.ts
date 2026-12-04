@@ -13,7 +13,7 @@ const NAVIGATION_MAP: Record<string, string> = {
   shop: '/listings',
   browse: '/listings',
   marketplace: '/listings',
-  categories: '/listings',
+  categories: '/categories',
   saved: '/saved',
   'saved items': '/saved',
   'saved listings': '/saved',
@@ -63,7 +63,7 @@ export const voiceToolDefinitions: VoiceToolDefinition[] = [
         page: {
           type: 'string',
           description:
-            'The page to navigate to. Examples: "home", "products", "categories", "cart", "checkout", "orders", "profile", "wishlist", "addresses", "downloads".',
+            'The page to navigate to. Examples: "home", "products", "categories", "saved", "messages", "profile", "sell".',
         },
       },
       required: ['page'],
@@ -120,7 +120,7 @@ export function createVoiceToolHandlers(navigate: NavigateFn): Record<string, Vo
         return `Navigated to ${match[0]}.`;
       }
 
-      return `I don't know how to get to "${page}". You can ask me to go to: home, products, categories, cart, checkout, orders, profile, wishlist, or addresses.`;
+      return `I don't know how to get to "${page}". You can ask me to go to: home, products, categories, saved, messages, profile, or sell.`;
     },
   };
 }

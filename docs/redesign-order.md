@@ -31,21 +31,18 @@ loading, empty and error states, and works at 390px and 1280px.
 Open question affecting copy on several screens: the pages say WorldStore holds money
 until delivery, but there is no checkout or payment. The copy is unchanged until decided.
 
-## Not on any screen
+## Features outside the screen list
 
-Features with working code that no screen shows. Nothing here was reachable when the
-redesign started.
+Features with working code that no screen showed when the redesign started.
 
-Rebuilt on the design system, waiting to be placed:
+Now on screens (candidates for the component library):
 
-| Piece | File |
-|---|---|
-| Voice assistant button | `src/features/voice/components/VoiceButton.tsx` |
-| Follow a store | `src/features/stores/components/FollowButton.tsx` |
-| Store phone, WhatsApp and website links | `src/features/stores/components/StoreContacts.tsx` |
-| Wallet balance | `src/features/wallet/WalletBalance.tsx` |
-
-These four are candidates for the component library.
+| Piece | File | Where |
+|---|---|---|
+| Voice assistant button | `src/features/voice/components/VoiceButton.tsx` | shop pages, local development only |
+| Follow a shop | `src/features/stores/components/FollowButton.tsx` | shop page, Saved > Sellers |
+| Shop phone, WhatsApp and website links | `src/features/stores/components/StoreContacts.tsx` | shop page, About |
+| Wallet balance | `src/features/wallet/WalletBalance.tsx` | account menu |
 
 Logic kept, screen code removed (old versions are in git before the step 20 commit):
 

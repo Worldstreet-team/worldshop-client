@@ -11,6 +11,8 @@ import { ResultItem } from '@/features/marketplace/ResultItem';
 import { replyTime } from '@/features/marketplace/replyTime';
 import { SellerBadges } from '@/features/marketplace/SellerBadges';
 import { useSpaLinks } from '@/features/shell/useSpaLinks';
+import { FollowButton } from '@/features/stores/components/FollowButton';
+import { StoreContacts } from '@/features/stores/components/StoreContacts';
 import { rules } from '@ws/config/marketplace-rules';
 import type { Anchor } from '@ws/lib/areas';
 import { ESCROW } from '@ws/lib/copy/escrow';
@@ -68,9 +70,12 @@ export function StoreScreen({ seller, initial, items, anchor, reviews, titles, d
             ].filter(Boolean).join(' · ')}
           </p>
         </div>
-        <Button asChild variant="secondary" className="max-sm:w-full">
-          <Link to={`/inbox?seller=${seller.handle}`}><Comment />Message seller</Link>
-        </Button>
+        <div className="flex gap-stack-sm max-sm:w-full">
+          <FollowButton storeId={seller.id} storeName={seller.shop_name} className="max-sm:flex-1" />
+          <Button asChild variant="secondary" className="max-sm:flex-1">
+            <Link to={`/inbox?seller=${seller.handle}`}><Comment />Message seller</Link>
+          </Button>
+        </div>
       </header>
 
       <Tabs value={tab} onValueChange={choose}>
@@ -115,6 +120,7 @@ export function StoreScreen({ seller, initial, items, anchor, reviews, titles, d
               </div>
             ))}
           </dl>
+          <StoreContacts storeName={seller.shop_name} phone={seller.phone} whatsapp={seller.whatsapp} website={seller.website} />
           {dimensions && <DetailedRatings dimensions={dimensions} count={reviews.length} />}
           <p className="text-fg-muted">{ESCROW.strip}</p>
         </TabsContent>

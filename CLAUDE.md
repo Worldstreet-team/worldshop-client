@@ -86,7 +86,7 @@ put a secret in any of them. `.env.example` documents all of them.
 | `VITE_CLERK_PUBLISHABLE_KEY` | **Required** — `src/main.tsx` throws at boot without it |
 | `VITE_API_BASE_URL` | Falls back to `http://localhost:3000/api` |
 | `VITE_AUTH_SERVICE_URL` / `VITE_LOGIN_URL` / `VITE_REGISTER_URL` | Legacy external-auth redirects |
-| `VITE_OPENAI_API_KEY` | Voice agent. `VoiceButton` is not mounted on any screen |
+| `VITE_OPENAI_API_KEY` | Voice agent. `VoiceButton` shows only in `npm run dev` with this set: the browser sends the key to OpenAI, so a build must not carry it |
 
 Note: `.env` is **tracked by git**. Put local values in `.env.local` (gitignored, and Vite
 loads it after `.env` so it wins).

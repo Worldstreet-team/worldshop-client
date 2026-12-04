@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Outlet, ScrollRestoration, useNavigate } from "react-router-dom";
 import { ScrollState } from "@ws/components/three/ScrollState";
@@ -13,6 +13,10 @@ import { ShopHeader } from "@/features/shell/ShopHeader";
 import { SkipLinks } from "@/features/shell/SkipLinks";
 import { navCategories } from "@ws/features/shell/categories";
 import { repos } from "@ws/lib/data";
+
+// The voice agent calls OpenAI from the browser, which puts the key in the page's code.
+// Local development only, until a server can hand out short-lived keys.
+const VoiceButton = import.meta.env.DEV && import.meta.env.VITE_OPENAI_API_KEY ? lazy(() => import("@/features/voice/components/VoiceButton")) : null;
 
 /*
  * app/layout.tsx as a react-router layout. The reference awaited its header data on
@@ -53,6 +57,11 @@ export default function RootLayout() {
       </div>
       <CompareTray />
       <Toasts />
+      {VoiceButton && (
+        <Suspense fallback={null}>
+          <VoiceButton />
+        </Suspense>
+      )}
       <SignInSheet />
       <AlertsWatcher />
       <ScrollState />

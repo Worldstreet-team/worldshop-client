@@ -1,6 +1,5 @@
 import { Button } from '@/components/ui/button';
 
-// not mounted on any screen yet
 type Props = { storeName: string; phone?: string | null; whatsapp?: string | null; website?: string | null };
 
 export function StoreContacts({ storeName, phone, whatsapp, website }: Props) {

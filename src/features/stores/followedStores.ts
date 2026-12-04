@@ -46,6 +46,10 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l);
 };
 
+export function useFollowedIds() {
+  return useSyncExternalStore(subscribe, read);
+}
+
 export function useFollowing(storeId: string) {
   const following = useSyncExternalStore(subscribe, () => read().includes(storeId));
   const toggle = () => {
