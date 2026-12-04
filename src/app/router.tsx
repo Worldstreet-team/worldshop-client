@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, RouterProvider, Outlet, Navigate, useParams } from 'react-router-dom';
 import WsRootLayout from '@ws/app/RootLayout';
-import WsShopLayout, { LegacyPanel } from '@ws/app/ShopLayout';
+import WsShopLayout from '@ws/app/ShopLayout';
 import { WsSellerLayout, WsVendorLayout, wsNotFoundRoute, wsSellRoute, wsShopRoutes, wsVendorRoutes } from '@ws/app/routes';
 import { useOldShell } from '@ws/compat/useOldShell';
 import { BrowseRedirect, CategoryRedirect, ListingRedirect, SellerRedirect } from '@ws/app/redirects';
@@ -150,17 +150,8 @@ const router = createBrowserRouter([
             element: <WsVendorLayout />,
             children: [
               ...wsVendorRoutes,
-              // Shop settings and reviews keep their pages, inside the hub.
-              {
-                path: 'settings',
-                element: <LegacyPanel title="Shop settings" />,
-                children: [{ index: true, element: <SuspenseWrapper><VendorSettings /></SuspenseWrapper> }],
-              },
-              {
-                path: 'reviews',
-                element: <LegacyPanel title="Reviews" />,
-                children: [{ index: true, element: <SuspenseWrapper><VendorReviews /></SuspenseWrapper> }],
-              },
+              { path: 'settings', element: <SuspenseWrapper><VendorSettings /></SuspenseWrapper> },
+              { path: 'reviews', element: <SuspenseWrapper><VendorReviews /></SuspenseWrapper> },
               { path: 'messages', element: <InboxRedirect seller /> },
               { path: 'products', element: <Navigate to="/vendor/listings" replace /> },
               { path: 'products/new', element: <Navigate to="/sell/new" replace /> },

@@ -1,6 +1,12 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
+import { Alert } from '@/components/app/alert';
+import { Dialog } from '@/components/app/dialog';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Textarea } from '@/components/ui/textarea';
 import {
   reportService,
   REASONS_BY_TARGET,
@@ -42,6 +48,7 @@ export default function ReportButton({
   /** Shown in the dialog so it is obvious what is being reported. */
   targetName?: string;
 }) {
+  const id = useId();
   const { isSignedIn } = useAuth();
   const navigate = useNavigate();
   const addToast = useUIStore((s) => s.addToast);
@@ -106,93 +113,59 @@ export default function ReportButton({
 
   return (
     <>
-      <button type="button" onClick={openDialog} className="ws-btn ws-btn--link ws-caption">
+      <Button type="button" variant="link" size="sm" onClick={openDialog}>
         {label}
-      </button>
+      </Button>
 
       {open && (
-        <div
-          className="ws ws-scrim"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Report this ${noun}`}
-          onClick={close}
-        >
-          <div className="ws-modal" onClick={(e) => e.stopPropagation()}>
-            {done ? (
-              <>
-                <div className="ws-modal__head">
-                  <h3 className="ws-modal__title">Report received</h3>
-                </div>
-                <p className="ws-modal__body">
-                  Thanks for flagging this. Our team reviews reports and takes
-                  action where needed — we will not always be able to tell you
-                  the outcome.
-                </p>
-                <div className="ws-modal__foot">
-                  <button className="ws-btn ws-btn--primary" onClick={close}>Close</button>
-                </div>
-              </>
-            ) : (
-              <form onSubmit={submit} className="ws-stack">
-                <div className="ws-modal__head">
-                  <div>
-                    <h3 className="ws-modal__title">Report this {noun}</h3>
-                    {targetName && <p className="ws-caption ws-muted">{targetName}</p>}
-                  </div>
-                </div>
+        <Dialog title={done ? 'Report received' : `Report this ${noun}`} onClose={close}>
+          {done ? (
+            <>
+              <p className="type-body-sm text-fg-secondary">
+                Thanks for flagging this. Our team reviews reports and takes
+                action where needed — we will not always be able to tell you
+                the outcome.
+              </p>
+              <Button type="button" className="self-end" onClick={close}>Close</Button>
+            </>
+          ) : (
+            <form onSubmit={submit} className="flex flex-col gap-stack-md">
+              {targetName && <p className="type-caption text-fg-muted">{targetName}</p>}
+              {error && <Alert tone="error">{error}</Alert>}
 
-                {error && (
-                  <div className="ws-alert" role="alert">
-                    <span>{error}</span>
-                  </div>
-                )}
+              <fieldset className="flex flex-col gap-stack-sm">
+                <legend className="mb-stack-sm type-label">What is wrong with it?</legend>
+                <RadioGroup value={reason} onValueChange={(v) => setReason(v as ReportReason)}>
+                  {reasons.map((r) => (
+                    <div key={r.value} className="flex items-center gap-stack-sm">
+                      <RadioGroupItem id={`${id}-${r.value}`} value={r.value} />
+                      <Label htmlFor={`${id}-${r.value}`}>{r.label}</Label>
+                    </div>
+                  ))}
+                </RadioGroup>
+              </fieldset>
 
-                <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
-                  <legend className="ws-formfield__label" style={{ marginBottom: 'var(--ws-space-2)' }}>
-                    What is wrong with it?
-                  </legend>
-                  <div className="ws-stack">
-                    {reasons.map((r) => (
-                      <label key={r.value} className="ws-check">
-                        <input
-                          type="radio"
-                          name="reason"
-                          className="ws-check__input"
-                          value={r.value}
-                          checked={reason === r.value}
-                          onChange={() => setReason(r.value)}
-                        />
-                        <span className="ws-check__label">{r.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
+              <Textarea
+                rows={3}
+                aria-label="More detail (optional)"
+                placeholder="Anything else that would help us look into it (optional)"
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
+                maxLength={1000}
+              />
 
-                <textarea
-                  className="ws-textarea"
-                  rows={3}
-                  placeholder="Anything else that would help us look into it (optional)"
-                  value={details}
-                  onChange={(e) => setDetails(e.target.value)}
-                  maxLength={1000}
-                />
+              <p className="type-caption text-fg-muted">
+                Reports are not anonymous to WorldStore, but the seller is not
+                told who reported them.
+              </p>
 
-                <p className="ws-caption ws-subtle">
-                  Reports are not anonymous to WorldStore, but the seller is not
-                  told who reported them.
-                </p>
-
-                <div className="ws-modal__foot">
-                  <button type="button" className="ws-btn ws-btn--ghost" onClick={close}>Cancel</button>
-                  <button type="submit" className="ws-btn ws-btn--primary" disabled={submitting}>
-                    {submitting ? 'Submitting…' : 'Submit report'}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
+              <div className="flex justify-end gap-stack-sm">
+                <Button type="button" variant="ghost" onClick={close}>Cancel</Button>
+                <Button type="submit" disabled={submitting}>{submitting ? 'Submitting…' : 'Submit report'}</Button>
+              </div>
+            </form>
+          )}
+        </Dialog>
       )}
     </>
   );

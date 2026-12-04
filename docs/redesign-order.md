@@ -24,7 +24,7 @@ loading, empty and error states, and works at 390px and 1280px.
 | 15 | Open a store or a mall | `/vendor/register`, `/mall/register` | Done |
 | 16 | Sell wizard | `/sell/:id` | Done |
 | 17 | Seller Hub | `/vendor`, `/vendor/listings` | Done |
-| 18 | Shop settings and reviews | `/vendor/settings`, `/vendor/reviews` | |
+| 18 | Shop settings and reviews | `/vendor/settings`, `/vendor/reviews` | Done |
 | 19 | Mall console | `/mall/*` | |
 | 20 | Remove the old design system | `src/ws` styles and icons, `src/styles`, lucide | |
 

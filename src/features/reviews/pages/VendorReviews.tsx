@@ -1,11 +1,17 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import {
-  BadgeCheck, ChevronLeft, ChevronRight, MessageSquareText, Star, ThumbsDown, ThumbsUp,
-} from 'lucide-react';
-import {
-  VendorBadge, VendorPage, VendorPageHead, VendorStat,
-} from '@/features/stores/components/vendor/VendorPage';
+import { ChevronLeft, Star } from 'reicon-react';
+import { Skeleton } from '@/components/app/skeleton';
+import { Stat, Stats } from '@/components/app/stat';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Rating } from '@/components/ui/rating';
+import { Textarea } from '@/components/ui/textarea';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { EmptyState } from '@/features/marketplace/EmptyState';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { listingPath } from '@ws/lib/data/repo';
 import {
   marketplaceReviewService,
   type MarketplaceReview,
@@ -42,19 +48,6 @@ const formatDate = (iso: string) => {
   return `${d.getDate()} ${MONTH.format(d)} ${d.getFullYear()}`;
 };
 
-const Stars = ({ value }: { value: number }) => (
-  <span className="ws-rating" aria-label={`${value} out of 5`}>
-    {Array.from({ length: 5 }, (_, i) => (
-      <Star
-        key={i}
-        size={14}
-        aria-hidden
-        style={i < value ? undefined : { color: 'var(--ws-bg-track)', fill: 'var(--ws-bg-track)' }}
-      />
-    ))}
-  </span>
-);
-
 export default function VendorReviews() {
   const [reviews, setReviews] = useState<MarketplaceReview[]>([]);
   const [summary, setSummary] = useState<ReviewSummary | null>(null);
@@ -74,6 +67,7 @@ export default function VendorReviews() {
   const [saving, setSaving] = useState(false);
 
   const addToast = useUIStore((s) => s.addToast);
+  usePageTitle('Reviews · Seller Hub');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -131,191 +125,143 @@ export default function VendorReviews() {
   const unrepliedCount = reviews.filter((r) => !r.vendorReply).length;
 
   return (
-    <VendorPage>
-      <VendorPageHead
-        title="Reviews"
-        description="Buyers can only review you after messaging you, and reviews show as verified once you have replied to that message."
-      />
+    <div className="flex max-w-3xl flex-col gap-stack-lg">
+      <header>
+        <h1 className="type-heading-1">Reviews</h1>
+        <p className="type-body-sm text-fg-muted">
+          Buyers can only review you after messaging you, and reviews show as verified once you have replied to that message.
+        </p>
+      </header>
 
       {summary && total > 0 && (
-        <section aria-label="Review summary" className="ws-vxstats ws-vxreviews__stats">
-          <VendorStat label="Average rating" value={summary.averageRating.toFixed(1)} detail="Out of 5" icon={Star} />
-          <VendorStat label="Total reviews" value={summary.reviewCount} icon={MessageSquareText} />
-          <VendorStat label="5-star" value={summary.distribution['5'] ?? 0} icon={ThumbsUp} />
-          <VendorStat label="1-star" value={summary.distribution['1'] ?? 0} icon={ThumbsDown} />
+        <section aria-label="Review summary">
+          <Stats>
+            <Stat label="Average rating" value={summary.averageRating.toFixed(1)} note="Out of 5" />
+            <Stat label="Total reviews" value={summary.reviewCount} />
+            <Stat label="5-star" value={summary.distribution['5'] ?? 0} />
+            <Stat label="1-star" value={summary.distribution['1'] ?? 0} />
+          </Stats>
         </section>
       )}
 
-      {total > 0 && (
-        <div className="ws-vxreviews__bar">
-          <div className="ws-segmented" role="group" aria-label="Which reviews">
-            <button
-              type="button"
-              aria-pressed={!unrepliedOnly}
-              className={`ws-segmented__btn${!unrepliedOnly ? ' is-active' : ''}`}
-              onClick={() => { setUnrepliedOnly(false); setPage(1); }}
-            >
-              All
-            </button>
-            <button
-              type="button"
-              aria-pressed={unrepliedOnly}
-              className={`ws-segmented__btn${unrepliedOnly ? ' is-active' : ''}`}
-              onClick={() => { setUnrepliedOnly(true); setPage(1); }}
-            >
-              Needs a reply
-              {!unrepliedOnly && unrepliedCount > 0 && (
-                <span className="ws-pill__count ws-num">{unrepliedCount}</span>
-              )}
-            </button>
-          </div>
-        </div>
+      {/* Stays up when the filter is empty, or there would be no way back to All. */}
+      {(total > 0 || unrepliedOnly) && (
+        <ToggleGroup
+          type="single"
+          aria-label="Which reviews"
+          className="self-start"
+          value={unrepliedOnly ? 'unreplied' : 'all'}
+          onValueChange={(v) => {
+            if (!v) return;
+            setUnrepliedOnly(v === 'unreplied');
+            setPage(1);
+          }}
+        >
+          <ToggleGroupItem value="all">All</ToggleGroupItem>
+          <ToggleGroupItem value="unreplied">
+            Needs a reply
+            {!unrepliedOnly && unrepliedCount > 0 && <span className="tabular-nums text-fg-muted">{unrepliedCount}</span>}
+          </ToggleGroupItem>
+        </ToggleGroup>
       )}
 
       {loading ? (
-        <div className="ws-vxreviews__list">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="ws-skeleton" style={{ height: 120, borderRadius: 'var(--ws-radius-lg)' }} />
-          ))}
+        <div role="status" aria-label="Loading reviews" className="flex flex-col gap-stack-md">
+          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-28" />)}
         </div>
       ) : reviews.length === 0 ? (
-        <div className="ws-cxempty">
-          <div className="ws-cxempty__inner">
-            <span className="ws-cxempty__icon"><Star size={20} aria-hidden /></span>
-            <p className="ws-cxempty__title">{unrepliedOnly ? 'Nothing waiting' : 'No reviews yet'}</p>
-            <p className="ws-cxempty__body">
-              {unrepliedOnly
-                ? 'You have replied to every review.'
-                : 'They come from buyers who have messaged you, so answering your messages is what leads to reviews.'}
-            </p>
-            {!unrepliedOnly && (
-              <div className="ws-cxempty__action">
-                <Link to="/vendor/messages" className="ws-ldbtn ws-ldbtn--xs ws-ldbtn--primary">Go to messages</Link>
-              </div>
-            )}
-          </div>
-        </div>
+        <EmptyState
+          icon={<Star />}
+          title={unrepliedOnly ? 'Nothing waiting' : 'No reviews yet'}
+          action={!unrepliedOnly && <Button asChild><Link to="/inbox?as=seller">Go to messages</Link></Button>}
+        >
+          {unrepliedOnly
+            ? 'You have replied to every review.'
+            : 'They come from buyers who have messaged you, so answering your messages is what leads to reviews.'}
+        </EmptyState>
       ) : (
-        <div className="ws-vxreviews__list">
+        <ul className="flex flex-col gap-section">
           {reviews.map((r) => (
-            <article key={r.id} className="ws-vxcard ws-vxcard--pad ws-vxreview">
-              <header className="ws-vxreview__head">
-                <span className="ws-vxavatar ws-vxavatar--md" aria-hidden>
-                  {initialsOf(r.userName)}
-                </span>
-                <div className="ws-vxreview__who">
-                  <p>
-                    <strong>{r.userName}</strong>
-                    {r.isVerified && (
-                      <VendorBadge tone="success" icon={BadgeCheck}>Contacted you</VendorBadge>
-                    )}
-                    {r.status === 'FLAGGED' && <VendorBadge tone="pending">Reported, under review</VendorBadge>}
-                  </p>
-                  <p className="ws-vxreview__meta">
-                    <Stars value={r.rating} />
-                    <time dateTime={r.createdAt.slice(0, 10)}>{formatDate(r.createdAt)}</time>
-                    {r.product && (
-                      <>
-                        {' · on '}
-                        <Link to={`/listings/${r.product.slug}`}>{r.product.name}</Link>
-                      </>
-                    )}
-                  </p>
-                </div>
-              </header>
-
-              {r.title && <h3 className="ws-vxreview__title">{r.title}</h3>}
-              <p className="ws-vxreview__body">{r.comment}</p>
-
-              {/* ── The reply ── */}
-              {replyingTo === r.id ? (
-                <div className="ws-vxreview__compose">
-                  <textarea
-                    className="ws-vxinput ws-vxinput--area"
-                    rows={3}
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    maxLength={1000}
-                    aria-label={`Reply to ${r.userName}`}
-                    placeholder="Answer publicly. Buyers read this alongside the review, so a calm, factual reply reads better than a defensive one."
-                  />
-                  <div className="ws-vxreview__actions">
-                    <button
-                      className="ws-ldbtn ws-ldbtn--xs ws-ldbtn--primary"
-                      disabled={saving || draft.trim().length < 2}
-                      onClick={() => submitReply(r.id)}
-                    >
-                      {saving ? 'Posting…' : r.vendorReply ? 'Update reply' : 'Post reply'}
-                    </button>
-                    <button
-                      className="ws-ldbtn ws-ldbtn--xs ws-ldbtn--ghost"
-                      onClick={() => { setReplyingTo(null); setDraft(''); }}
-                    >
-                      Cancel
-                    </button>
+            <li key={r.id}>
+              <article className="flex flex-col gap-stack-sm">
+                <header className="flex gap-stack-sm">
+                  <Avatar aria-hidden><AvatarFallback>{initialsOf(r.userName)}</AvatarFallback></Avatar>
+                  <div className="flex min-w-0 flex-col gap-stack-xs">
+                    <p className="flex flex-wrap items-center gap-stack-xs type-label">
+                      {r.userName}
+                      {r.isVerified && <Badge variant="success">Contacted you</Badge>}
+                      {r.status === 'FLAGGED' && <Badge variant="warning">Reported, under review</Badge>}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-stack-xs type-caption text-fg-muted">
+                      <Rating rating={r.rating} size="sm" />
+                      <time dateTime={r.createdAt.slice(0, 10)}>{formatDate(r.createdAt)}</time>
+                      {r.product && (
+                        <span>· on <Link to={listingPath(r.product)} className="underline">{r.product.name}</Link></span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ) : r.vendorReply ? (
-                <div className="ws-vxreview__reply">
-                  <p className="ws-vxreview__replyhead">
-                    Your reply
-                    {r.vendorRepliedAt && <span> · {formatDate(r.vendorRepliedAt)}</span>}
-                  </p>
-                  <p className="ws-vxreview__body">{r.vendorReply}</p>
-                  <div className="ws-vxreview__actions">
-                    <button className="ws-ldbtn ws-ldbtn--xs ws-ldbtn--outline" onClick={() => startReply(r)}>
-                      Edit reply
-                    </button>
-                    <button className="ws-ldbtn ws-ldbtn--xs ws-ldbtn--ghost ws-vxreview__remove" onClick={() => removeReply(r.id)}>
-                      Remove reply
-                    </button>
+                </header>
+
+                {r.title && <h2 className="type-label">{r.title}</h2>}
+                <p className="type-body-sm break-words whitespace-pre-wrap">{r.comment}</p>
+
+                {/* ── The reply ── */}
+                {replyingTo === r.id ? (
+                  <div className="flex flex-col gap-stack-sm">
+                    <Textarea
+                      rows={3}
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      maxLength={1000}
+                      autoFocus
+                      aria-label={`Reply to ${r.userName}`}
+                      placeholder="Answer publicly. Buyers read this alongside the review, so a calm, factual reply reads better than a defensive one."
+                    />
+                    <div className="flex gap-stack-sm">
+                      <Button type="button" size="sm" disabled={saving || draft.trim().length < 2} onClick={() => submitReply(r.id)}>
+                        {saving ? 'Posting…' : r.vendorReply ? 'Update reply' : 'Post reply'}
+                      </Button>
+                      <Button type="button" variant="ghost" size="sm" onClick={() => { setReplyingTo(null); setDraft(''); }}>Cancel</Button>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="ws-vxreview__actions">
-                  <button className="ws-ldbtn ws-ldbtn--xs ws-ldbtn--primary" onClick={() => startReply(r)}>
-                    Reply publicly
-                  </button>
-                  {/* The seller is usually the one who spots a fake review, so
-                      this is deliberately available to them here. */}
-                  <ReportButton
-                    targetType="REVIEW"
-                    targetId={r.id}
-                    targetName={`Review by ${r.userName}`}
-                    label="Report this review"
-                  />
-                </div>
-              )}
-            </article>
+                ) : r.vendorReply ? (
+                  <div className="flex flex-col gap-stack-xs rounded-panel bg-surface-hover p-card-sm">
+                    <p className="type-caption text-fg-muted">
+                      Your reply{r.vendorRepliedAt && ` · ${formatDate(r.vendorRepliedAt)}`}
+                    </p>
+                    <p className="type-body-sm break-words whitespace-pre-wrap">{r.vendorReply}</p>
+                    <div className="flex flex-wrap gap-stack-sm">
+                      <Button type="button" variant="secondary" size="sm" onClick={() => startReply(r)}>Edit reply</Button>
+                      <Button type="button" variant="ghost" size="sm" onClick={() => removeReply(r.id)}>Remove reply</Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-stack-md">
+                    <Button type="button" size="sm" onClick={() => startReply(r)}>Reply publicly</Button>
+                    {/* The seller is usually the one who spots a fake review, so
+                        this is deliberately available to them here. */}
+                    <ReportButton targetType="REVIEW" targetId={r.id} targetName={`Review by ${r.userName}`} label="Report this review" />
+                  </div>
+                )}
+              </article>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {totalPages > 1 && (
-        <div className="ws-vxpager ws-vxreviews__pager">
-          <span className="ws-vxpager__range ws-num">
+        <nav aria-label="Review pages" className="flex items-center justify-center gap-stack-md">
+          <Button type="button" variant="secondary" size="icon-sm" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+            <ChevronLeft aria-hidden />
+          </Button>
+          <span className="type-body-sm text-fg-muted tabular-nums">
             Page {page} of {totalPages} · {total} review{total === 1 ? '' : 's'}
           </span>
-          <nav aria-label="Review pages" className="ws-vxpager__nav">
-            <button
-              className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--icon ws-ldbtn--ghost"
-              aria-label="Previous page"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
-            >
-              <ChevronLeft size={16} aria-hidden />
-            </button>
-            <button
-              className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--icon ws-ldbtn--ghost"
-              aria-label="Next page"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              <ChevronRight size={16} aria-hidden />
-            </button>
-          </nav>
-        </div>
+          <Button type="button" variant="secondary" size="icon-sm" aria-label="Next page" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+            <ChevronLeft aria-hidden className="rotate-180" />
+          </Button>
+        </nav>
       )}
-    </VendorPage>
+    </div>
   );
 }
