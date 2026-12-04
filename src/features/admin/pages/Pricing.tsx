@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { AlertCircle, Pencil, Plus, X } from 'lucide-react';
+import { Pen as PenIcon, Plus as PlusIcon } from 'reicon-react';
 import {
   adminBillingService,
   intervalLabel,
@@ -10,6 +10,19 @@ import {
 } from '@/features/admin/billing';
 import { useUIStore } from '@/shared/store/uiStore';
 import { toApiError } from '@/shared/lib/api';
+import { Alert } from '@/components/app/alert';
+import { Dialog } from '@/components/app/dialog';
+import { Field } from '@/components/app/field';
+import { Page, PageHead } from '@/components/app/page';
+import { Skeleton } from '@/components/app/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
 
 /**
  * Subscription pricing: what stores and malls pay to be visible. Vendors see
@@ -115,12 +128,6 @@ function PlanDialog({
   const priceChanged = editing && Math.round(Number(draft.price) * 100) !== plan.amountMinor;
   const affected = plan ? subscriberCount(plan) : 0;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const parsed = fromDraft(draft);
@@ -153,184 +160,165 @@ function PlanDialog({
   };
 
   return (
-    <div className="ws-scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form className="ws-modal ws-modal--wide" role="dialog" aria-modal="true" aria-labelledby="plan-dialog-title" onSubmit={submit}>
-        <div className="ws-modal__head">
-          <h2 id="plan-dialog-title" className="ws-modal__title">
-            {editing ? `Edit ${plan.name}` : `New ${draft.kind === 'MALL' ? 'mall' : 'store'} plan`}
-          </h2>
-          <button type="button" className="ws-modal__close" onClick={onClose} aria-label="Close">
-            <X size={18} />
-          </button>
-        </div>
+    <Dialog title={editing ? `Edit ${plan.name}` : `New ${draft.kind === 'MALL' ? 'mall' : 'store'} plan`} onClose={onClose}>
+      <form className="flex flex-col gap-stack-md" onSubmit={submit}>
+        {error && <Alert>{error}</Alert>}
 
-        {error && (
-          <div className="ws-alert" role="alert">
-            <AlertCircle size={16} aria-hidden />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <div className="ws-plangrid">
-          <label className="ws-formfield">
-            <span className="ws-formfield__label">Name</span>
-            <input className="ws-field" value={draft.name} onChange={(e) => set('name', e.target.value)} placeholder="Standard" required />
-          </label>
-          <label className="ws-formfield">
-            <span className="ws-formfield__label">Code</span>
-            <input
-              className="ws-field"
+        <div className="grid gap-stack-md sm:grid-cols-2">
+          <Field label="Name" htmlFor="planName">
+            <Input id="planName" value={draft.name} onChange={(e) => set('name', e.target.value)} placeholder="Standard" required />
+          </Field>
+          <Field label="Code" htmlFor="planCode" hint={editing ? 'Fixed once created.' : 'Lowercase, for example "premium".'}>
+            <Input
+              id="planCode"
               value={draft.code}
               onChange={(e) => set('code', e.target.value.toLowerCase())}
               placeholder="standard"
               disabled={editing}
               required
             />
-            <span className="ws-formfield__hint">{editing ? 'Fixed once created.' : 'Lowercase, for example "premium".'}</span>
-          </label>
+          </Field>
 
-          <label className="ws-formfield">
-            <span className="ws-formfield__label">Price (USD)</span>
-            <input className="ws-field ws-num" inputMode="decimal" value={draft.price} onChange={(e) => set('price', e.target.value)} placeholder="100" required />
-          </label>
-          <div className="ws-formfield">
-            <span className="ws-formfield__label">Billed every</span>
-            <div style={{ display: 'flex', gap: 'var(--ws-space-2)' }}>
-              <input
-                className="ws-field ws-num"
+          <Field label="Price (USD)" htmlFor="planPrice">
+            <Input id="planPrice" className="tabular-nums" inputMode="decimal" value={draft.price} onChange={(e) => set('price', e.target.value)} placeholder="100" required />
+          </Field>
+          <Field label="Billed every">
+            <div className="flex gap-stack-sm">
+              <Input
+                className="w-24 tabular-nums"
                 inputMode="numeric"
                 aria-label="Billing interval"
                 value={draft.every}
                 onChange={(e) => set('every', e.target.value)}
-                style={{ width: 88 }}
               />
-              <select className="ws-select" aria-label="Interval unit" value={draft.billing} onChange={(e) => set('billing', e.target.value as Draft['billing'])}>
-                <option value="months">month(s)</option>
-                <option value="days">day(s)</option>
-              </select>
+              <Select value={draft.billing} onValueChange={(v) => set('billing', v as Draft['billing'])}>
+                <SelectTrigger className="flex-1" aria-label="Interval unit">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="months">month(s)</SelectItem>
+                  <SelectItem value="days">day(s)</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-          </div>
+          </Field>
 
-          <label className="ws-formfield">
-            <span className="ws-formfield__label">Grace days</span>
-            <input className="ws-field ws-num" inputMode="numeric" value={draft.graceDays} onChange={(e) => set('graceDays', e.target.value)} />
-            <span className="ws-formfield__hint">How long a vendor stays visible after a failed renewal.</span>
-          </label>
-          <label className="ws-formfield">
-            <span className="ws-formfield__label">Listing limit</span>
-            <input className="ws-field ws-num" inputMode="numeric" value={draft.listingLimit} onChange={(e) => set('listingLimit', e.target.value)} placeholder="Unlimited" />
-          </label>
+          <Field label="Grace days" htmlFor="planGrace" hint="How long a vendor stays visible after a failed renewal.">
+            <Input id="planGrace" className="tabular-nums" inputMode="numeric" value={draft.graceDays} onChange={(e) => set('graceDays', e.target.value)} />
+          </Field>
+          <Field label="Listing limit" htmlFor="planListings">
+            <Input id="planListings" className="tabular-nums" inputMode="numeric" value={draft.listingLimit} onChange={(e) => set('listingLimit', e.target.value)} placeholder="Unlimited" />
+          </Field>
 
           {draft.kind === 'MALL' && (
-            <label className="ws-formfield">
-              <span className="ws-formfield__label">Substore limit</span>
-              <input className="ws-field ws-num" inputMode="numeric" value={draft.substoreLimit} onChange={(e) => set('substoreLimit', e.target.value)} placeholder="Unlimited" />
-            </label>
+            <Field label="Substore limit" htmlFor="planSubstores">
+              <Input id="planSubstores" className="tabular-nums" inputMode="numeric" value={draft.substoreLimit} onChange={(e) => set('substoreLimit', e.target.value)} placeholder="Unlimited" />
+            </Field>
           )}
-          <label className="ws-formfield">
-            <span className="ws-formfield__label">Display order</span>
-            <input className="ws-field ws-num" inputMode="numeric" value={draft.sortOrder} onChange={(e) => set('sortOrder', e.target.value)} />
-            <span className="ws-formfield__hint">Lower shows first.</span>
-          </label>
+          <Field label="Display order" htmlFor="planOrder" hint="Lower shows first.">
+            <Input id="planOrder" className="tabular-nums" inputMode="numeric" value={draft.sortOrder} onChange={(e) => set('sortOrder', e.target.value)} />
+          </Field>
 
-          <label className="ws-formfield ws-plangrid__wide">
-            <span className="ws-formfield__label">Perks</span>
-            <textarea
-              className="ws-field ws-textarea"
+          <Field label="Perks" htmlFor="planPerks" className="sm:col-span-2">
+            <Textarea
+              id="planPerks"
               rows={4}
               value={draft.perks}
               onChange={(e) => set('perks', e.target.value)}
               placeholder={'One per line\nUnlimited listings\nBuyer chat'}
             />
-          </label>
+          </Field>
 
-          <label className="ws-plangrid__wide ws-planswitch">
-            <input
-              type="checkbox"
-              className="ws-switch"
+          <Label className="items-start sm:col-span-2">
+            <Switch
               checked={draft.isActive}
-              onChange={(e) => set('isActive', e.target.checked)}
+              onCheckedChange={(v) => set('isActive', v)}
               disabled={editing && plan.isDefault && plan.isActive}
             />
-            <span>
+            <span className="flex flex-col gap-1">
               <strong>Available to vendors</strong>
-              <span className="ws-caption ws-muted">
+              <span className="type-caption text-fg-muted">
                 {editing && plan.isDefault
                   ? 'This is the plan new signups are put on, so it stays available.'
                   : 'Turning this off hides the plan from new signups. Existing subscribers keep it.'}
               </span>
             </span>
-          </label>
+          </Label>
         </div>
 
         {priceChanged && affected > 0 && (
-          <div className="ws-alert ws-alert--info" role="status">
-            <AlertCircle size={16} aria-hidden />
-            <span>
-              {affected} subscriber{affected === 1 ? '' : 's'} on this plan will be charged{' '}
-              <strong className="ws-num">{usd(Math.round(Number(draft.price) * 100))}</strong> from their next renewal.
-              Periods already paid keep the old price.
-            </span>
-          </div>
+          <Alert tone="info">
+            {affected} subscriber{affected === 1 ? '' : 's'} on this plan will be charged{' '}
+            <strong className="tabular-nums">{usd(Math.round(Number(draft.price) * 100))}</strong> from their next renewal.
+            Periods already paid keep the old price.
+          </Alert>
         )}
 
-        <div className="ws-modal__foot">
-          <button type="button" className="ws-btn ws-btn--secondary" onClick={onClose}>Cancel</button>
-          <button type="submit" className="ws-btn ws-btn--primary" disabled={saving}>
+        <div className="flex flex-wrap justify-end gap-stack-sm">
+          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button type="submit" disabled={saving}>
             {saving ? 'Saving…' : editing ? 'Save changes' : 'Create plan'}
-          </button>
+          </Button>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 }
 
 function PlanCard({ plan, onEdit }: { plan: AdminPlan; onEdit: () => void }) {
   const subs = subscriberCount(plan);
   return (
-    <article className={`ws-card ws-plancard${plan.isActive ? '' : ' is-inactive'}`}>
-      <header className="ws-plancard__head">
+    // a hidden plan still bills its subscribers, so it stays legible; the badge says it is hidden
+    <Card className="gap-stack-sm p-card-sm">
+      <header className="flex items-start justify-between gap-stack-sm">
         <div>
-          <h3 className="ws-plancard__name">{plan.name}</h3>
-          <span className="ws-caption ws-muted">{plan.code}</span>
+          <h3 className="type-heading-4">{plan.name}</h3>
+          <span className="type-caption text-fg-muted">{plan.code}</span>
         </div>
-        <div className="ws-plancard__badges">
-          {plan.isDefault && <span className="ws-badge ws-badge--brand">Default</span>}
-          {!plan.isActive && <span className="ws-badge ws-badge--neutral">Hidden</span>}
+        <div className="flex flex-wrap justify-end gap-1">
+          {plan.isDefault && <Badge>Default</Badge>}
+          {!plan.isActive && <Badge variant="secondary">Hidden</Badge>}
         </div>
       </header>
 
-      <p className="ws-plancard__price">
-        <span className="ws-num">{usd(plan.amountMinor)}</span>
-        <span className="ws-muted"> {intervalLabel(plan)}</span>
+      <p>
+        <span className="type-heading-1 tabular-nums">{usd(plan.amountMinor)}</span>
+        <span className="type-body-sm text-fg-muted"> {intervalLabel(plan)}</span>
       </p>
 
-      <dl className="ws-plancard__facts">
-        <div><dt>Grace</dt><dd className="ws-num">{plan.graceDays} day{plan.graceDays === 1 ? '' : 's'}</dd></div>
-        <div><dt>Listings</dt><dd className="ws-num">{plan.listingLimit ?? 'Unlimited'}</dd></div>
+      <dl className="flex flex-col gap-1 type-body-sm [&>div]:flex [&>div]:justify-between [&>div]:gap-stack-sm [&_dt]:text-fg-muted">
+        <div><dt>Grace</dt><dd className="tabular-nums">{plan.graceDays} day{plan.graceDays === 1 ? '' : 's'}</dd></div>
+        <div><dt>Listings</dt><dd className="tabular-nums">{plan.listingLimit ?? 'Unlimited'}</dd></div>
         {plan.kind === 'MALL' && (
-          <div><dt>Substores</dt><dd className="ws-num">{plan.substoreLimit ?? 'Unlimited'}</dd></div>
+          <div><dt>Substores</dt><dd className="tabular-nums">{plan.substoreLimit ?? 'Unlimited'}</dd></div>
         )}
         <div>
           <dt>Subscribers</dt>
-          <dd className="ws-num">
+          <dd className="tabular-nums">
             {subs}
-            {plan.subscribers.grace > 0 && <span className="ws-muted"> ({plan.subscribers.grace} in grace)</span>}
+            {plan.subscribers.grace > 0 && <span className="text-fg-muted"> ({plan.subscribers.grace} in grace)</span>}
           </dd>
         </div>
       </dl>
 
       {plan.perks.length > 0 && (
-        <ul className="ws-plancard__perks">
+        <ul className="list-disc pl-4 type-body-sm text-fg-secondary">
           {plan.perks.map((p) => <li key={p}>{p}</li>)}
         </ul>
       )}
 
-      <button type="button" className="ws-btn ws-btn--sm ws-btn--secondary ws-plancard__edit" onClick={onEdit}>
-        <Pencil size={14} aria-hidden />
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        // the card is a surface already, so the tonal button steps up one inside it
+        className="mt-auto self-start bg-surface-strong"
+        onClick={onEdit}
+      >
+        <PenIcon aria-hidden />
         Edit
-      </button>
-    </article>
+      </Button>
+    </Card>
   );
 }
 
@@ -375,42 +363,39 @@ export default function AdminPricing() {
   ];
 
   return (
-    <div className="ws-page">
-      <div className="ws-page__head">
-        <div>
-          <h1 className="ws-page__title">Pricing</h1>
-          <p className="ws-body ws-muted" style={{ marginTop: 4 }}>
+    <Page>
+      <PageHead>
+        <div className="flex flex-col gap-stack-xs">
+          <h1 className="type-heading-1">Pricing</h1>
+          <p className="type-body-sm text-fg-muted">
             Prices are in US dollars and charged to the vendor's WorldStreet wallet. Changes reach each subscriber at their next renewal.
           </p>
         </div>
-      </div>
+      </PageHead>
 
       {error ? (
-        <div className="ws-alert" role="alert">
-          <AlertCircle size={16} aria-hidden />
-          <span>{error}</span>
-        </div>
+        <Alert>{error}</Alert>
       ) : (
-        <div className="ws-stack--lg">
+        <div className="flex flex-col gap-stack-xl">
           {groups.map((g) => {
             const list = plans.filter((p) => p.kind === g.kind);
             return (
               <section key={g.kind}>
-                <div className="ws-sectionhead" style={{ marginBottom: 'var(--ws-space-4)' }}>
+                <div className="mb-stack-md flex flex-wrap items-center justify-between gap-stack-sm">
                   <div>
-                    <h2 className="ws-h2">{g.title}</h2>
-                    <p className="ws-caption ws-muted">{g.blurb}</p>
+                    <h2 className="type-heading-3">{g.title}</h2>
+                    <p className="type-caption text-fg-muted">{g.blurb}</p>
                   </div>
-                  <button type="button" className="ws-btn ws-btn--sm ws-btn--secondary" onClick={() => setDialog({ plan: null, kind: g.kind })}>
-                    <Plus size={14} aria-hidden />
+                  <Button type="button" variant="secondary" size="sm" onClick={() => setDialog({ plan: null, kind: g.kind })}>
+                    <PlusIcon aria-hidden />
                     New plan
-                  </button>
+                  </Button>
                 </div>
-                <div className="ws-plancards">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-stack-grid">
                   {loading && plans.length === 0
-                    ? [0, 1].map((i) => <div key={i} className="ws-skeleton" style={{ height: 220, borderRadius: 'var(--ws-radius-xl)' }} />)
+                    ? [0, 1].map((i) => <Skeleton key={i} className="h-56 rounded-card" />)
                     : list.length === 0
-                      ? <p className="ws-body ws-muted">No {g.kind === 'MALL' ? 'mall' : 'store'} plans yet.</p>
+                      ? <p className="type-body-sm text-fg-muted">No {g.kind === 'MALL' ? 'mall' : 'store'} plans yet.</p>
                       : list.map((plan) => (
                           <PlanCard key={plan.id} plan={plan} onEdit={() => setDialog({ plan, kind: plan.kind })} />
                         ))}
@@ -429,6 +414,6 @@ export default function AdminPricing() {
           onSaved={onSaved}
         />
       )}
-    </div>
+    </Page>
   );
 }

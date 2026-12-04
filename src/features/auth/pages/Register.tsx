@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
 import { useAuthStore } from '@/features/auth/store/authStore';
+import { Spinner } from '@/components/app/spinner';
 
 export default function RegisterPage() {
   const { isLoaded, isSignedIn } = useAuth();
@@ -27,10 +28,5 @@ export default function RegisterPage() {
   }, [isLoaded, isSignedIn, redirectToRegister, returnUrl, navigate]);
 
   // Like Login, this is a hand-off to the identity hub rather than a real form.
-  return (
-    <div style={{ display: 'grid', justifyItems: 'center', gap: 'var(--ws-space-3)' }} role="status">
-      <span className="ws-spinner" style={{ fontSize: 24 }} aria-hidden="true" />
-      <p className="ws-body ws-muted">Redirecting to sign up…</p>
-    </div>
-  );
+  return <Spinner label="Redirecting to sign up…" />;
 }

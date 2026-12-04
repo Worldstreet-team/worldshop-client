@@ -1,12 +1,10 @@
 <!doctype html>
-<!-- data-ws-theme selects the palette. "worldstreet" matches the WorldStreet
-     dashboard: near-black, lime #C9DD25, Public Sans (src/styles/_worldstreet.scss).
-     Two alternatives stay maintained, each one attribute away: "shop" (espresso +
-     coral, _tokens.scss + _shop.scss) and "market" (paper + olive, _market.scss).
-     If you switch, change theme-color below too. -->
+<!-- The platform is on the WorldStreet design system: light only (never add the dark
+     class), website experience. Screens not yet migrated set their own old theme
+     attributes at runtime (src/ws/compat/useOldShell.ts). -->
 <!-- data-bottomnav="off" until Clerk reports a signed-in user (BottomNav.tsx), so a
      guest's page never reserves room for a nav it won't get. -->
-<html lang="en" data-ws-theme="worldstreet" data-theme="dark" data-bottomnav="off">
+<html lang="en" data-experience="website" data-bottomnav="off">
 
 <head>
   <meta charset="UTF-8" />
@@ -66,7 +64,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&text=%E2%82%A6" rel="stylesheet" />
 </head>
 
-<body class="cx-root" data-brand="worldstreet">
+<body>
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>

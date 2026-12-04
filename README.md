@@ -26,6 +26,12 @@ npm run dev
 
 The app will be available at `http://localhost:5173`
 
+## Design system
+
+Built with the [WorldStreet design system](https://worldstreet-ds.vercel.app)
+([source and licence](https://github.com/millercreator/worldstreet-ds)). See `AGENTS.md`
+for the rules and for which screens have moved to it.
+
 ## 🏗️ Tech Stack
 
 - **Framework:** React 18+ with TypeScript

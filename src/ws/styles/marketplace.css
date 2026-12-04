@@ -139,7 +139,7 @@ svg[data-atlas] {
 }
 
 /* The page behind the body (overscroll) follows the brand surface, not the base black. */
-html {
+html[data-theme=dark] {
   background-color: #0c0a09;
 }
 

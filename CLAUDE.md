@@ -3,8 +3,9 @@
 React + TypeScript + Vite SPA. The **Shop** platform of the WorldStreet ecosystem — a
 classifieds-style **marketplace**, not a webshop.
 
-Workspace-level notes (design system, ecosystem map) live in `../CLAUDE.md`. This file
-covers only what is specific to this repo.
+Workspace-level notes (ecosystem map) live in `../CLAUDE.md`. This file covers only what
+is specific to this repo. For design, this repo follows WorldStreet (see Styling), not
+the workspace token files.
 
 ## Commands
 
@@ -101,7 +102,8 @@ src/
   services/            one module per API domain; all go through services/api.ts
   store/               zustand: authStore (persisted) · categoryStore · uiStore
   types/               shared interfaces; mirror the backend Prisma fields directly
-  styles/              SCSS partials, all imported by main.scss
+  components/ui/       @worldstreet components · components/app/ local ones
+  styles/              pre-WorldStreet SCSS, for unmigrated screens only
 ```
 
 `@/` is aliased to `src/` (`vite.config.ts` + `tsconfig.app.json`).
@@ -250,100 +252,20 @@ so values were taken from its Tailwind classes, not by eye.
 - Comments explain **why**, not what — see `services/api.ts` and `router/index.tsx`. Match
   that bar: document the non-obvious constraint, skip the narration.
 - Conventional Commits (`feat:`, `fix:`, `refactor:`, `style:`, `chore:`).
-- Icons are **`lucide-react`**, everywhere. Material Icons and Open Sans were removed with
-  the Electro layer; a bare `<span className="material-icons">` will render literal
-  ligature text like `search_off`.
+- Icons are `reicon-react`. Unmigrated screens still import `lucide-react`; don't add more.
 
 ## Styling
 
-Four SCSS layers, in `main.scss` order. Nothing else exists:
+The platform is moving to the **WorldStreet design system**, the only one allowed for new
+work. Rules and migration status are in `AGENTS.md`, imported here:
 
-| Layer | File | What it owns |
-|---|---|---|
-| tokens | `_tokens.scss` | the semantic variables, per `data-ws-theme`. **Generated — do not hand-edit** |
-| base | `_base.scss` | reset + element defaults, all token-driven |
-| ds | `_ds.scss` | the design-system components, `ws-*`, specs 1:1 from `design-system/04-components.md` |
-| marketplace | `_marketplace.scss` | marketplace-specific compositions built on ds |
+@AGENTS.md
 
-Every screen is on `ws-*`. The Electro partials (`_components`, `_pages`, `_product`,
-`_orders`, `_layout`, `_vendor`, `_admin`, `_variables`, `_mixins` — ~12.9k lines) were
-deleted; they hardcoded the old light palette and could not survive the dark theme.
-
-Inline `style={{}}` is used for one-off layout (gaps, widths, grid spans) and always with
-`var(--ws-*)` values. **A raw hex in a component is a bug** — the only sanctioned literals
-are things that sit on photography or are theme-independent by definition (the rating-star
-orange `#F97316`, the scrim over listing photos), and each is commented where it appears.
-
-To refresh tokens after a design-system change:
-
-```bash
-cp ../design-tokens/tokens.css src/styles/_tokens.scss   # then re-add the header comment
-```
-
-### Theme: `market` (current) and how to revert
-
-The app ships on **`data-ws-theme="market"`**, the marketplace palette from the
-designer's sandbox: paper `#F7F7F5` canvas over `#EEEEEC` page, olive gold
-`#8C9D15` for actions, burnt orange `#C2410C` as the domain accent, Instrument
-Sans with IBM Plex Mono for figures. It lives in `src/styles/_market.scss`.
-
-**Reverting is one attribute.** Set `data-ws-theme="platform"` on `<html>` in
-`index.html` and the whole app returns to the dark near-black + `#FFCC29`
-theme. `_tokens.scss` is untouched and still carries `shell`, `platform`,
-`platform-light`, `shop`, `shop-light` and `xstream`. Verified both ways:
-`market` computes page `#EEEEEC` / brand `#8C9D15`, `platform` computes
-`#0B0B0F` / `#FFCC29`, and switching back restores exactly.
-
-Two things to know before reverting:
-
-- The light/dark toggle and the pre-paint script that restored a stored choice
-  are **removed**, because both switch to `platform-light` and would have
-  dropped a returning user onto the old paper theme. Restore them from git
-  alongside the attribute if you go back.
-- `_market.scss` is half palette and half **bridge**: it redefines the legacy
-  names (`--ws-bg-*`, `--ws-brand-*`, the money and status sets) in terms of the
-  new vocabulary, which is why every page came across and not just the ones that
-  were redesigned. New components should be written against the new names
-  (`--ws-surface-base`, `--ws-action-primary-default`, `--ws-text-tertiary`);
-  the bridge exists to carry the un-redesigned screens, not as the target.
-
-Surfaces step in three: the shell sits on `--ws-surface-sunken`, the header and
-footer bands on `--ws-surface-canvas`, and cards on `--ws-surface-base`. Putting
-the page on canvas flattens the whole thing, because it lands within two points
-of the card colour.
-
-### Design tokens (canonical)
-
-Do **not** invent palettes. Per `../CLAUDE.md`, the source of truth is the workspace token
-files, mirrored into `src/styles/_tokens.scss` so this app stays deployable on its own:
-
-- `../design-tokens/tokens.css` — CSS variables, 6 modes selected by
-  `data-ws-theme="shell|platform|platform-light|shop|shop-light|xstream"`.
-  **Shop uses `data-ws-theme="platform"`, set on `<html>` in `index.html`.**
-  Users can switch to `platform-light` via the header toggle; the choice
-  persists in localStorage (`ws:theme`) and an inline script in `index.html`
-  applies it before first paint. Runtime toggling lives in `src/utils/theme.ts`
-  — keep the two in sync.
-- `../design-tokens/tailwind.preset.cjs` — semantic classes (`bg-page`, `bg-surface`,
-  `text-primary`, `text-muted`, `bg-brand`, `border-hairline`, `rounded-lg` = 10px).
-
-**Shop ships on the Platform theme as of 2026-08-03** — the same mode as
-Academy/Social/Vision/Arcade, so the ecosystem's web apps read as one brand: page
-`#0B0B0F` → sunken `#08080A` → surface `#15151A` → raised `#1F1F26`, ink `#FAFAFA`, gold
-`#FFCC29` as brand. Fonts are **Poppins** (display) + **Public Sans** (UI). Money and
-stats always use tabular numerals (`.ws-num`).
-
-The legacy `shop` (espresso + coral) and `shop-light` (paper) modes remain in the token
-file but nothing in the app selects them. `_ds.scss` still carries a
-`[data-ws-theme='shop-light']` override for the one thing that cannot read a CSS variable
-(the `.ws-select` chevron, a data-URI SVG); the default chevron stroke is Platform's
-text/muted `#8E8E97` — keep both in sync if the palette moves.
-
-The desktop reference screen is **"Shop Browse"** on the Figma page *Screens / Web* — follow
-its layout and density; the palette there predates the move to Platform.
-
-Note: Tailwind is **not currently installed here**, so the preset is aspirational until
-someone wires it up; `tokens.css` can be imported as-is.
+- Global stylesheet: `src/index.css` (Tailwind v4 + `worldstreet/styles/`). Never edit
+  `worldstreet/`, `src/lib/utils.ts`, `src/lib/motion-tokens.ts` or `src/lib/breakpoints.ts`.
+- Light theme only (never the `dark` class), `data-experience="website"` on `<html>`.
+- Unmigrated screens keep their old CSS until they move. Their theme attributes are set at
+  runtime, not in `index.html`.
 
 ## Deploy
 

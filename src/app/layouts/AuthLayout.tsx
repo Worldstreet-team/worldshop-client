@@ -1,31 +1,36 @@
+import { Suspense } from 'react';
 import { Outlet, Link } from 'react-router-dom';
-import ToastContainer from '@/shared/components/ui/ToastContainer';
+import { Spinner } from '@/components/app/spinner';
+import { Toasts } from '@/components/app/toasts';
 
 export default function AuthLayout() {
   return (
-    <div className="ws ws-auth">
-      <div className="ws-auth__panel">
-        <div className="ws-auth__card">
-          {/* Inside the card, not floating above it: on its own the 26px header
-              lockup was too small to anchor the page and read as detached.
-              Every page under this layout is the admin's, hence the eyebrow. */}
-          <Link to="/" className="ws-brand ws-auth__brand" aria-label="WorldStore home">
-            <img src="/brand/wsa-tile.png" alt="" className="ws-brand__mark" />
-            <span className="ws-brand__stack">
-              <span className="ws-brand__word">WorldStore</span>
-              <span className="ws-brand__eyebrow">Admin console</span>
+    <div className="grid min-h-dvh scheme-light place-items-center bg-canvas px-gutter py-section font-sans text-fg">
+      <div className="flex w-full max-w-sm flex-col items-center gap-stack-lg">
+        <div className="flex w-full flex-col gap-stack-lg">
+          {/* Every page under this layout is the admin's, hence the eyebrow. */}
+          <Link to="/" className="flex items-center gap-stack-sm self-start" aria-label="WorldStore home">
+            <img src="/brand/wsa-tile.png" alt="" className="size-control-lg rounded-control" />
+            <span className="flex flex-col">
+              <span className="type-heading-4">WorldStore</span>
+              <span className="type-overline text-fg-muted">Admin console</span>
             </span>
           </Link>
 
-          <Outlet />
+          <Suspense fallback={<Spinner label="Loading…" />}>
+            <Outlet />
+          </Suspense>
         </div>
 
-        <p className="ws-caption ws-subtle">
-          &copy; {new Date().getFullYear()} WorldStore. All rights reserved.
-        </p>
+        <div className="flex flex-col items-center gap-stack-xs text-center type-caption text-fg-muted">
+          <p>&copy; {new Date().getFullYear()} WorldStore. All rights reserved.</p>
+          <a href="https://worldstreet-ds.vercel.app" className="underline underline-offset-4 hover:text-fg">
+            Built with the WorldStreet design system
+          </a>
+        </div>
       </div>
 
-      <ToastContainer />
+      <Toasts />
     </div>
   );
 }

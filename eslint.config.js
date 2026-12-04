@@ -6,7 +6,14 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores([
+    'dist',
+    // installed from the WorldStreet design system and never edited here
+    'worldstreet',
+    'src/lib/utils.ts',
+    'src/lib/motion-tokens.ts',
+    'src/lib/breakpoints.ts',
+  ]),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -19,6 +26,11 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+  },
+  {
+    // shadcn components export their variants beside the component
+    files: ['src/components/ui/**/*.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
     // The WorldStore UI (src/ws) was written for Next.js. Its page modules export

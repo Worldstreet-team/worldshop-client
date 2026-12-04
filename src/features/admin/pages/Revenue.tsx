@@ -1,8 +1,15 @@
 import { useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { AlertCircle } from 'lucide-react';
 import { adminBillingService, usd, type AdminRevenue, type RevenueMonth } from '@/features/admin/billing';
 import { toApiError } from '@/shared/lib/api';
+import { Alert } from '@/components/app/alert';
+import { Page, PageHead } from '@/components/app/page';
+import { Skeleton } from '@/components/app/skeleton';
+import { Stat, Stats } from '@/components/app/stat';
+import { Badge } from '@/components/ui/badge';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { cn } from '@/lib/utils';
 
 /**
  * What vendor subscriptions bring in. Every figure is read off the charge
@@ -41,10 +48,10 @@ const formatDate = (iso: string) =>
 
 /** "+12% on last month", or nothing when there is no last month to compare. */
 function delta(now: number, before: number): { text: string; cls: string } | null {
-  if (before === 0) return now > 0 ? { text: 'First revenue this month', cls: 'is-up' } : null;
+  if (before === 0) return now > 0 ? { text: 'First revenue this month', cls: 'text-gain-text' } : null;
   const pct = Math.round(((now - before) / before) * 100);
   if (pct === 0) return { text: 'Same as last month', cls: '' };
-  return { text: `${pct > 0 ? '+' : ''}${pct}% on last month`, cls: pct > 0 ? 'is-up' : 'is-down' };
+  return { text: `${pct > 0 ? '+' : ''}${pct}% on last month`, cls: pct > 0 ? 'text-gain-text' : 'text-loss-text' };
 }
 
 function RevenueChart({ series }: { series: RevenueMonth[] }) {
@@ -57,41 +64,51 @@ function RevenueChart({ series }: { series: RevenueMonth[] }) {
   const ticks = [top, top / 2, 0];
 
   return (
-    <div className="ws-revchart" onMouseLeave={() => setHover(null)}>
-      <div className="ws-revchart__axis" aria-hidden>
+    <div className="flex gap-stack-sm" onMouseLeave={() => setHover(null)}>
+      {/* pb-6 keeps the scale level with the plot, which has the month names under it */}
+      <div className="flex h-64 flex-col justify-between pb-6 text-right type-caption text-fg-muted tabular-nums" aria-hidden>
         {ticks.map((t) => (
-          <span key={t} className="ws-num">{usd(t)}</span>
+          <span key={t}>{usd(t)}</span>
         ))}
       </div>
-      <div className="ws-revchart__plot" role="img" aria-label="Revenue per month. The table below has the same figures.">
-        {ticks.map((t) => (
-          <span key={t} className="ws-revchart__grid" style={{ bottom: `${(t / top) * 100}%` }} aria-hidden />
-        ))}
-        {series.map((row, i) => {
-          const total = row.storeMinor + row.mallMinor;
-          return (
-            <div
-              key={row.month}
-              className={`ws-revchart__col${hover === i ? ' is-hover' : ''}`}
-              onMouseEnter={() => setHover(i)}
-              onFocus={() => setHover(i)}
-              onBlur={() => setHover(null)}
-              tabIndex={0}
-              aria-label={`${monthLabel(row.month, 'long')}: ${usd(total)} from ${row.payments} payment(s)`}
-            >
-              <span className="ws-revchart__bar" style={{ height: total ? `max(${(total / top) * 100}%, 3px)` : 0 }} />
-              <span className="ws-revchart__label">{monthLabel(row.month)}</span>
-              {hover === i && (
-                <span className={`ws-revchart__tip${i > series.length / 2 ? ' is-left' : ''}`} role="tooltip">
-                  <strong>{monthLabel(row.month, 'long')}</strong>
-                  <span className="ws-num">{usd(total)} · {row.payments} payment{row.payments === 1 ? '' : 's'}</span>
-                  <span className="ws-num">Stores {usd(row.storeMinor)} · Malls {usd(row.mallMinor)}</span>
-                  {row.creditMinor > 0 && <span className="ws-num">{usd(row.creditMinor)} paid from store credit</span>}
-                </span>
-              )}
-            </div>
-          );
-        })}
+      <div className="flex h-64 min-w-0 flex-1 flex-col" role="img" aria-label="Revenue per month. The table below has the same figures.">
+        <div className="relative flex min-h-0 flex-1 gap-1">
+          {ticks.map((t) => (
+            <span key={t} className="absolute inset-x-0 border-t border-line-subtle" style={{ bottom: `${(t / top) * 100}%` }} aria-hidden />
+          ))}
+          {series.map((row, i) => {
+            const total = row.storeMinor + row.mallMinor;
+            return (
+              <div
+                key={row.month}
+                className={cn('relative flex h-full min-w-0 flex-1 items-end justify-center rounded-xs', hover === i && 'bg-surface-hover')}
+                onMouseEnter={() => setHover(i)}
+                onFocus={() => setHover(i)}
+                onBlur={() => setHover(null)}
+                tabIndex={0}
+                aria-label={`${monthLabel(row.month, 'long')}: ${usd(total)} from ${row.payments} payment(s)`}
+              >
+                <span className="relative w-3/5 rounded-t-xs bg-chart-1" style={{ height: total ? `max(${(total / top) * 100}%, 3px)` : 0 }} />
+                <span className="absolute top-full mt-1 type-caption text-fg-muted">{monthLabel(row.month)}</span>
+                {hover === i && (
+                  <span
+                    className={cn(
+                      'absolute top-0 z-1 flex w-max flex-col rounded-panel bg-popover p-card-sm type-caption text-fg shadow-overlay tabular-nums',
+                      i > series.length / 2 ? 'right-full' : 'left-full',
+                    )}
+                    role="tooltip"
+                  >
+                    <strong>{monthLabel(row.month, 'long')}</strong>
+                    <span>{usd(total)} · {row.payments} payment{row.payments === 1 ? '' : 's'}</span>
+                    <span>Stores {usd(row.storeMinor)} · Malls {usd(row.mallMinor)}</span>
+                    {row.creditMinor > 0 && <span>{usd(row.creditMinor)} paid from store credit</span>}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div className="h-6" />
       </div>
     </div>
   );
@@ -115,187 +132,161 @@ export default function AdminRevenue() {
   );
 
   return (
-    <div className="ws-page">
-      <div className="ws-page__head">
-        <h1 className="ws-page__title">Revenue</h1>
-        <div className="ws-segmented" role="group" aria-label="Range">
+    <Page>
+      <PageHead>
+        <h1 className="type-heading-1">Revenue</h1>
+        <ToggleGroup
+          type="single"
+          aria-label="Range"
+          value={String(months)}
+          // a single toggle group clears on a second press; one range always applies
+          onValueChange={(v) => v && setMonths(Number(v) as (typeof RANGES)[number])}
+        >
           {RANGES.map((r) => (
-            <button
-              key={r}
-              type="button"
-              className={`ws-segmented__btn${months === r ? ' is-active' : ''}`}
-              aria-pressed={months === r}
-              onClick={() => setMonths(r)}
-            >
+            <ToggleGroupItem key={r} value={String(r)}>
               {r} months
-            </button>
+            </ToggleGroupItem>
           ))}
-        </div>
-      </div>
+        </ToggleGroup>
+      </PageHead>
 
       {error ? (
-        <div className="ws-alert" role="alert">
-          <AlertCircle size={16} aria-hidden />
-          <span>{error}</span>
-        </div>
+        <Alert>{error}</Alert>
       ) : loading && !data ? (
-        <div className="ws-stats">
+        <Stats>
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="ws-skeleton" style={{ height: 112, borderRadius: 'var(--ws-radius-xl)' }} />
+            <Skeleton key={i} className="h-28" />
           ))}
-        </div>
+        </Stats>
       ) : data && (
-        <div className="ws-stack--lg" style={{ opacity: loading ? 0.6 : 1 }}>
-          <div className="ws-stats">
-            <div className="ws-stat">
-              <span className="ws-stat__label">This month</span>
-              <span className="ws-stat__value">{usd(data.totals.thisMonthMinor)}</span>
-              {change && <span className={`ws-stat__delta ${change.cls}`}>{change.text}</span>}
-            </div>
-            <div className="ws-stat">
-              <span className="ws-stat__label">Monthly recurring</span>
-              <span className="ws-stat__value">{usd(data.totals.monthlyRecurringMinor)}</span>
-              <span className="ws-stat__delta">From subscriptions set to renew</span>
-            </div>
-            <div className="ws-stat">
-              <span className="ws-stat__label">All time</span>
-              <span className="ws-stat__value">{usd(data.totals.allTimeMinor)}</span>
-              <span className="ws-stat__delta">
-                {data.totals.allTimePayments} payment{data.totals.allTimePayments === 1 ? '' : 's'}
-                {data.totals.allTimeCreditMinor > 0 && ` · ${usd(data.totals.allTimeCreditMinor)} from store credit`}
-              </span>
-            </div>
-            <div className="ws-stat">
-              <span className="ws-stat__label">Failed payments</span>
-              <span
-                className="ws-stat__value"
-                style={data.totals.failedLast30Days > 0 ? { color: 'var(--ws-status-danger)' } : undefined}
-              >
-                {data.totals.failedLast30Days}
-              </span>
-              <span className="ws-stat__delta">Last 30 days</span>
-            </div>
-          </div>
+        <div className={cn('flex flex-col gap-stack-xl', loading && 'opacity-dim')}>
+          <Stats>
+            <Stat label="This month" value={usd(data.totals.thisMonthMinor)} note={change?.text} noteClassName={change?.cls} />
+            <Stat label="Monthly recurring" value={usd(data.totals.monthlyRecurringMinor)} note="From subscriptions set to renew" />
+            <Stat
+              label="All time"
+              value={usd(data.totals.allTimeMinor)}
+              note={
+                <>
+                  {data.totals.allTimePayments} payment{data.totals.allTimePayments === 1 ? '' : 's'}
+                  {data.totals.allTimeCreditMinor > 0 && ` · ${usd(data.totals.allTimeCreditMinor)} from store credit`}
+                </>
+              }
+            />
+            <Stat label="Failed payments" value={data.totals.failedLast30Days} alert={data.totals.failedLast30Days > 0} note="Last 30 days" />
+          </Stats>
 
-          <section className="ws-card">
-            <div className="ws-sectionhead" style={{ marginBottom: 'var(--ws-space-4)' }}>
-              <h2 className="ws-h2">Revenue by month</h2>
-            </div>
+          <section>
+            <h2 className="mb-stack-md type-heading-3">Revenue by month</h2>
             <RevenueChart series={data.series} />
-            <details className="ws-revtable">
-              <summary>Show as a table</summary>
-              <div className="ws-table-wrap">
-                <table className="ws-table">
-                  <thead>
-                    <tr>
-                      <th>Month</th>
-                      <th className="ws-table__num">Stores</th>
-                      <th className="ws-table__num">Malls</th>
-                      <th className="ws-table__num">From credit</th>
-                      <th className="ws-table__num">Payments</th>
-                      <th className="ws-table__num">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+            <details className="mt-stack-md">
+              <summary className="cursor-pointer type-label text-fg-muted">Show as a table</summary>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Month</TableHead>
+                      <TableHead className="text-right">Stores</TableHead>
+                      <TableHead className="text-right">Malls</TableHead>
+                      <TableHead className="text-right">From credit</TableHead>
+                      <TableHead className="text-right">Payments</TableHead>
+                      <TableHead className="text-right">Total</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {[...data.series].reverse().map((r) => (
-                      <tr key={r.month}>
-                        <td>{monthLabel(r.month, 'long')}</td>
-                        <td className="ws-table__num">{usd(r.storeMinor)}</td>
-                        <td className="ws-table__num">{usd(r.mallMinor)}</td>
-                        <td className="ws-table__num">{usd(r.creditMinor)}</td>
-                        <td className="ws-table__num">{r.payments}</td>
-                        <td className="ws-table__num" style={{ fontWeight: 600 }}>{usd(r.storeMinor + r.mallMinor)}</td>
-                      </tr>
+                      <TableRow key={r.month}>
+                        <TableCell>{monthLabel(r.month, 'long')}</TableCell>
+                        <TableCell className="text-right">{usd(r.storeMinor)}</TableCell>
+                        <TableCell className="text-right">{usd(r.mallMinor)}</TableCell>
+                        <TableCell className="text-right">{usd(r.creditMinor)}</TableCell>
+                        <TableCell className="text-right">{r.payments}</TableCell>
+                        <TableCell className="text-right font-semibold">{usd(r.storeMinor + r.mallMinor)}</TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </TableBody>
+                </Table>
             </details>
           </section>
 
-          <section className="ws-card">
-            <h2 className="ws-h2" style={{ marginBottom: 'var(--ws-space-4)' }}>Subscriptions</h2>
-            <div className="ws-table-wrap">
-              <table className="ws-table">
-                <thead>
-                  <tr>
-                    <th>Status</th>
-                    <th className="ws-table__num">Stores</th>
-                    <th className="ws-table__num">Malls</th>
-                  </tr>
-                </thead>
-                <tbody>
+          <section>
+            <h2 className="mb-stack-md type-heading-3">Subscriptions</h2>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Stores</TableHead>
+                    <TableHead className="text-right">Malls</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {STATUS_ORDER.map((s) => (
-                    <tr key={s}>
-                      <td>{STATUS_LABEL[s]}</td>
-                      <td className="ws-table__num">{data.subscriptions.stores[s] ?? 0}</td>
-                      <td className="ws-table__num">{data.subscriptions.malls[s] ?? 0}</td>
-                    </tr>
+                    <TableRow key={s}>
+                      <TableCell>{STATUS_LABEL[s]}</TableCell>
+                      <TableCell className="text-right">{data.subscriptions.stores[s] ?? 0}</TableCell>
+                      <TableCell className="text-right">{data.subscriptions.malls[s] ?? 0}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
           </section>
 
           <section>
-            <h2 className="ws-h2" style={{ marginBottom: 'var(--ws-space-4)' }}>Recent payments</h2>
-            <div className="ws-card ws-card--flush ws-table-wrap">
-              <table className="ws-table">
-                <thead>
-                  <tr>
-                    <th>Vendor</th>
-                    <th>Plan</th>
-                    <th>Period</th>
-                    <th>Status</th>
-                    <th className="ws-table__num">Amount</th>
-                    <th>Date</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <h2 className="mb-stack-md type-heading-3">Recent payments</h2>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Vendor</TableHead>
+                    <TableHead>Plan</TableHead>
+                    <TableHead>Period</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Amount</TableHead>
+                    <TableHead>Date</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {data.recent.length === 0 ? (
-                    <tr>
-                      <td colSpan={6}>
-                        <p className="ws-body ws-muted" style={{ textAlign: 'center', padding: 'var(--ws-space-6)' }}>
+                    <TableRow>
+                      <TableCell colSpan={6}>
+                        <p className="p-card text-center type-body-sm text-fg-muted">
                           No payments yet.
                         </p>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ) : data.recent.map((p) => (
-                    <tr key={`${p.kind}-${p.id}`}>
-                      <td>
-                        <div style={{ fontWeight: 600 }}>{p.name}</div>
-                        <div className="ws-caption ws-muted">{p.kind === 'MALL' ? 'Mall' : 'Store'}</div>
-                      </td>
-                      <td>{p.plan}</td>
-                      <td className="ws-num">{formatDate(p.periodStart)} to {formatDate(p.periodEnd)}</td>
-                      <td>
+                    <TableRow key={`${p.kind}-${p.id}`}>
+                      <TableCell>
+                        <div className="font-semibold">{p.name}</div>
+                        <div className="type-caption text-fg-muted">{p.kind === 'MALL' ? 'Mall' : 'Store'}</div>
+                      </TableCell>
+                      <TableCell>{p.plan}</TableCell>
+                      <TableCell>{formatDate(p.periodStart)} to {formatDate(p.periodEnd)}</TableCell>
+                      <TableCell>
                         {p.status === 'PAID' ? (
-                          <span className="ws-badge ws-badge--success">Paid</span>
+                          <Badge variant="success">Paid</Badge>
                         ) : (
                           <>
-                            <span className="ws-badge ws-badge--danger">Failed</span>
-                            <div className="ws-caption ws-muted" style={{ marginTop: 2 }}>
+                            <Badge variant="destructive">Failed</Badge>
+                            <div className="mt-1 type-caption text-fg-muted">
                               {FAILURE_LABEL[p.failureCode ?? 'OTHER'] ?? p.failureCode}
                               {p.attempts > 1 && ` · ${p.attempts} attempts`}
                             </div>
                           </>
                         )}
-                      </td>
-                      <td className="ws-table__num">
+                      </TableCell>
+                      <TableCell className="text-right">
                         {usd(p.amountMinor)}
                         {p.status === 'PAID' && p.creditMinor > 0 && (
-                          <div className="ws-caption ws-muted">{usd(p.creditMinor)} credit</div>
+                          <div className="type-caption text-fg-muted">{usd(p.creditMinor)} credit</div>
                         )}
-                      </td>
-                      <td className="ws-num">{formatDate(p.at)}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell>{formatDate(p.at)}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
           </section>
         </div>
       )}
-    </div>
+    </Page>
   );
 }

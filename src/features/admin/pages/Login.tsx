@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Eye, EyeOff, MailCheck } from 'lucide-react';
+import { Sms as MailIcon } from 'reicon-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAdminAuthStore } from '@/features/auth/store/adminAuthStore';
 import type { NormalizedApiError } from '@/shared/lib/api';
+import { Alert } from '@/components/app/alert';
+import { Field } from '@/components/app/field';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { AuthStatus } from '@/components/app/auth-status';
+import { PasswordField } from '@/components/app/password-field';
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email'),
@@ -59,86 +65,61 @@ export default function AdminLoginPage() {
 
   if (setupNotice) {
     return (
-      <div style={{ display: 'grid', justifyItems: 'center', textAlign: 'center', gap: 'var(--ws-space-3)' }}>
-        <span className="ws-empty__icon">
-          <MailCheck size={26} aria-hidden />
-        </span>
-        <h1 className="ws-auth__title">Check your email</h1>
-        <p className="ws-auth__lede">{setupNotice}</p>
-        <button
-          type="button"
-          className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--primary"
-          onClick={() => setSetupNotice(null)}
-        >
+      <AuthStatus
+        icon={<MailIcon aria-hidden />}
+        title="Check your email"
+        message={setupNotice}
+      >
+        <Button type="button" size="sm" onClick={() => setSetupNotice(null)}>
           Back to sign in
-        </button>
-      </div>
+        </Button>
+      </AuthStatus>
     );
   }
 
   return (
-    <div className="ws-stack--lg">
-      <div>
-        <h1 className="ws-auth__title">Admin sign in</h1>
-        <p className="ws-auth__lede">Sign in with your admin email and password.</p>
+    <div className="flex flex-col gap-stack-md">
+      <div className="flex flex-col gap-stack-xs">
+        <h1 className="type-heading-2">Admin sign in</h1>
+        <p className="type-body-sm text-fg-secondary">Sign in with your admin email and password.</p>
       </div>
 
       {error && (
-        <div className="ws-alert" role="alert">
-          <AlertCircle size={16} aria-hidden />
-          <span>{error}</span>
-        </div>
+        <Alert>{error}</Alert>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="ws-stack--lg">
-        <div className="ws-vxfieldset">
-          <label htmlFor="email" className="ws-vxlabel">Email address</label>
-          <input
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-stack-md">
+        <Field label="Email address" htmlFor="email" error={errors.email?.message}>
+          <Input
             id="email"
             type="email"
             autoComplete="username"
             placeholder="Enter your email"
-            className="ws-vxinput" aria-invalid={!!errors.email}
+            aria-invalid={!!errors.email}
             {...register('email')}
           />
-          {errors.email && <p className="ws-vxerror" role="alert">{errors.email.message}</p>}
-        </div>
+        </Field>
 
-        <div className="ws-vxfieldset">
-          <label htmlFor="password" className="ws-vxlabel">Password</label>
-          {/* The reveal toggle is a real button inside the group, so it needs
-              pointer events that .ws-inputgroup__icon deliberately removes. */}
-          <div className="ws-inputgroup">
-            <input
-              id="password"
-              type={showPassword ? 'text' : 'password'}
-              autoComplete="current-password"
-              placeholder="Enter your password"
-              className="ws-vxinput" aria-invalid={!!errors.password}
-              style={{ paddingRight: 42 }}
-              {...register('password')}
-            />
-            <button
-              type="button"
-              className="ws-inputgroup__icon ws-inputgroup__icon--right"
-              style={{ pointerEvents: 'auto', background: 'none', border: 0, cursor: 'pointer' }}
-              onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-            >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-          </div>
-          {errors.password && <p className="ws-vxerror" role="alert">{errors.password.message}</p>}
-        </div>
+        <Field label="Password" htmlFor="password" error={errors.password?.message}>
+          <PasswordField
+            id="password"
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            aria-invalid={!!errors.password}
+            {...register('password')}
+            visible={showPassword}
+            onToggle={() => setShowPassword(!showPassword)}
+          />
+        </Field>
 
-        <button type="submit" className="ws-ldbtn ws-ldbtn--primary ws-auth__submit" disabled={isLoading}>
+        <Button type="submit" className="w-full" disabled={isLoading}>
           {isLoading ? 'Signing in…' : 'Sign in'}
-        </button>
+        </Button>
       </form>
 
-      <p className="ws-auth__foot" style={{ textAlign: 'center' }}>
+      <p className="text-center type-body-sm text-fg-muted">
         First time here, or forgot your password?{' '}
-        <Link to="/auth/forgot-password" style={{ color: 'var(--ws-brand-gold-text)' }}>
+        <Link to="/auth/forgot-password" className="text-brand-text underline-offset-4 hover:underline">
           Get a link
         </Link>
       </p>

@@ -3,6 +3,7 @@ import { createBrowserRouter, RouterProvider, Outlet, Navigate, useParams } from
 import WsRootLayout from '@ws/app/RootLayout';
 import WsShopLayout, { LegacyPage, LegacyPanel } from '@ws/app/ShopLayout';
 import { WsSellerLayout, WsVendorLayout, wsNotFoundRoute, wsSellRoute, wsShopRoutes, wsVendorRoutes } from '@ws/app/routes';
+import { useOldShell } from '@ws/compat/useOldShell';
 import { BrowseRedirect, CategoryRedirect, ListingRedirect, SellerRedirect } from '@ws/app/redirects';
 import AdminLayout from '@/app/layouts/AdminLayout';
 import AuthLayout from '@/app/layouts/AuthLayout';
@@ -69,7 +70,10 @@ const SuspenseWrapper = ({ children }: { children: React.ReactNode }) => (
  * Pages not yet on the WorldStore UI keep their old layouts. Their styles only apply
  * under .ws-legacy (src/styles/main.scss), so each is wrapped in one.
  */
-const Legacy = ({ children }: { children: React.ReactNode }) => <div className="ws-legacy">{children}</div>;
+function Legacy({ children }: { children: React.ReactNode }) {
+  useOldShell();
+  return <div className="ws-legacy" data-ws-theme="worldstreet">{children}</div>;
+}
 
 /**
  * Substore listing pages reuse the vendor product pages, re-pointed at the
@@ -184,29 +188,29 @@ const router = createBrowserRouter([
   // Auth routes (no main layout)
   {
     path: '/auth',
-    element: <Legacy><AuthLayout /></Legacy>,
+    element: <AuthLayout />,
     errorElement: <RouteError />,
     children: [
       {
         path: 'login',
-        element: <SuspenseWrapper><LoginPage /></SuspenseWrapper>,
+        element: <LoginPage />,
       },
       {
         path: 'register',
-        element: <SuspenseWrapper><RegisterPage /></SuspenseWrapper>,
+        element: <RegisterPage />,
       },
       {
         path: 'forgot-password',
-        element: <SuspenseWrapper><ForgotPasswordPage /></SuspenseWrapper>,
+        element: <ForgotPasswordPage />,
       },
       {
         path: 'reset-password',
-        element: <SuspenseWrapper><ResetPasswordPage /></SuspenseWrapper>,
+        element: <ResetPasswordPage />,
       },
       // Where an emailed admin setup link lands.
       {
         path: 'setup-password',
-        element: <SuspenseWrapper><SetupPasswordPage /></SuspenseWrapper>,
+        element: <SetupPasswordPage />,
       },
       // Without this, /auth/anything-else rendered AuthLayout around an
       // empty Outlet — a blank page.
@@ -268,12 +272,12 @@ const router = createBrowserRouter([
   // would bounce an unauthenticated admin away from the page they need.
   {
     path: '/admin/login',
-    element: <Legacy><AuthLayout /></Legacy>,
+    element: <AuthLayout />,
     errorElement: <RouteError />,
     children: [
       {
         index: true,
-        element: <SuspenseWrapper><AdminLoginPage /></SuspenseWrapper>,
+        element: <AdminLoginPage />,
       },
     ],
   },
@@ -281,33 +285,31 @@ const router = createBrowserRouter([
   {
     path: '/admin',
     element: (
-      <Legacy>
-        <AdminRoute>
-          <AdminLayout />
-        </AdminRoute>
-      </Legacy>
+      <AdminRoute>
+        <AdminLayout />
+      </AdminRoute>
     ),
     errorElement: <RouteError />,
     children: [
       {
         index: true,
-        element: <SuspenseWrapper><AdminDashboard /></SuspenseWrapper>,
+        element: <AdminDashboard />,
       },
       {
         path: 'categories',
-        element: <SuspenseWrapper><AdminCategories /></SuspenseWrapper>,
+        element: <AdminCategories />,
       },
       {
         path: 'users',
-        element: <SuspenseWrapper><AdminUsers /></SuspenseWrapper>,
+        element: <AdminUsers />,
       },
       {
         path: 'pricing',
-        element: <SuspenseWrapper><AdminPricing /></SuspenseWrapper>,
+        element: <AdminPricing />,
       },
       {
         path: 'revenue',
-        element: <SuspenseWrapper><AdminRevenue /></SuspenseWrapper>,
+        element: <AdminRevenue />,
       },
       // Stale bookmarks to removed ecommerce pages (orders, inventory,
       // vendors, withdrawals, commission) land on the dashboard.

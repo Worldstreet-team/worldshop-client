@@ -19,6 +19,7 @@ import { DrawerLink } from "@ws/features/shell/NavDrawer";
 import { SiteFooter } from "@ws/features/shell/SiteFooter";
 import { SkipLinks } from "@ws/features/shell/SkipLinks";
 import { repos } from "@ws/lib/data";
+import { useOldShell } from "@ws/compat/useOldShell";
 
 /*
  * app/layout.tsx as a react-router layout. The reference awaited its header data on
@@ -35,6 +36,7 @@ function RuntimeBridge() {
 }
 
 export default function RootLayout() {
+  useOldShell();
   const { data } = useQuery({
     queryKey: ["ws-shell"],
     queryFn: async () => {

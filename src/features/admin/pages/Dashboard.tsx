@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, FolderTree, Users, Store } from 'lucide-react';
+import { HierarchySquare as TreeIcon, Users as UsersIcon, Shop as ShopIcon } from 'reicon-react';
 import {
   adminReportService,
   ACTIONS_BY_TARGET,
@@ -10,6 +10,12 @@ import {
 } from '@/features/reports/api';
 import { useUIStore } from '@/shared/store/uiStore';
 import { toApiError } from '@/shared/lib/api';
+import { Alert } from '@/components/app/alert';
+import { Page, PageHead } from '@/components/app/page';
+import { Skeleton } from '@/components/app/skeleton';
+import { Stat, Stats } from '@/components/app/stat';
+import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 /**
  * Admin dashboard.
@@ -89,144 +95,122 @@ export default function AdminDashboard() {
   const reviewing = stats?.byStatus.REVIEWING ?? 0;
 
   return (
-    <div className="ws-page">
-      <div className="ws-page__head">
-        <div>
-          <h1 className="ws-page__title">Admin</h1>
-          <p className="ws-page__sub">
+    <Page>
+      <PageHead>
+        <div className="flex flex-col gap-stack-xs">
+          <h1 className="type-heading-1">Admin</h1>
+          <p className="type-body-sm text-fg-muted">
             Moderation is the job now: nothing is transacted on the platform, so
             de-listing is the only enforcement lever.
           </p>
         </div>
-      </div>
+      </PageHead>
 
-      <div className="ws-stack--lg">
+      <div className="flex flex-col gap-stack-xl">
         {loading ? (
-          <div className="ws-stats">
+          <Stats>
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="ws-skeleton" style={{ height: 96, borderRadius: 'var(--ws-radius-xl)' }} />
+              <Skeleton key={i} className="h-24" />
             ))}
-          </div>
+          </Stats>
         ) : error ? (
-          <div className="ws-alert" role="alert">
-            <AlertCircle size={16} aria-hidden />
-            <span>{error}</span>
-          </div>
+          <Alert>{error}</Alert>
         ) : stats && (
           <>
-            <div className="ws-stats">
-              <div className="ws-stat">
-                <span className="ws-stat__label">Open Reports</span>
-                <span
-                  className="ws-stat__value"
-                  style={open > 0 ? { color: 'var(--ws-status-danger)' } : undefined}
-                >
-                  {open}
-                </span>
-              </div>
-              <div className="ws-stat">
-                <span className="ws-stat__label">Reported Targets</span>
-                <span className="ws-stat__value">{stats.openTargets}</span>
-              </div>
-              <div className="ws-stat">
-                <span className="ws-stat__label">Being Reviewed</span>
-                <span className="ws-stat__value">{reviewing}</span>
-              </div>
-              <div className="ws-stat">
-                <span className="ws-stat__label">Resolved</span>
-                <span className="ws-stat__value">
-                  {(stats.byStatus.ACTIONED ?? 0) + (stats.byStatus.DISMISSED ?? 0)}
-                </span>
-              </div>
-            </div>
+            <Stats>
+              <Stat label="Open Reports" value={open} alert={open > 0} />
+              <Stat label="Reported Targets" value={stats.openTargets} />
+              <Stat label="Being Reviewed" value={reviewing} />
+              <Stat label="Resolved" value={(stats.byStatus.ACTIONED ?? 0) + (stats.byStatus.DISMISSED ?? 0)} />
+            </Stats>
 
             {queue.length > 0 ? (
               <section>
-                <h2 className="ws-h2" style={{ marginBottom: 'var(--ws-space-4)' }}>Moderation queue</h2>
-                <div className="ws-card ws-card--flush ws-table-wrap">
-                  <table className="ws-table">
-                    <thead>
-                      <tr>
-                        <th>Target</th>
-                        <th>Type</th>
-                        <th>Reasons</th>
-                        <th className="ws-table__num">Reports</th>
-                        <th>Decision</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                <h2 className="mb-stack-md type-heading-3">Moderation queue</h2>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Target</TableHead>
+                        <TableHead>Type</TableHead>
+                        <TableHead>Reasons</TableHead>
+                        <TableHead className="text-right">Reports</TableHead>
+                        <TableHead>Decision</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {queue.map((entry) => {
                         const key = `${entry.targetType}:${entry.targetId}`;
                         const busy = acting !== null;
                         // A since-deleted target has nothing left to action.
                         const gone = entry.targetStatus === 'GONE';
                         return (
-                          <tr key={key}>
-                            <td>
+                          <TableRow key={key}>
+                            <TableCell>
                               {entry.label}
-                              <span className="ws-caption ws-subtle" style={{ display: 'block' }}>
+                              <span className="block type-caption text-fg-muted">
                                 {entry.targetStatus.toLowerCase()}
                               </span>
-                            </td>
-                            <td className="ws-muted">{entry.targetType.toLowerCase()}</td>
-                            <td className="ws-muted">{entry.reasons.map((r) => r.toLowerCase()).join(', ')}</td>
-                            <td className="ws-table__num"><strong>{entry.reportCount}</strong></td>
-                            <td>
-                              <div style={{ display: 'flex', gap: 'var(--ws-space-2)', flexWrap: 'wrap' }}>
+                            </TableCell>
+                            <TableCell className="text-fg-muted">{entry.targetType.toLowerCase()}</TableCell>
+                            <TableCell className="text-fg-muted">{entry.reasons.map((r) => r.toLowerCase()).join(', ')}</TableCell>
+                            <TableCell className="text-right"><strong>{entry.reportCount}</strong></TableCell>
+                            <TableCell>
+                              <div className="flex flex-wrap gap-stack-sm">
                                 {!gone && ACTIONS_BY_TARGET[entry.targetType].map((a) => (
-                                  <button
+                                  <Button
                                     key={a.value}
-                                    className="ws-btn ws-btn--sm ws-btn--secondary"
+                                    variant="secondary"
+                                    size="sm"
                                     disabled={busy}
                                     onClick={() => decide(entry, { kind: 'action', action: a.value, label: a.label })}
                                   >
                                     {acting === key ? '…' : a.label}
-                                  </button>
+                                  </Button>
                                 ))}
-                                <button
-                                  className="ws-btn ws-btn--sm ws-btn--ghost"
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
                                   disabled={busy}
                                   onClick={() => decide(entry, { kind: 'dismiss' })}
                                 >
                                   Dismiss
-                                </button>
+                                </Button>
                               </div>
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         );
                       })}
-                    </tbody>
-                  </table>
-                </div>
-                <p className="ws-caption ws-subtle" style={{ marginTop: 'var(--ws-space-2)' }}>
+                    </TableBody>
+                  </Table>
+                <p className="mt-stack-sm type-caption text-fg-muted">
                   A decision closes every open report on that target. Suspending
                   or banning a store or mall also hides its published listings.
                 </p>
               </section>
             ) : (
-              <p className="ws-body ws-muted">Nothing in the moderation queue. Quiet is good.</p>
+              <p className="type-body-sm text-fg-muted">Nothing in the moderation queue. Quiet is good.</p>
             )}
           </>
         )}
 
         <section>
-          <h2 className="ws-h2" style={{ marginBottom: 'var(--ws-space-4)' }}>Manage</h2>
-          <div className="ws-stats">
-            <Link to="/admin/categories" className="ws-card ws-plink" style={{ display: 'flex', alignItems: 'center', gap: 'var(--ws-space-3)' }}>
-              <FolderTree size={18} aria-hidden />
-              <span className="ws-title">Categories &amp; Attributes</span>
+          <h2 className="mb-stack-md type-heading-3">Manage</h2>
+          <div className="grid gap-stack-grid sm:grid-cols-3">
+            <Link to="/admin/categories" className="flex items-center gap-stack-sm rounded-card bg-surface-default p-card-sm hover:bg-surface-hover">
+              <TreeIcon aria-hidden className="size-icon-sm" />
+              <span className="type-label">Categories &amp; Attributes</span>
             </Link>
-            <Link to="/admin/users" className="ws-card ws-plink" style={{ display: 'flex', alignItems: 'center', gap: 'var(--ws-space-3)' }}>
-              <Users size={18} aria-hidden />
-              <span className="ws-title">Users &amp; Roles</span>
+            <Link to="/admin/users" className="flex items-center gap-stack-sm rounded-card bg-surface-default p-card-sm hover:bg-surface-hover">
+              <UsersIcon aria-hidden className="size-icon-sm" />
+              <span className="type-label">Users &amp; Roles</span>
             </Link>
-            <Link to="/listings" className="ws-card ws-plink" style={{ display: 'flex', alignItems: 'center', gap: 'var(--ws-space-3)' }}>
-              <Store size={18} aria-hidden />
-              <span className="ws-title">View Marketplace</span>
+            <Link to="/listings" className="flex items-center gap-stack-sm rounded-card bg-surface-default p-card-sm hover:bg-surface-hover">
+              <ShopIcon aria-hidden className="size-icon-sm" />
+              <span className="type-label">View Marketplace</span>
             </Link>
           </div>
         </section>
       </div>
-    </div>
+    </Page>
   );
 }

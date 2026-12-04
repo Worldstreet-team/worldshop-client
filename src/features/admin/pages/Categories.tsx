@@ -1,8 +1,22 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Plus, FolderTree, Trash2, X, ChevronDown, ChevronRight } from 'lucide-react';
+import {
+  Plus as PlusIcon, HierarchySquare as TreeIcon, Trash as TrashIcon, X as XIcon,
+  ChevronDown as ChevronDownIcon, ChevronRight as ChevronRightIcon,
+} from 'reicon-react';
 import { adminService, type AdminCategory, type CreateCategoryData, type UpdateCategoryData } from '@/features/admin/api';
 import { useUIStore } from '@/shared/store/uiStore';
 import { toApiError } from '@/shared/lib/api';
+import { Field } from '@/components/app/field';
+import { Page, PageHead } from '@/components/app/page';
+import { Skeleton } from '@/components/app/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 
 const errMessage = (err: unknown, fallback: string) => {
   const e = toApiError(err, fallback);
@@ -10,6 +24,13 @@ const errMessage = (err: unknown, fallback: string) => {
   return fieldError || e.message;
 };
 
+
+const ROW = 'flex min-h-control-lg cursor-pointer items-center gap-stack-sm rounded-control py-1 hover:bg-surface-hover';
+const ROW_BODY = 'flex min-w-0 flex-1 flex-col';
+// a field's usual fill is one step from the panel it sits on, so it steps back to the page's
+const ON_SURFACE = 'bg-canvas';
+// a Radix select item cannot have an empty value
+const NO_PARENT = 'none';
 
 export default function AdminCategories() {
   const [categories, setCategories] = useState<AdminCategory[]>([]);
@@ -189,36 +210,34 @@ export default function AdminCategories() {
   const hasChildren = !!selectedCategory && categories.some((c) => c.parentId === selectedCategory.id);
 
   return (
-    <div className="ws-page">
-      <div className="ws-page__head">
-        <h1 className="ws-page__title">
+    <Page>
+      <PageHead>
+        <h1 className="type-heading-1">
           Categories{' '}
-          <span className="ws-muted ws-num" style={{ fontWeight: 400, fontSize: '0.6em' }}>
+          <span className="type-body-sm text-fg-muted tabular-nums">
             {groups.length} categories · {subCount} subcategories
           </span>
         </h1>
-        <button className="ws-btn ws-btn--sm ws-btn--primary" onClick={() => handleCreate()}>
-          <Plus size={14} aria-hidden />
+        <Button size="sm" onClick={() => handleCreate()}>
+          <PlusIcon aria-hidden />
           Add category
-        </button>
-      </div>
+        </Button>
+      </PageHead>
 
       {/* List beside the editor — the same split the detail pages use. */}
-      <div className="ws-detail" style={{ paddingBlock: 0 }}>
-        <div className="ws-card ws-card--flush">
+      <div className="grid items-start gap-stack-lg lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div>
           {loading ? (
-            <div className="ws-stack" style={{ padding: 'var(--ws-space-4)' }}>
+            <div className="flex flex-col gap-stack-sm">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="ws-skeleton" style={{ height: 44 }} />
+                <Skeleton key={i} className="h-control-md" />
               ))}
             </div>
           ) : categories.length === 0 ? (
-            <div className="ws-empty" style={{ border: 0 }}>
-              <div className="ws-empty__icon">
-                <FolderTree size={26} aria-hidden />
-              </div>
-              <h2 className="ws-title">No categories yet</h2>
-              <p className="ws-caption ws-muted">Create your first category to organize listings.</p>
+            <div className="grid justify-items-center gap-stack-sm py-section text-center">
+              <TreeIcon aria-hidden className="size-icon-2xl text-fg-muted" />
+              <h2 className="type-heading-4">No categories yet</h2>
+              <p className="type-caption text-fg-muted">Create your first category to organize listings.</p>
             </div>
           ) : (
             <div>
@@ -228,90 +247,74 @@ export default function AdminCategories() {
                 return (
                   <div key={top.id}>
                     <div
-                      className="ws-listrow ws-listrow--link"
+                      className={cn(ROW, 'px-2', selectedCategory?.id === top.id && 'bg-brand-bg-subtle hover:bg-brand-bg-subtle')}
                       onClick={() => handleSelectCategory(top)}
-                      style={{
-                        cursor: 'pointer',
-                        background: selectedCategory?.id === top.id ? 'var(--ws-bg-raised)' : undefined,
-                        opacity: top.isActive ? 1 : 0.55,
-                      }}
                     >
-                      <button
+                      <Button
                         type="button"
-                        className="ws-iconbtn"
+                        variant="ghost"
+                        size="icon-sm"
+                        className={subs.length === 0 ? 'invisible' : undefined}
                         aria-expanded={isOpen}
                         aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${top.name}`}
                         onClick={(e) => { e.stopPropagation(); toggle(top.id); }}
                         disabled={subs.length === 0}
-                        style={{ visibility: subs.length === 0 ? 'hidden' : undefined }}
                       >
-                        {isOpen ? <ChevronDown size={16} aria-hidden /> : <ChevronRight size={16} aria-hidden />}
-                      </button>
+                        {isOpen ? <ChevronDownIcon aria-hidden /> : <ChevronRightIcon aria-hidden />}
+                      </Button>
                       {top.image && (
-                        <img
-                          src={top.image}
-                          alt=""
-                          style={{
-                            width: 32, height: 32, objectFit: 'cover', flex: 'none',
-                            borderRadius: 'var(--ws-radius-md)',
-                            border: '1px solid var(--ws-border-hairline)',
-                          }}
-                        />
+                        <img src={top.image} alt="" className="size-control-sm shrink-0 rounded-control object-cover" />
                       )}
-                      <div className="ws-listrow__body">
-                        <span className="ws-listrow__title">{top.name}</span>
-                        <span className="ws-listrow__sub">
+                      <div className={cn(ROW_BODY, !top.isActive && 'opacity-dim')}>
+                        <span className="type-label">{top.name}</span>
+                        <span className="type-caption text-fg-muted">
                           {subs.length} {subs.length === 1 ? 'subcategory' : 'subcategories'} · {listings} {listings === 1 ? 'listing' : 'listings'}
                         </span>
                       </div>
-                      {!top.isActive && <span className="ws-badge ws-badge--neutral">Inactive</span>}
-                      <button
-                        className="ws-iconbtn"
+                      {!top.isActive && <Badge variant="secondary">Inactive</Badge>}
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
                         title={`Add a subcategory to ${top.name}`}
                         aria-label={`Add a subcategory to ${top.name}`}
                         onClick={(e) => { e.stopPropagation(); handleCreate(top.id); }}
                       >
-                        <Plus size={16} />
-                      </button>
-                      <button
-                        className="ws-iconbtn"
+                        <PlusIcon aria-hidden />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="text-error-text"
                         title="Deactivate"
                         aria-label={`Deactivate ${top.name}`}
                         onClick={(e) => { e.stopPropagation(); handleDelete(top.id, top.name); }}
-                        style={{ color: 'var(--ws-status-danger)' }}
                       >
-                        <Trash2 size={16} />
-                      </button>
+                        <TrashIcon aria-hidden />
+                      </Button>
                     </div>
 
                     {isOpen && subs.map((sub) => (
                       <div
                         key={sub.id}
-                        className="ws-listrow ws-listrow--link"
+                        // indented past the parent's chevron, so the two levels read as a tree
+                        className={cn(ROW, 'pr-2 pl-16', selectedCategory?.id === sub.id && 'bg-brand-bg-subtle hover:bg-brand-bg-subtle')}
                         onClick={() => handleSelectCategory(sub)}
-                        style={{
-                          cursor: 'pointer',
-                          // Indented past the parent's chevron, so the two
-                          // levels read as a tree rather than one list.
-                          paddingLeft: 'calc(var(--ws-space-8) * 2 + var(--ws-space-1))',
-                          background: selectedCategory?.id === sub.id ? 'var(--ws-bg-raised)' : undefined,
-                          opacity: sub.isActive ? 1 : 0.55,
-                        }}
                       >
-                        <div className="ws-listrow__body">
-                          <span className="ws-listrow__title" style={{ fontWeight: 500 }}>{sub.name}</span>
-                          <span className="ws-listrow__sub">{sub.productCount ?? 0} {sub.productCount === 1 ? 'listing' : 'listings'}</span>
+                        <div className={cn(ROW_BODY, !sub.isActive && 'opacity-dim')}>
+                          <span className="type-body-sm">{sub.name}</span>
+                          <span className="type-caption text-fg-muted">{sub.productCount ?? 0} {sub.productCount === 1 ? 'listing' : 'listings'}</span>
                         </div>
-                        {!sub.isActive && <span className="ws-badge ws-badge--neutral">Inactive</span>}
-                        <button
-                          className="ws-iconbtn"
+                        {!sub.isActive && <Badge variant="secondary">Inactive</Badge>}
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          className="text-error-text"
                           title="Deactivate"
                           aria-label={`Deactivate ${sub.name}`}
                           onClick={(e) => { e.stopPropagation(); handleDelete(sub.id, sub.name); }}
-                          style={{ color: 'var(--ws-status-danger)' }}
                         >
-                          <Trash2 size={16} />
-                        </button>
+                          <TrashIcon aria-hidden />
+                        </Button>
                       </div>
                     ))}
                   </div>
@@ -322,152 +325,139 @@ export default function AdminCategories() {
         </div>
 
         {/* Category Edit Panel */}
-        <aside className="ws-aside">
-          <div className="ws-card">
-            {showForm ? (
-              <form onSubmit={handleSubmit} className="ws-stack--lg">
-                <h2 className="ws-h2">{formTitle}</h2>
+        <aside className="rounded-card bg-surface-default p-card-sm lg:sticky lg:top-header">
+          {showForm ? (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-stack-md">
+              <h2 className="type-heading-3">{formTitle}</h2>
 
-                <div className="ws-formfield">
-                  <label htmlFor="catName" className="ws-formfield__label">Name *</label>
-                  <input
-                    id="catName"
-                    type="text"
-                    className="ws-field"
-                    placeholder="Category name"
-                    value={formName}
-                    onChange={(e) => setFormName(e.target.value)}
-                    required
-                  />
-                </div>
+              <Field label="Name *" htmlFor="catName">
+                <Input
+                  id="catName"
+                  type="text"
+                  className={ON_SURFACE}
+                  placeholder="Category name"
+                  value={formName}
+                  onChange={(e) => setFormName(e.target.value)}
+                  required
+                />
+              </Field>
 
-                <div className="ws-formfield">
-                  <label htmlFor="catDesc" className="ws-formfield__label">Description</label>
-                  <textarea
-                    id="catDesc"
-                    className="ws-textarea"
-                    rows={3}
-                    placeholder="Category description"
-                    value={formDesc}
-                    onChange={(e) => setFormDesc(e.target.value)}
-                  />
-                </div>
+              <Field label="Description" htmlFor="catDesc">
+                <Textarea
+                  id="catDesc"
+                  className={ON_SURFACE}
+                  rows={3}
+                  placeholder="Category description"
+                  value={formDesc}
+                  onChange={(e) => setFormDesc(e.target.value)}
+                />
+              </Field>
 
-                <div className="ws-formfield">
-                  <span className="ws-formfield__label">Image</span>
-                  {formImage && (
-                    <div style={{ position: 'relative', width: 'fit-content' }}>
-                      <img
-                        src={formImage}
-                        alt=""
-                        style={{
-                          width: 96, height: 96, objectFit: 'cover', display: 'block',
-                          borderRadius: 'var(--ws-radius-lg)',
-                          border: '1px solid var(--ws-border-hairline)',
-                        }}
-                      />
-                      <button
-                        type="button"
-                        className="ws-thumbremove"
-                        onClick={() => setFormImage('')}
-                        aria-label="Remove image"
-                      >
-                        <X size={13} aria-hidden />
-                      </button>
-                    </div>
-                  )}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="ws-file"
-                    onChange={handleImageUpload}
-                    disabled={uploadingImage}
-                  />
-                  {uploadingImage && <p className="ws-caption ws-muted">Uploading…</p>}
-                </div>
+              <Field label="Image">
+                {formImage && (
+                  <div className="relative w-fit">
+                    <img src={formImage} alt="" className="block size-24 rounded-panel object-cover" />
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="icon-xs"
+                      className="absolute top-1 right-1"
+                      onClick={() => setFormImage('')}
+                      aria-label="Remove image"
+                    >
+                      <XIcon aria-hidden />
+                    </Button>
+                  </div>
+                )}
+                <Input
+                  type="file"
+                  accept="image/*"
+                  aria-label="Image"
+                  className={ON_SURFACE}
+                  onChange={handleImageUpload}
+                  disabled={uploadingImage}
+                />
+                {uploadingImage && <p className="type-caption text-fg-muted">Uploading…</p>}
+              </Field>
 
-                <div className="ws-formfield">
-                  <label htmlFor="catIcon" className="ws-formfield__label">Icon Name</label>
-                  <input
-                    id="catIcon"
-                    type="text"
-                    className="ws-field"
-                    placeholder="e.g. smartphone"
-                    value={formIcon}
-                    onChange={(e) => setFormIcon(e.target.value)}
-                  />
-                </div>
+              <Field label="Icon Name" htmlFor="catIcon">
+                <Input
+                  id="catIcon"
+                  type="text"
+                  className={ON_SURFACE}
+                  placeholder="e.g. smartphone"
+                  value={formIcon}
+                  onChange={(e) => setFormIcon(e.target.value)}
+                />
+              </Field>
 
-                <div className="ws-formfield">
-                  <label htmlFor="catParent" className="ws-formfield__label">Belongs to</label>
-                  <select
-                    id="catParent"
-                    className="ws-select"
-                    value={formParentId}
-                    onChange={(e) => setFormParentId(e.target.value)}
-                    disabled={hasChildren}
-                  >
-                    <option value="">Nothing: this is a top-level category</option>
+              <Field
+                label="Belongs to"
+                htmlFor="catParent"
+                hint={hasChildren
+                  ? 'This category has subcategories, so it stays top-level.'
+                  : 'Listings are filed under subcategories, and filters are set per subcategory.'}
+              >
+                <Select
+                  value={formParentId || NO_PARENT}
+                  onValueChange={(v) => setFormParentId(v === NO_PARENT ? '' : v)}
+                  disabled={hasChildren}
+                >
+                  <SelectTrigger id="catParent" className={cn('w-full', ON_SURFACE)}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NO_PARENT}>Nothing: this is a top-level category</SelectItem>
                     {/* Only categories can hold subcategories: two levels, no more. */}
                     {topOptions
                       .filter((c) => c.id !== selectedCategory?.id)
                       .map((c) => (
-                        <option key={c.id} value={c.id}>Subcategory of {c.name}</option>
+                        <SelectItem key={c.id} value={c.id}>Subcategory of {c.name}</SelectItem>
                       ))}
-                  </select>
-                  <p className="ws-caption ws-muted">
-                    {hasChildren
-                      ? 'This category has subcategories, so it stays top-level.'
-                      : 'Listings are filed under subcategories, and filters are set per subcategory.'}
-                  </p>
-                </div>
+                  </SelectContent>
+                </Select>
+              </Field>
 
-                <div className="ws-formfield">
-                  <label htmlFor="catOrder" className="ws-formfield__label">Sort Order</label>
-                  <input
-                    id="catOrder"
-                    type="number"
-                    min="0"
-                    className="ws-field ws-num"
-                    value={formSortOrder}
-                    onChange={(e) => setFormSortOrder(e.target.value)}
-                  />
-                </div>
+              <Field label="Sort Order" htmlFor="catOrder">
+                <Input
+                  id="catOrder"
+                  type="number"
+                  min="0"
+                  className={cn('tabular-nums', ON_SURFACE)}
+                  value={formSortOrder}
+                  onChange={(e) => setFormSortOrder(e.target.value)}
+                />
+              </Field>
 
-                <label className="ws-check">
-                  <input
-                    type="checkbox"
-                    className="ws-check__input"
-                    checked={formIsActive}
-                    onChange={(e) => setFormIsActive(e.target.checked)}
-                  />
-                  <span className="ws-check__label">Active</span>
-                </label>
+              <Label className="min-h-control-sm">
+                <Checkbox checked={formIsActive} onCheckedChange={(v) => setFormIsActive(v === true)} />
+                Active
+              </Label>
 
-                <div className="ws-stack">
-                  <button type="submit" className="ws-btn ws-btn--primary ws-btn--block" disabled={saving}>
-                    {saving ? 'Saving…' : `${isCreating ? 'Create' : 'Save'} ${kind}`}
-                  </button>
-                  <button
-                    type="button"
-                    className="ws-btn ws-btn--ghost ws-btn--block"
-                    onClick={() => { setSelectedCategory(null); setIsCreating(false); resetForm(); }}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <>
-                <h2 className="ws-h2">Category details</h2>
-                <p className="ws-body ws-muted">
-                  Select a category or subcategory to edit. Use + on a category to add a subcategory to it.
-                </p>
-              </>
-            )}
-          </div>
+              <div className="flex flex-col gap-stack-sm">
+                <Button type="submit" className="w-full" disabled={saving}>
+                  {saving ? 'Saving…' : `${isCreating ? 'Create' : 'Save'} ${kind}`}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full"
+                  onClick={() => { setSelectedCategory(null); setIsCreating(false); resetForm(); }}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <div className="flex flex-col gap-stack-sm">
+              <h2 className="type-heading-3">Category details</h2>
+              <p className="type-body-sm text-fg-muted">
+                Select a category or subcategory to edit. Use + on a category to add a subcategory to it.
+              </p>
+            </div>
+          )}
         </aside>
       </div>
-    </div>
+    </Page>
   );
 }

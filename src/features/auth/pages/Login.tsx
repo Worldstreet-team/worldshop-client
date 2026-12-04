@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
 import { useAuthStore } from '@/features/auth/store/authStore';
+import { Spinner } from '@/components/app/spinner';
 
 export default function LoginPage() {
   const location = useLocation();
@@ -32,10 +33,5 @@ export default function LoginPage() {
 
   // This page never renders a form — it hands off to the identity hub — so the
   // only state it has is "on the way there".
-  return (
-    <div style={{ display: 'grid', justifyItems: 'center', gap: 'var(--ws-space-3)' }} role="status">
-      <span className="ws-spinner" style={{ fontSize: 24 }} aria-hidden="true" />
-      <p className="ws-body ws-muted">Redirecting to sign in…</p>
-    </div>
-  );
+  return <Spinner label="Redirecting to sign in…" />;
 }

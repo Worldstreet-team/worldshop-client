@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
 import { adminService, type AdminUser, type AdminUserFilters } from '@/features/admin/api';
 import type { Pagination } from '@/shared/types/common.types';
 import { useUIStore } from '@/shared/store/uiStore';
 import { toApiError } from '@/shared/lib/api';
-import { RowMenu, type RowMenuItem } from '@/shared/components/common';
+import { Page, PageHead } from '@/components/app/page';
+import { Skeleton } from '@/components/app/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { SearchInput } from '@/components/ui/search-input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RowMenu, type RowMenuItem } from '@/components/app/row-menu';
 
 const formatDate = (dateStr: string) =>
   new Date(dateStr).toLocaleDateString('en-NG', { year: 'numeric', month: 'short', day: 'numeric' });
@@ -19,11 +25,10 @@ function timeUntil(iso: string): string {
   return `${Math.round(hours / 24)}d`;
 }
 
-// The system has four badge tones; the three invite states take three of them.
-const ADMIN_STATUS: Record<string, { cls: string; label: string }> = {
-  ACTIVE: { cls: 'ws-badge--success', label: 'Active' },
-  AWAITING_SETUP: { cls: 'ws-badge--warning', label: 'Awaiting setup' },
-  INVITE_EXPIRED: { cls: 'ws-badge--danger', label: 'Invite expired' },
+const ADMIN_STATUS: Record<string, { tone: 'success' | 'warning' | 'destructive'; label: string }> = {
+  ACTIVE: { tone: 'success', label: 'Active' },
+  AWAITING_SETUP: { tone: 'warning', label: 'Awaiting setup' },
+  INVITE_EXPIRED: { tone: 'destructive', label: 'Invite expired' },
 };
 
 /** A store's status as the vendor's subscription leaves it. */
@@ -171,145 +176,139 @@ export default function AdminUsers() {
   };
 
   return (
-    <div className="ws-page">
-      <div className="ws-page__head">
-        <h1 className="ws-page__title">
-          Users {pagination && <span className="ws-muted ws-num" style={{ fontWeight: 400 }}>({pagination.total})</span>}
+    <Page>
+      <PageHead>
+        <h1 className="type-heading-1">
+          Users {pagination && <span className="font-normal text-fg-muted tabular-nums">({pagination.total})</span>}
         </h1>
-      </div>
+      </PageHead>
 
-      <div
-        style={{
-          display: 'flex', gap: 'var(--ws-space-2)', flexWrap: 'wrap',
-          alignItems: 'center', marginBottom: 'var(--ws-space-4)',
-        }}
-      >
+      <div className="flex flex-wrap items-center gap-stack-sm">
         <form
           onSubmit={(e) => { e.preventDefault(); setFilters((f) => ({ ...f, page: 1 })); }}
           role="search"
+          className="w-full max-w-xs"
         >
-          <div className="ws-search">
-            <Search size={16} aria-hidden />
-            <input
-              type="search"
-              placeholder="Search users…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              aria-label="Search users"
-            />
-          </div>
+          <SearchInput
+            placeholder="Search users…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search users"
+          />
         </form>
-        <select
-          className="ws-select"
-          style={{ width: 'auto', height: 44 }}
-          aria-label="Filter users"
+        <Select
           value={groupOf(filters)}
-          onChange={(e) => setFilters((f) => ({ ...f, ...USER_GROUPS[e.target.value as UserGroup], page: 1 }))}
+          onValueChange={(value) => setFilters((f) => ({ ...f, ...USER_GROUPS[value as UserGroup], page: 1 }))}
         >
-          <option value="all">All</option>
-          <option value="buyers">Buyers</option>
-          <option value="vendors">Vendors</option>
-          <option value="admins">Admins</option>
-        </select>
+          <SelectTrigger aria-label="Filter users">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="buyers">Buyers</SelectItem>
+            <SelectItem value="vendors">Vendors</SelectItem>
+            <SelectItem value="admins">Admins</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
-      <div className="ws-card ws-card--flush ws-table-wrap">
-        <table className="ws-table">
-          <thead>
-            <tr>
-              <th>User</th>
-              <th>Role</th>
-              <th>Store</th>
-              <th>Status</th>
-              <th>Joined</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>User</TableHead>
+              <TableHead>Role</TableHead>
+              <TableHead>Store</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Joined</TableHead>
+              <TableHead />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {loading ? (
               Array.from({ length: 5 }).map((_, i) => (
-                <tr key={i}>
-                  <td colSpan={6}><div className="ws-skeleton" style={{ height: 20 }} /></td>
-                </tr>
+                <TableRow key={i}>
+                  <TableCell colSpan={6}><Skeleton className="h-5" /></TableCell>
+                </TableRow>
               ))
             ) : users.length === 0 ? (
-              <tr>
-                <td colSpan={6}>
-                  <p className="ws-body ws-muted" style={{ textAlign: 'center', padding: 'var(--ws-space-6)' }}>
+              <TableRow>
+                <TableCell colSpan={6}>
+                  <p className="p-card text-center type-body-sm text-fg-muted">
                     No users found.
                   </p>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : users.map((user) => (
-              <tr key={user.id}>
-                <td>
-                  <div style={{ fontWeight: 600 }}>{user.firstName} {user.lastName}</div>
-                  <div className="ws-caption ws-muted">{user.email}</div>
-                </td>
-                <td>
-                  <span className={`ws-badge ${user.role === 'ADMIN' ? 'ws-badge--brand' : 'ws-badge--neutral'}`}>
+              <TableRow key={user.id}>
+                <TableCell>
+                  <div className="font-semibold">{user.firstName} {user.lastName}</div>
+                  <div className="type-caption text-fg-muted">{user.email}</div>
+                </TableCell>
+                <TableCell>
+                  <Badge variant={user.role === 'ADMIN' ? 'default' : 'secondary'}>
                     {user.role}
-                  </span>
-                </td>
-                <td>
+                  </Badge>
+                </TableCell>
+                <TableCell>
                   {user.isVendor ? (
                     <>
                       <div>{user.storeName}</div>
                       {user.vendorStatus && (
-                        <div className="ws-caption ws-muted">{storeStatusLabel(user.vendorStatus)}</div>
+                        <div className="type-caption text-fg-muted">{storeStatusLabel(user.vendorStatus)}</div>
                       )}
                     </>
                   ) : '—'}
-                </td>
-                <td>
+                </TableCell>
+                <TableCell>
                   {user.adminStatus ? (
                     <>
-                      <span className={`ws-badge ${ADMIN_STATUS[user.adminStatus]?.cls ?? 'ws-badge--neutral'}`}>
+                      <Badge variant={ADMIN_STATUS[user.adminStatus]?.tone ?? 'secondary'}>
                         {ADMIN_STATUS[user.adminStatus]?.label ?? user.adminStatus}
-                      </span>
+                      </Badge>
                       {user.adminStatus === 'AWAITING_SETUP' && user.inviteExpiresAt && (
-                        <div className="ws-caption ws-muted" style={{ marginTop: 2 }}>
+                        <div className="mt-1 type-caption text-fg-muted">
                           link expires in {timeUntil(user.inviteExpiresAt)}
                         </div>
                       )}
                     </>
                   ) : '—'}
-                </td>
-                <td className="ws-num">{formatDate(user.createdAt)}</td>
-                <td style={{ textAlign: 'right' }}>
+                </TableCell>
+                <TableCell>{formatDate(user.createdAt)}</TableCell>
+                <TableCell className="text-right">
                   <RowMenu
                     items={menuItems(user)}
                     disabled={updatingId === user.id}
                     label={`Actions for ${user.email}`}
                   />
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </TableBody>
+        </Table>
 
       {pagination && pagination.totalPages > 1 && (
-        <div className="ws-pager">
-          <button
-            className="ws-btn ws-btn--sm ws-btn--secondary"
+        <div className="flex items-center justify-center gap-stack-md">
+          <Button
+            variant="secondary"
+            size="sm"
             disabled={!pagination.hasPrevPage}
             onClick={() => setFilters((f) => ({ ...f, page: (f.page || 1) - 1 }))}
           >
             Previous
-          </button>
-          <span className="ws-pager__status ws-num">
+          </Button>
+          <span className="type-body-sm text-fg-muted tabular-nums">
             Page {pagination.page} of {pagination.totalPages}
           </span>
-          <button
-            className="ws-btn ws-btn--sm ws-btn--secondary"
+          <Button
+            variant="secondary"
+            size="sm"
             disabled={!pagination.hasNextPage}
             onClick={() => setFilters((f) => ({ ...f, page: (f.page || 1) + 1 }))}
           >
             Next
-          </button>
+          </Button>
         </div>
       )}
-    </div>
+    </Page>
   );
 }

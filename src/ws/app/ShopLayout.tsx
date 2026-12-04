@@ -30,7 +30,7 @@ export default function ShopLayout() {
 export function LegacyPage() {
   return (
     <main id="main" className="cx-container ws-page" tabIndex={-1}>
-      <div className="ws-legacy ws-legacy--embedded">
+      <div className="ws-legacy ws-legacy--embedded" data-ws-theme="worldstreet">
         <Outlet />
       </div>
     </main>
@@ -47,7 +47,7 @@ export function LegacyPanel({ title }: { title: string }) {
     document.title = `${title} · WorldStore Marketplace`;
   }, [title]);
   return (
-    <div className="ws-legacy ws-legacy--embedded">
+    <div className="ws-legacy ws-legacy--embedded" data-ws-theme="worldstreet">
       <Outlet />
     </div>
   );

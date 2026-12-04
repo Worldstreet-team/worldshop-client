@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MailCheck, AlertCircle } from 'lucide-react';
+import { Sms as MailIcon } from 'reicon-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { authService } from '@/features/auth/api';
+import { Alert } from '@/components/app/alert';
+import { Field } from '@/components/app/field';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { AuthStatus } from '@/components/app/auth-status';
 
 const forgotPasswordSchema = z.object({
   email: z.string().email('Please enter a valid email'),
@@ -40,60 +45,51 @@ export default function ForgotPasswordPage() {
 
   if (isSuccess) {
     return (
-      <div style={{ display: 'grid', justifyItems: 'center', textAlign: 'center', gap: 'var(--ws-space-3)' }}>
-        <span className="ws-empty__icon">
-          <MailCheck size={26} aria-hidden />
-        </span>
-        <h1 className="ws-auth__title">Check your email</h1>
-        <p className="ws-auth__lede">
-          If an admin account exists for that address, we've sent it a link.
-          Please check your inbox.
-        </p>
-        <Link to="/admin/login" className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--primary">
-          Back to sign in
-        </Link>
-      </div>
+      <AuthStatus
+        icon={<MailIcon aria-hidden />}
+        title="Check your email"
+        message="If an admin account exists for that address, we've sent it a link. Please check your inbox."
+      >
+        <Button asChild size="sm">
+          <Link to="/admin/login">Back to sign in</Link>
+        </Button>
+      </AuthStatus>
     );
   }
 
   return (
-    <div className="ws-stack--lg">
-      <div>
-        <h1 className="ws-auth__title">Admin password link</h1>
-        <p className="ws-auth__lede">
+    <div className="flex flex-col gap-stack-md">
+      <div className="flex flex-col gap-stack-xs">
+        <h1 className="type-heading-2">Admin password link</h1>
+        <p className="type-body-sm text-fg-secondary">
           Enter your email address and we'll send you a link to set or reset your
           admin password.
         </p>
       </div>
 
       {error && (
-        <div className="ws-alert" role="alert">
-          <AlertCircle size={16} aria-hidden />
-          <span>{error}</span>
-        </div>
+        <Alert>{error}</Alert>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="ws-stack--lg">
-        <div className="ws-vxfieldset">
-          <label htmlFor="email" className="ws-vxlabel">Email address</label>
-          <input
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-stack-md">
+        <Field label="Email address" htmlFor="email" error={errors.email?.message}>
+          <Input
             id="email"
             type="email"
             placeholder="Enter your email"
-            className="ws-vxinput" aria-invalid={!!errors.email}
+            aria-invalid={!!errors.email}
             {...register('email')}
           />
-          {errors.email && <p className="ws-vxerror" role="alert">{errors.email.message}</p>}
-        </div>
+        </Field>
 
-        <button type="submit" className="ws-ldbtn ws-ldbtn--primary ws-auth__submit" disabled={isLoading}>
+        <Button type="submit" className="w-full" disabled={isLoading}>
           {isLoading ? 'Sending…' : 'Send reset link'}
-        </button>
+        </Button>
       </form>
 
-      <p className="ws-auth__foot" style={{ textAlign: 'center' }}>
+      <p className="text-center type-body-sm text-fg-muted">
         Remember your password?{' '}
-        <Link to="/admin/login" style={{ color: 'var(--ws-brand-gold-text)' }}>Sign in</Link>
+        <Link to="/admin/login" className="text-brand-text underline-offset-4 hover:underline">Sign in</Link>
       </p>
     </div>
   );

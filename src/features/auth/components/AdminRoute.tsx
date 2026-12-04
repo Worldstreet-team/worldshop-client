@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAdminAuthStore } from '@/features/auth/store/adminAuthStore';
-import { GateLoading } from '@/features/auth/components/RouteGate';
+import { Spinner } from '@/components/app/spinner';
 
 interface AdminRouteProps {
   children: React.ReactNode;
@@ -23,7 +23,7 @@ export default function AdminRoute({ children }: AdminRouteProps) {
     if (status === 'unknown') void checkSession();
   }, [status, checkSession]);
 
-  if (status === 'unknown' || status === 'checking') return <GateLoading />;
+  if (status === 'unknown' || status === 'checking') return <Spinner label="Loading…" className="min-h-dvh content-center bg-canvas font-sans" />;
 
   // Redirect rather than explain, so the console's existence is not advertised.
   if (status !== 'authed') {

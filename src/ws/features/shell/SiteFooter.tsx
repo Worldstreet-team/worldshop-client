@@ -86,6 +86,10 @@ export function SiteFooter() {
                 <Link href={l.href}>{l.label}</Link>
               </li>
             ))}
+            {/* required by the design system's licence */}
+            <li>
+              <a href="https://worldstreet-ds.vercel.app">WorldStreet design system</a>
+            </li>
           </ul>
         </div>
       </div>

@@ -12,8 +12,6 @@
 @use 'sass:meta';
 
 @use 'tokens';
-@use 'market';
-@use 'shop';
 @use 'worldstreet';
 
 .ws-legacy {
@@ -25,7 +23,6 @@
   @include meta.load-css('market-categories');
   @include meta.load-css('market-shop');
   @include meta.load-css('market-vendor');
-  @include meta.load-css('admin-billing');
 }
 
 // What _base.scss set on <body>, which cannot match from inside the wrapper.

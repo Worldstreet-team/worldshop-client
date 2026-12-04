@@ -35,6 +35,7 @@ export default function LoadingSpinner({
     return (
       <div
         className="ws"
+        data-ws-theme="worldstreet"
         role="status"
         aria-label="Loading"
         style={{

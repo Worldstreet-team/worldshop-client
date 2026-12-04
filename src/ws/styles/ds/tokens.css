@@ -3,7 +3,7 @@
    Copied as published, only reformatted. Change the marketplace's own additions in
    styles/marketplace.css, not here, so this file stays diffable against the site. */
 
-:root, .cx-dark, [data-theme=dark] {
+.cx-dark, [data-theme=dark] {
   color-scheme:dark;
   --cx-black:#000;
   --cx-ink:#0a0a0a;
