@@ -248,3 +248,8 @@ textarea.ws-input { resize: vertical; }
   .ws-balance { padding: var(--cx-s-3); }
   .ws-balance strong { font-size: var(--cx-lead); }
 }
+
+/* The listings search in the Seller Hub; goes when that screen moves. */
+.ws-chat__search { position: relative; display: block; }
+.ws-chat__search svg { position: absolute; inset-inline-start: var(--cx-s-3); top: 50%; translate: 0 -50%; width: var(--cx-s-4); height: var(--cx-s-4); color: var(--cx-text-muted); pointer-events: none; }
+.ws-chat__search input { padding-inline-start: var(--cx-s-8); border-radius: var(--cx-r-pill); }

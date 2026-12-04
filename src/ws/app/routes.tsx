@@ -9,6 +9,7 @@ import { PageError, ResultsLoading } from "@/features/shell/PageStates";
 import SellerLayout from "@ws/app/(seller)/layout";
 import VendorLayout from "@ws/app/(seller)/vendor/layout";
 import { SellerGate } from "@ws/features/sell/SellerGate";
+import { InboxLoading } from "@/features/inbox/InboxScreen";
 
 /*
  * The WorldStore UI's pages as react-router routes. Each file under app/ is a Next
@@ -37,9 +38,9 @@ export const wsShopRoutes: RouteObject[] = [
   { path: "seller/:handle", element: page(() => import("@ws/app/(shop)/seller/[handle]/page"), { id: "seller", loading: <StoreLoading />, notFound: <NotFoundContent /> }), errorElement: <PageError what="this shop" /> },
   { path: "saved", element: page(() => import("@ws/app/(shop)/saved/page"), { id: "saved", notFound: <NotFoundContent /> }) },
   { path: "compare", element: page(() => import("@ws/app/(shop)/compare/page"), { id: "compare", notFound: <NotFoundContent /> }) },
-  { path: "inbox", element: page(() => import("@ws/app/(shop)/inbox/page"), { id: "inbox", notFound: <NotFoundContent /> }) },
-  { path: "inbox/:id", element: page(() => import("@ws/app/(shop)/inbox/[id]/page"), { id: "thread", notFound: <NotFoundContent /> }) },
-  { path: "offers", element: page(() => import("@ws/app/(shop)/offers/page"), { id: "offers", notFound: <NotFoundContent /> }) },
+  { path: "inbox", element: page(() => import("@ws/app/(shop)/inbox/page"), { id: "inbox", loading: <InboxLoading />, notFound: <NotFoundContent /> }) },
+  { path: "inbox/:id", element: page(() => import("@ws/app/(shop)/inbox/[id]/page"), { id: "thread", loading: <InboxLoading />, notFound: <NotFoundContent /> }) },
+  { path: "offers", element: page(() => import("@ws/app/(shop)/offers/page"), { id: "offers", loading: <InboxLoading />, notFound: <NotFoundContent /> }) },
   { path: "notifications", element: page(() => import("@ws/app/(shop)/notifications/page"), { id: "notifications", notFound: <NotFoundContent /> }) },
   {
     path: "help/*",

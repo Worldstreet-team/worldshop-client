@@ -1,8 +1,5 @@
 /* Phase 9 growth features: CompareTray and table, alert toggles, price history. */
 
-.ws-notices-page { display: grid; gap: var(--cx-s-4); width: min(100%, 680px); margin-inline: auto; padding-block: var(--cx-s-5) var(--cx-s-8); }
-.ws-notices-page h1 { font-size: var(--cx-h3); font-weight: 680; }
-
 /* 9b: listing toolbar, promotions, CSV import, analytics. */
 .ws-flow__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cx-s-2); }
 .ws-hub-status[data-status=promoted] { margin-inline-start: var(--cx-s-1); color: var(--cx-ember-text); background: color-mix(in srgb, var(--cx-ember) 14%, transparent); }

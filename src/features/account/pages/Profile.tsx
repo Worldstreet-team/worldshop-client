@@ -1,15 +1,21 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, Check, ExternalLink, Info, MessagesSquare, ShoppingBag, Store } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { Export } from 'reicon-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Alert } from '@/components/app/alert';
+import { Field } from '@/components/app/field';
+import { Skeleton } from '@/components/app/skeleton';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { profileService } from '@/features/account/api';
 import { toast } from '@/shared/store/uiStore';
 import type { UserProfile, Gender } from '@/features/auth/types';
-import CategoryHead from '@/features/catalog/components/CategoryHead';
-import { VendorSectionHead } from '@/features/stores/components/vendor/VendorPage';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 
 // ─── Validation Schema ───────────────────────────────────────
@@ -24,21 +30,13 @@ const profileSchema = z.object({
 
 type ProfileFormData = z.infer<typeof profileSchema>;
 
-// ─── Gender Display Map ──────────────────────────────────────
-
-const genderOptions: { value: Gender | ''; label: string }[] = [
-  { value: '', label: 'Not specified' },
+// A select item cannot have an empty value, so "" travels as "none".
+const genderOptions: { value: Gender | 'none'; label: string }[] = [
+  { value: 'none', label: 'Not specified' },
   { value: 'MALE', label: 'Male' },
   { value: 'FEMALE', label: 'Female' },
   { value: 'OTHER', label: 'Other' },
   { value: 'PREFER_NOT_TO_SAY', label: 'Prefer not to say' },
-];
-
-const QUICK_LINKS = [
-  { to: '/account/messages', label: 'Messages', Icon: MessagesSquare },
-  { to: '/saved', label: 'Saved listings', Icon: Bookmark },
-  { to: '/categories', label: 'Browse categories', Icon: ShoppingBag },
-  { to: '/vendor', label: 'Sell on WorldStore', Icon: Store },
 ];
 
 const securityUrl = `${(import.meta.env.VITE_LOGIN_URL || 'https://worldstreetgold.com/login').replace(/\/login\/?$/, '')}/account/security`;
@@ -56,6 +54,7 @@ export default function ProfilePage() {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isDirty },
@@ -156,166 +155,106 @@ export default function ProfilePage() {
     }
   };
 
-  // ─── Loading state ─────────────────────────────────────────
-
-  const head = (
-    <CategoryHead
-      crumbs={[{ label: 'My account', to: '/account' }, { label: 'Profile' }]}
-      title="Profile"
-    >
-      {isNewProfile
-        ? 'Complete your profile so sellers know who they are talking to.'
-        : 'Your personal details. Sellers see your name when you message them.'}
-    </CategoryHead>
+  const crumbs = (
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem><BreadcrumbLink asChild><Link to="/account">My account</Link></BreadcrumbLink></BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem><BreadcrumbPage>Profile</BreadcrumbPage></BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 
   if (isFetching) {
     return (
-      <div className="ws-wrap ws-cx">
-        {head}
-        <div className="ws-skeleton" style={{ height: 320, maxWidth: 820, marginTop: 32, borderRadius: 'var(--ws-radius-lg)' }} />
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-stack-lg" aria-busy="true">
+        {crumbs}
+        <h1 className="type-heading-1">Profile</h1>
+        <Skeleton className="h-80" />
       </div>
     );
   }
 
-  // ─── Initials for avatar ───────────────────────────────────
-
-  const initials =
-    ((profile?.firstName || user?.firstName || '')[0] || '')
-      .concat((profile?.lastName || user?.lastName || '')[0] || '')
-      .toUpperCase() ||
-    user?.firstName?.[0]?.toUpperCase() ||
-    '?';
-
-  const displayFirstName = profile?.firstName || user?.firstName || '';
-  const displayLastName = profile?.lastName || user?.lastName || '';
-  const displayEmail = profile?.email || user?.email || '';
-
+  const firstName = profile?.firstName || user?.firstName || '';
+  const lastName = profile?.lastName || user?.lastName || '';
+  const email = profile?.email || user?.email || '';
+  const initials = `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase() || '?';
   const memberSince = profile?.createdAt
-    ? new Date(profile.createdAt).toLocaleDateString('en-US', {
-      month: 'long',
-      year: 'numeric',
-    })
+    ? new Date(profile.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
     : '';
 
-  // ─── Render ────────────────────────────────────────────────
-
   return (
-    <div className="ws-wrap ws-cx">
-      {head}
-
-      <div className="ws-acctprofile">
-        <div className="ws-acctprofile__main">
-          {isNewProfile && (
-            <div className="ws-alert ws-alert--info">
-              <Info size={16} aria-hidden />
-              <span>
-                <strong>Welcome to WorldStore.</strong> Fill in your details below and save to set up your profile.
-              </span>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit(onSubmit)} className="ws-vxform">
-            <section>
-              <VendorSectionHead title="Personal information" description="Your name is what sellers see when you message them." />
-              <div className="ws-vxgroup">
-                <div className="ws-vxfieldset">
-                  <label htmlFor="firstName" className="ws-vxlabel">
-                    First name<span aria-hidden className="ws-vxlabel__req">*</span>
-                  </label>
-                  <input id="firstName" type="text" className="ws-vxinput" placeholder="Enter first name" aria-invalid={!!errors.firstName} {...register('firstName')} />
-                  {errors.firstName && <p className="ws-vxerror" role="alert">{errors.firstName.message}</p>}
-                </div>
-                <div className="ws-vxfieldset">
-                  <label htmlFor="lastName" className="ws-vxlabel">
-                    Last name<span aria-hidden className="ws-vxlabel__req">*</span>
-                  </label>
-                  <input id="lastName" type="text" className="ws-vxinput" placeholder="Enter last name" aria-invalid={!!errors.lastName} {...register('lastName')} />
-                  {errors.lastName && <p className="ws-vxerror" role="alert">{errors.lastName.message}</p>}
-                </div>
-                {/* Email is read only: the WorldStreet account owns it. */}
-                <div className="ws-vxfieldset">
-                  <label htmlFor="email" className="ws-vxlabel">Email address</label>
-                  <input id="email" type="email" className="ws-vxinput" value={displayEmail} disabled />
-                  <span className="ws-vxhint">Managed by your WorldStreet account</span>
-                </div>
-                <div className="ws-vxfieldset">
-                  <label htmlFor="phone" className="ws-vxlabel">Phone number</label>
-                  <input id="phone" type="tel" className="ws-vxinput" placeholder="+234 XXX XXX XXXX" {...register('phone')} />
-                </div>
-                <div className="ws-vxfieldset">
-                  <label htmlFor="dateOfBirth" className="ws-vxlabel">Date of birth</label>
-                  <input id="dateOfBirth" type="date" className="ws-vxinput" {...register('dateOfBirth')} />
-                </div>
-                <div className="ws-vxfieldset">
-                  <label htmlFor="gender" className="ws-vxlabel">Gender</label>
-                  <select id="gender" className="ws-select ws-vxinput ws-vxinput--select" {...register('gender')}>
-                    {genderOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value}>{opt.label}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </section>
-
-            <div className="ws-acctprofile__save">
-              <button
-                type="submit"
-                className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--primary"
-                disabled={isSaving || !isDirty}
-                aria-busy={isSaving || undefined}
-              >
-                <Check size={16} aria-hidden />
-                {isSaving ? 'Saving…' : isNewProfile ? 'Create profile' : 'Save changes'}
-              </button>
-              {!isDirty && !isNewProfile && <span className="ws-vxhint">Everything is up to date</span>}
-            </div>
-          </form>
-
-          <section>
-            <VendorSectionHead title="Security" description="Your password lives with your WorldStreet account." />
-            <div className="ws-vxcard ws-acctprofile__row">
-              <span>
-                <span className="ws-acctprofile__rowtitle">Password</span>
-                <span className="ws-vxhint">Change your account password</span>
-              </span>
-              <a href={securityUrl} target="_blank" rel="noopener noreferrer" className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--outline">
-                Change password
-                <ExternalLink size={14} aria-hidden />
-              </a>
-            </div>
-          </section>
-        </div>
-
-        <aside className="ws-acctprofile__side">
-          <div className="ws-vxcard ws-acctprofile__card">
-            <span className="ws-acctprofile__avatar">
-              {profile?.avatar ? <img src={profile.avatar} alt="" /> : initials}
-            </span>
-            <p className="ws-acctprofile__name">{displayFirstName} {displayLastName}</p>
-            <p className="ws-vxhint">{displayEmail}</p>
-            {memberSince && <p className="ws-vxhint">Member since {memberSince}</p>}
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-section">
+      <div className="flex flex-col gap-stack-md">
+        {crumbs}
+        <header className="flex items-center gap-stack-md">
+          <Avatar size="2xl">
+            {profile?.avatar && <AvatarImage src={profile.avatar} alt="" />}
+            <AvatarFallback>{initials}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <h1 className="type-heading-1">Profile</h1>
+            <p className="type-body-sm break-words text-fg-muted">{[`${firstName} ${lastName}`.trim(), email, memberSince && `Member since ${memberSince}`].filter(Boolean).join(' · ')}</p>
           </div>
-
-          {/* Orders, addresses and the wishlist went with the buying flows;
-              these are the destinations that still exist. */}
-          <nav className="ws-cxsections" aria-label="Account">
-            <h2 className="ws-cxsections__title">Quick links</h2>
-            <ul>
-              {QUICK_LINKS.map(({ to, label, Icon }) => (
-                <li key={to}>
-                  <Link to={to} className="ws-cxsections__link">
-                    <span className="ws-acctprofile__link">
-                      <Icon size={16} aria-hidden />
-                      {label}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </aside>
+        </header>
+        {isNewProfile && <Alert tone="info">Welcome to WorldStore. Fill in your details below and save to set up your profile.</Alert>}
       </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-stack-md">
+        <div>
+          <h2 className="type-heading-3">Personal information</h2>
+          <p className="type-body-sm text-fg-muted">Your name is what sellers see when you message them.</p>
+        </div>
+        <div className="grid gap-stack-md sm:grid-cols-2">
+          <Field label="First name" htmlFor="firstName" error={errors.firstName?.message}>
+            <Input id="firstName" autoComplete="given-name" required aria-invalid={!!errors.firstName} {...register('firstName')} />
+          </Field>
+          <Field label="Last name" htmlFor="lastName" error={errors.lastName?.message}>
+            <Input id="lastName" autoComplete="family-name" required aria-invalid={!!errors.lastName} {...register('lastName')} />
+          </Field>
+          {/* Email is read only: the WorldStreet account owns it. */}
+          <Field label="Email address" htmlFor="email" hint="Managed by your WorldStreet account">
+            <Input id="email" type="email" value={email} disabled />
+          </Field>
+          <Field label="Phone number" htmlFor="phone">
+            <Input id="phone" type="tel" autoComplete="tel" placeholder="+234 XXX XXX XXXX" {...register('phone')} />
+          </Field>
+          <Field label="Date of birth" htmlFor="dateOfBirth">
+            <Input id="dateOfBirth" type="date" {...register('dateOfBirth')} />
+          </Field>
+          <Field label="Gender" htmlFor="gender">
+            <Controller
+              control={control}
+              name="gender"
+              render={({ field }) => (
+                // Radix reports "" while it syncs a value set from outside; that is not a choice.
+                <Select value={field.value || 'none'} onValueChange={(v) => v && field.onChange(v === 'none' ? '' : v)}>
+                  <SelectTrigger id="gender" className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {genderOptions.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </Field>
+        </div>
+        <div className="flex flex-wrap items-center gap-stack-md">
+          <Button type="submit" disabled={isSaving || !isDirty} aria-busy={isSaving || undefined}>
+            {isSaving ? 'Saving…' : isNewProfile ? 'Create profile' : 'Save changes'}
+          </Button>
+          {!isDirty && !isNewProfile && <span className="type-caption text-fg-muted">Everything is up to date</span>}
+        </div>
+      </form>
+
+      <section className="flex flex-wrap items-center justify-between gap-stack-md">
+        <div>
+          <h2 className="type-heading-3">Password</h2>
+          <p className="type-body-sm text-fg-muted">Your password lives with your WorldStreet account.</p>
+        </div>
+        <Button asChild variant="secondary">
+          <a href={securityUrl} target="_blank" rel="noopener noreferrer">Change password<Export aria-hidden /></a>
+        </Button>
+      </section>
     </div>
   );
 }

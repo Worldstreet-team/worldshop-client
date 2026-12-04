@@ -1,5 +1,15 @@
 import { repos } from "@ws/lib/data";
-import type { DealListing } from "./NegotiationHub";
+import type { SellerProfile } from "@ws/lib/data/types";
+import type { Context } from "./model";
+
+export type DealListing = Context["listing"] & {
+  title: string;
+  slug: string;
+  shop_name: string;
+  photo?: { url: string; alt: string };
+  seller?: Pick<SellerProfile, "handle" | "verified" | "top_rated" | "feedback" | "reply_hours" | "joined_at">;
+};
+
 /** Only the listing context needed by the local negotiation adapter crosses the boundary. */
 export async function dealListings(): Promise<DealListing[]> {
   return (await repos.listings.list({ status: ["live", "reserved", "sold", "paused", "ended"] })).map((l) => ({

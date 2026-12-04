@@ -11,6 +11,7 @@ import MallLayout from '@/app/layouts/MallLayout';
 import LoadingSpinner from '@/shared/components/ui/LoadingSpinner';
 import { RouteError } from '@/shared/components/common';
 import ProtectedRoute from '@/features/auth/components/ProtectedRoute';
+import InboxRedirect from '@/features/inbox/InboxRedirect';
 import AdminRoute from '@/features/auth/components/AdminRoute';
 import MallOwnerRoute from '@/features/auth/components/MallOwnerRoute';
 import { SubstoreListingApiProvider } from '@/features/stores/context/ListingApiContext';
@@ -28,7 +29,6 @@ const SetupPasswordPage = lazy(() => import('@/features/auth/pages/SetupPassword
 // Protected Account Pages
 const AccountPage = lazy(() => import('@/features/account/pages/Account'));
 const ProfilePage = lazy(() => import('@/features/account/pages/Profile'));
-const AccountMessagesPage = lazy(() => import('@/features/chat/pages/AccountMessages'));
 const StoresDirectoryPage = lazy(() => import('@/features/directory/StoresDirectory'));
 const MallsDirectoryPage = lazy(() => import('@/features/directory/MallsDirectory'));
 const MarketplaceMallPage = lazy(() => import('@/features/directory/MallPage'));
@@ -112,6 +112,19 @@ const router = createBrowserRouter([
           { path: 'stores', element: <SuspenseWrapper><StoresDirectoryPage /></SuspenseWrapper> },
           { path: 'malls', element: <SuspenseWrapper><MallsDirectoryPage /></SuspenseWrapper> },
           { path: 'malls/:slug', element: <SuspenseWrapper><MarketplaceMallPage /></SuspenseWrapper> },
+          {
+            path: 'account',
+            element: (
+              <ProtectedRoute>
+                <Outlet />
+              </ProtectedRoute>
+            ),
+            children: [
+              { index: true, element: <SuspenseWrapper><AccountPage /></SuspenseWrapper> },
+              { path: 'messages', element: <InboxRedirect /> },
+              { path: 'profile', element: <SuspenseWrapper><ProfilePage /></SuspenseWrapper> },
+            ],
+          },
         ],
       },
       // Pages still on the old styles, inside the new shell.
@@ -122,19 +135,6 @@ const router = createBrowserRouter([
           { path: 'privacy', element: <SuspenseWrapper><LegalPage doc="privacy" /></SuspenseWrapper> },
           { path: 'safety-tips', element: <SuspenseWrapper><LegalPage doc="safety" /></SuspenseWrapper> },
           { path: 'cookies', element: <SuspenseWrapper><LegalPage doc="cookies" /></SuspenseWrapper> },
-          {
-            path: 'account',
-            element: (
-              <ProtectedRoute>
-                <Outlet />
-              </ProtectedRoute>
-            ),
-            children: [
-              { index: true, element: <SuspenseWrapper><AccountPage /></SuspenseWrapper> },
-              { path: 'messages', element: <SuspenseWrapper><AccountMessagesPage /></SuspenseWrapper> },
-              { path: 'profile', element: <SuspenseWrapper><ProfilePage /></SuspenseWrapper> },
-            ],
-          },
           // Opening a store or a mall: signed in, but not yet a seller.
           { path: 'vendor/register', element: <ProtectedRoute><SuspenseWrapper><VendorRegistration /></SuspenseWrapper></ProtectedRoute> },
           { path: 'mall/register', element: <ProtectedRoute><SuspenseWrapper><MallRegistration /></SuspenseWrapper></ProtectedRoute> },
@@ -167,7 +167,7 @@ const router = createBrowserRouter([
                 element: <LegacyPanel title="Reviews" />,
                 children: [{ index: true, element: <SuspenseWrapper><VendorReviews /></SuspenseWrapper> }],
               },
-              { path: 'messages', element: <Navigate to="/inbox?as=seller" replace /> },
+              { path: 'messages', element: <InboxRedirect seller /> },
               { path: 'products', element: <Navigate to="/vendor/listings" replace /> },
               { path: 'products/new', element: <Navigate to="/sell/new" replace /> },
               { path: 'products/:id', element: <EditRedirect /> },

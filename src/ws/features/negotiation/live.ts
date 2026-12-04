@@ -2,9 +2,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { chatService, type ConversationSummary, type ConversationThread, type InboxSide } from "@/features/chat/api";
 import { toApiError } from "@/shared/lib/api";
+import { queryKeys } from "@/shared/lib/queryKeys";
 import { listingPath } from "@ws/lib/data/repo";
 import { kobo } from "@ws/lib/money";
-import type { DealListing } from "./NegotiationHub";
+import type { DealListing } from "./data";
 import type { Message, Role, Thread } from "./model";
 
 /*
@@ -43,11 +44,10 @@ export function toThread(c: ConversationThread): Thread {
     id: m.id,
     role: m.senderRole === "VENDOR" ? "seller" : "buyer",
     body: m.body,
-    photos: [],
     at: Date.parse(m.createdAt),
-    flagged: false,
+    read: Boolean(m.readAt),
   }));
-  return { id: c.id, seller_id: c.storeId, created_at: messages[0]?.at ?? Date.parse(c.lastMessageAt), messages, reported: false };
+  return { id: c.id, seller_id: c.storeId, messages };
 }
 
 /** The listing a conversation hangs off, from the thread itself when the live list no longer has it. */
@@ -96,7 +96,12 @@ export function useMarkRead() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => chatService.markRead(id),
-    onSuccess: () => void client.invalidateQueries({ queryKey: ["ws-chat", "list"] }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["ws-chat", "list"] });
+      // the account's unread count and the Seller Hub overview count the same messages
+      void client.invalidateQueries({ queryKey: queryKeys.unreadCount() });
+      void client.invalidateQueries({ queryKey: queryKeys.vendorDashboard() });
+    },
   });
 }
 

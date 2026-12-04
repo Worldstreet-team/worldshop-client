@@ -9,7 +9,6 @@
 @import "../styles/marketplace/shell.css" layer(components);
 @import "../styles/marketplace/results.css" layer(components);
 @import "../styles/marketplace/listing-detail.css" layer(components);
-@import "../styles/marketplace/negotiation.css" layer(components);
 @import "../styles/marketplace/orders.css" layer(components);
 @import "../styles/marketplace/sell.css" layer(components);
 @import "../styles/marketplace/admin.css" layer(components);

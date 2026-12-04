@@ -15,10 +15,10 @@ loading, empty and error states, and works at 390px and 1280px.
 | 6 | Categories | `/categories` | Done |
 | 7 | Stores directory | `/stores` | Done |
 | 8 | Malls | `/malls`, `/malls/:slug` | Done |
-| 9 | Notifications | `/notifications` | |
-| 10 | Inbox and conversation | `/inbox`, `/inbox/:id`, `/account/messages` | |
-| 11 | Offers | `/offers` | |
-| 12 | Account | `/account`, `/account/profile` | |
+| 9 | Notifications | `/notifications` | Done |
+| 10 | Inbox and conversation | `/inbox`, `/inbox/:id`, `/account/messages` | Done |
+| 11 | Offers | `/offers` | Done |
+| 12 | Account | `/account`, `/account/profile` | Done |
 | 13 | Help and legal | `/help/*`, `/terms`, `/privacy`, `/cookies`, `/safety-tips` | |
 | 14 | Not found and error screens | `*` | |
 | 15 | Open a store or a mall | `/vendor/register`, `/mall/register` | |
@@ -31,4 +31,4 @@ loading, empty and error states, and works at 390px and 1280px.
 Open question affecting copy on several screens: the pages say WorldStore holds money
 until delivery, but there is no checkout or payment. The copy is unchanged until decided.
 
-Step 20 also removes the SCSS in `src/styles/` that the categories, stores and malls pages no longer use. Those blocks are nested and shared with pages still to move, so they were left in place.
+Step 20 also removes the SCSS in `src/styles/` that the categories, stores, malls, inbox and account pages no longer use. Those blocks are nested and shared with pages still to move, so they were left in place.

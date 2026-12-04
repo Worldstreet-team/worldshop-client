@@ -1,20 +1,14 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, ChevronRight, MessagesSquare, PlusCircle, Store, User, type LucideIcon } from 'lucide-react';
+import { AddCircle, Bookmark, ChevronRight, Comment, Shop, User } from 'reicon-react';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { storeService, type MyStore } from '@/features/stores/api';
 import { savedListings } from '@/features/listings/savedListings';
 import { useUnreadCount } from '@/features/chat/hooks/useUnreadCount';
-import CategoryHead from '@/features/catalog/components/CategoryHead';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 
-type Tile = { to: string; Icon: LucideIcon; title: string; detail: string };
+type Row = { to: string; Icon: typeof User; title: string; detail: string };
 
-/**
- * The account hub, in the marketplace's own parts: the category pages' head
- * and the /categories map's tiles. The sandbox has no account page, so these
- * are the nearest designed pieces rather than a port.
- */
 export default function AccountPage() {
   usePageTitle('My account');
   const { user, isAuthenticated } = useAuthStore();
@@ -39,58 +33,33 @@ export default function AccountPage() {
     };
   }, []);
 
-  const tiles: Tile[] = [
-    {
-      to: '/account/messages',
-      Icon: MessagesSquare,
-      title: 'Messages',
-      detail: unread > 0 ? `${unread} unread` : 'Your conversations with sellers',
-    },
-    {
-      to: '/saved',
-      Icon: Bookmark,
-      title: 'Saved listings',
-      detail: saved > 0 ? `${saved} saved on this device` : 'Nothing saved yet',
-    },
+  const rows: Row[] = [
+    { to: '/inbox', Icon: Comment, title: 'Messages', detail: unread > 0 ? `${unread} unread` : 'Your conversations with sellers' },
+    { to: '/saved', Icon: Bookmark, title: 'Saved listings', detail: saved > 0 ? `${saved} saved on this device` : 'Nothing saved yet' },
     { to: '/account/profile', Icon: User, title: 'Profile', detail: 'Your name, phone and details' },
     store
-      ? {
-          to: '/vendor',
-          Icon: Store,
-          title: store.name,
-          detail: store.isPubliclyVisible ? 'Manage your shop' : 'Not visible to buyers yet',
-        }
-      : {
-          to: '/vendor/register',
-          Icon: PlusCircle,
-          title: 'Open a shop',
-          detail: 'List what you sell and reach buyers',
-        },
+      ? { to: '/vendor', Icon: Shop, title: store.name, detail: store.isPubliclyVisible ? 'Manage your shop' : 'Not visible to buyers yet' }
+      : { to: '/vendor/register', Icon: AddCircle, title: 'Open a shop', detail: 'List what you sell and reach buyers' },
   ];
 
   return (
-    <div className="ws-wrap ws-cx">
-      <CategoryHead
-        crumbs={[{ label: 'My account' }]}
-        title={user?.firstName ? `Welcome back, ${user.firstName}` : 'My account'}
-      >
-        Your messages, saved listings and profile in one place.
-      </CategoryHead>
-
-      <ul className="ws-cxmap ws-acctmap">
-        {tiles.map(({ to, Icon, title, detail }) => (
-          <li key={to} className="ws-cxmap__cell">
-            <Link to={to} className="ws-cxmap__dept">
-              <span className="ws-cxmap__icon">
-                <Icon size={18} aria-hidden />
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-stack-lg">
+      <header className="flex flex-col gap-stack-xs">
+        <h1 className="type-heading-1">{user?.firstName ? `Welcome back, ${user.firstName}` : 'My account'}</h1>
+        <p className="text-fg-muted">Your messages, saved listings and profile in one place.</p>
+      </header>
+      <ul className="flex flex-col gap-1">
+        {rows.map(({ to, Icon, title, detail }) => (
+          <li key={to}>
+            <Link to={to} className="flex items-center gap-stack-md rounded-control p-stack-sm hover:bg-surface-hover">
+              <span className="grid size-control-lg shrink-0 place-items-center rounded-pill bg-surface-hover">
+                <Icon aria-hidden className="size-icon-sm" />
               </span>
-              <span className="ws-cxmap__text">
-                <span className="ws-cxmap__name">
-                  {title}
-                  <ChevronRight size={16} aria-hidden className="ws-cxmap__chev" />
-                </span>
-                <span className="ws-cxmap__count">{detail}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate type-label">{title}</span>
+                <span className="block type-body-sm text-fg-muted">{detail}</span>
               </span>
+              <ChevronRight aria-hidden className="size-icon-sm shrink-0 text-fg-muted" />
             </Link>
           </li>
         ))}
