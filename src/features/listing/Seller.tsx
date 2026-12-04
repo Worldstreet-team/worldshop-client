@@ -1,9 +1,9 @@
-import { Verify } from 'reicon-react';
-import { Link, useNavigate } from 'react-router-dom';
-import { SellerCard } from '@/components/patterns/seller-card-01/seller-card';
+import { Comment, Verify } from 'reicon-react';
+import { Link } from 'react-router-dom';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import { DetailedRatings } from '@/features/marketplace/DetailedRatings';
 import { SellerBadges } from '@/features/marketplace/SellerBadges';
-import { useSpaLinks } from '@/features/shell/useSpaLinks';
 import { replyTime } from '@/features/marketplace/replyTime';
 import { rules } from '@ws/config/marketplace-rules';
 import type { ReviewDimensions, SellerProfile } from '@ws/lib/data/types';
@@ -37,29 +37,34 @@ type Props = {
 };
 
 export function AboutSeller({ seller, messageHref, dimensions, ratingCount }: Props) {
-  const navigate = useNavigate();
-  const onLinkClick = useSpaLinks();
-  const stats = [
-    { label: 'Joined', value: joined.format(new Date(seller.joined_at)) },
-    ...(seller.reply_hours !== undefined ? [{ label: 'Usually replies', value: replyTime(seller.reply_hours) }] : []),
-    ...(seller.feedback.count > 0 ? [{ label: 'Positive feedback', value: `${percent.format(seller.feedback.positive_percent)}%` }] : []),
-  ];
+  const facts = [
+    `${seller.area.area}, ${seller.area.city}`,
+    `Joined ${joined.format(new Date(seller.joined_at))}`,
+    seller.reply_hours !== undefined ? `Usually replies ${replyTime(seller.reply_hours)}` : null,
+    feedbackText(seller),
+  ].filter(Boolean);
 
   return (
-    <div onClick={onLinkClick}>
-      <SellerCard
-        name={seller.shop_name}
-        href={`/seller/${seller.handle}`}
-        avatar={seller.logo}
-        verified={seller.verified}
-        verifiedLabel="This seller has verified their ID with WorldStore"
-        location={`${seller.area.area}, ${seller.area.city}`}
-        stats={stats}
-        badges={<div className="flex"><SellerBadges seller={seller} /></div>}
-        onMessage={() => navigate(messageHref)}
-      >
-        {dimensions && <DetailedRatings dimensions={dimensions} count={ratingCount} />}
-      </SellerCard>
-    </div>
+    <section aria-labelledby="seller-title" className="flex flex-col gap-stack-md">
+      <div className="flex flex-wrap items-center gap-stack-md">
+        <Avatar size="lg">
+          {seller.logo && <AvatarImage src={seller.logo} alt="" />}
+          <AvatarFallback>{seller.shop_name.slice(0, 2).toUpperCase()}</AvatarFallback>
+        </Avatar>
+        <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
+          <h2 id="seller-title" className="flex items-center gap-1 type-heading-4">
+            Sold by <Link to={`/seller/${seller.handle}`} className="hover:underline">{seller.shop_name}</Link>
+            {seller.verified && <Verify weight="Filled" aria-label="Verified ID" className="size-icon-sm shrink-0 text-brand-text" />}
+          </h2>
+          <p className="type-body-sm text-fg-muted">{facts.join(' · ')}</p>
+          <div className="flex"><SellerBadges seller={seller} /></div>
+        </div>
+        <div className="flex gap-stack-sm max-sm:w-full">
+          <Button asChild variant="secondary" className="max-sm:flex-1"><Link to={messageHref}><Comment />Message</Link></Button>
+          <Button asChild variant="ghost" className="max-sm:flex-1"><Link to={`/seller/${seller.handle}`}>Visit shop</Link></Button>
+        </div>
+      </div>
+      {dimensions && <DetailedRatings dimensions={dimensions} count={ratingCount} />}
+    </section>
   );
 }

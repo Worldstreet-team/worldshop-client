@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 import { Dialog } from 'radix-ui';
-import { Share, X } from 'reicon-react';
+import { Flag, Heart, Share, X } from 'reicon-react';
 import { ProductGallery } from '@/components/patterns/product-gallery-01/product-gallery';
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
@@ -8,37 +8,61 @@ import { PhotoViewer3D } from '@ws/components/three/PhotoViewer3D';
 import type { ListingMedia } from '@ws/lib/data/types';
 import { judge3D, reportDevice } from '@ws/lib/three/capability';
 
+const ON_PHOTO = 'rounded-pill bg-canvas/85 backdrop-blur-sm hover:bg-canvas';
 const noop = () => () => {};
 const can3D = () => judge3D(reportDevice()).ok;
 
-type Props = { title: string; media: readonly ListingMedia[]; onShare: () => void };
+type Props = {
+  title: string;
+  media: readonly ListingMedia[];
+  onShare: () => void;
+  onReport: () => void;
+  /** Absent once a listing can no longer be saved. */
+  save?: { saved: boolean; toggle: () => void };
+};
 
 /** The photos: one large with thumbnails, full screen on tap, and the 3D ring where the device can run it. */
-export function Photos({ title, media, onShare }: Props) {
+export function Photos({ title, media, onShare, onReport, save }: Props) {
   const [fullAt, setFullAt] = useState<number | null>(null);
   const [threeD, setThreeD] = useState(false);
   const capable = useSyncExternalStore(noop, can3D, () => false);
   const images = media.map((m, i) => ({ src: m.url, alt: m.alt && i === 0 ? m.alt : `${title}, photo ${i + 1} of ${media.length}` }));
-  const share = (
-    <Button type="button" variant="secondary" size="icon" aria-label="Share" onClick={onShare} className="rounded-pill bg-canvas/85 backdrop-blur-sm hover:bg-canvas">
-      <Share />
+  const actions = (
+    <>
+      {save && (
+        <Button type="button" variant="secondary" size="icon" aria-label={`Save ${title}`} aria-pressed={save.saved} onClick={save.toggle} className={ON_PHOTO}>
+          <Heart weight={save.saved ? 'Filled' : 'Outline'} />
+        </Button>
+      )}
+      <Button type="button" variant="secondary" size="icon" aria-label="Share" onClick={onShare} className={ON_PHOTO}>
+        <Share />
+      </Button>
+    </>
+  );
+  const report = (
+    <Button type="button" variant="ghost" size="sm" aria-haspopup="dialog" className="ml-auto" onClick={onReport}>
+      <Flag />
+      Report this listing
     </Button>
   );
 
-  if (!images.length) return <div className="flex justify-end">{share}</div>;
+  if (!images.length) return <div className="flex flex-wrap justify-end gap-stack-xs">{actions}{report}</div>;
 
   return (
     <section aria-label="Photos" className="flex min-w-0 flex-col items-start gap-stack-sm">
       {threeD ? (
         <PhotoViewer3D media={media} />
       ) : (
-        <ProductGallery images={images} ratio={1} onOpen={setFullAt} actions={share} className="w-full" />
+        <ProductGallery images={images} ratio={4 / 3} onOpen={setFullAt} actions={actions} className="w-full" />
       )}
-      {capable && images.length >= 3 && (
-        <Button type="button" variant="ghost" size="sm" aria-pressed={threeD} onClick={() => setThreeD((v) => !v)}>
-          {threeD ? 'Back to photos' : 'View in 3D'}
-        </Button>
-      )}
+      <div className="flex w-full flex-wrap items-center gap-stack-sm">
+        {capable && images.length >= 3 && (
+          <Button type="button" variant="ghost" size="sm" aria-pressed={threeD} onClick={() => setThreeD((v) => !v)}>
+            {threeD ? 'Back to photos' : 'View in 3D'}
+          </Button>
+        )}
+        {report}
+      </div>
 
       <Dialog.Root open={fullAt !== null} onOpenChange={(open) => !open && setFullAt(null)}>
         <Dialog.Portal>

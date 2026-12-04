@@ -24,7 +24,7 @@ export function Feedback({ itemReviews, sellerReviews, shopName, titles, now }: 
 
   return (
     <section id="reviews" aria-labelledby="reviews-title" className="flex flex-col gap-stack-md">
-      <h2 id="reviews-title" className="type-section">Ratings and reviews</h2>
+      <h2 id="reviews-title" className="type-heading-3">Ratings and reviews</h2>
       <ToggleGroup type="single" value={scope} onValueChange={(v) => v && setScope(v as Scope)} aria-label="Reviews to show" className="justify-start">
         <ToggleGroupItem value="item">This item ({formatCount(itemReviews.length)})</ToggleGroupItem>
         <ToggleGroupItem value="seller">

@@ -7,7 +7,7 @@ import type { Anchor } from '@ws/lib/areas';
 import type { Availability } from '@ws/lib/availability';
 import type { ListingWithSeller, Review, ReviewDimensions } from '@ws/lib/data/types';
 import { BuyColumn } from './BuyColumn';
-import { About, Protection, SafetyTips, Terms } from './Details';
+import { ListingSections } from './Details';
 import { ReportDialog, ShareDialog, type ShareData } from './Dialogs';
 import { Feedback } from '@/features/marketplace/Feedback';
 import { Photos } from './Photos';
@@ -15,6 +15,8 @@ import { priceText } from './price';
 import { AboutSeller } from './Seller';
 import { StickyBar } from './StickyBar';
 import { requireAuth } from '@ws/features/auth/session';
+import { applySave } from '@ws/features/saved/apply';
+import { useIsSaved } from '@ws/features/saved/store';
 
 type Props = {
   listing: ListingWithSeller;
@@ -38,6 +40,17 @@ export function ListingScreen({ listing, state, anchor, total, now, path, share,
   const messageHref = `/inbox?seller=${listing.seller.handle}&listing=${listing.id}`;
   const similarHref = similar.length ? '#rail-similar' : catHref;
   const goods = listing.category.kind === 'goods';
+  const saved = useIsSaved(listing.id);
+  const save =
+    state === 'sold' || state === 'ended'
+      ? undefined
+      : {
+          saved,
+          toggle: () => {
+            const wanted = !saved; // decided now, so a resumed save after sign-in can't flip it back
+            requireAuth('save listings', () => applySave(listing.id, wanted, listing.price_minor));
+          },
+        };
 
   // The phone's own share sheet where there is one.
   const openShare = () => (typeof navigator.share === 'function' ? void navigator.share(share).catch(() => {}) : setDialog('share'));
@@ -58,47 +71,47 @@ export function ListingScreen({ listing, state, anchor, total, now, path, share,
           </BreadcrumbList>
         </Breadcrumb>
 
-        <div className="grid items-start gap-stack-xl lg:grid-cols-2">
-          <Photos title={listing.title} media={listing.media} onShare={openShare} />
-          <BuyColumn
-            listing={listing}
-            anchor={anchor}
-            state={state}
-            total={total}
-            now={now}
-            similarHref={similarHref}
-            messageHref={messageHref}
-            moreFromSeller={fromSeller.length > 0}
-          />
+        {/* Etsy's shape: photos, seller and reviews on the left; buying and everything about the sale on the right. */}
+        <div className="grid items-start gap-x-stack-lg gap-y-stack-xl lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
+          <div className="min-w-0 lg:col-span-7 lg:row-start-1">
+            <Photos title={listing.title} media={listing.media} onShare={openShare} onReport={openReport} save={save} />
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-stack-xl lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:pl-stack-lg">
+            <BuyColumn
+              listing={listing}
+              state={state}
+              now={now}
+              similarHref={similarHref}
+              messageHref={messageHref}
+              moreFromSeller={fromSeller.length > 0}
+            />
+            <ListingSections listing={listing} anchor={anchor} total={total} now={now} returnTo={path} />
+          </div>
+
+          <div className="flex min-w-0 flex-col divide-y divide-line border-t border-line lg:col-span-7 lg:row-start-2 *:py-stack-xl">
+            <AboutSeller seller={listing.seller} messageHref={messageHref} dimensions={dimensions} ratingCount={sellerReviews.length} />
+            <Feedback itemReviews={itemReviews} sellerReviews={sellerReviews} shopName={listing.seller.shop_name} titles={titles} now={now} />
+          </div>
         </div>
       </div>
 
-      <div className="grid items-start gap-section lg:grid-cols-2 lg:gap-stack-xl">
-        <div className="flex min-w-0 flex-col gap-section">
-          <About listing={listing} now={now} />
-          <SafetyTips listing={listing} />
+      {(similar.length > 0 || fromSeller.length > 0) && (
+        <div className="flex flex-col gap-section border-t border-line pt-section">
+          {similar.length > 0 && (
+            <ListingRail id="similar" eyebrow={listing.category.name} title="Similar items" seeAll={{ href: catHref, srLabel: `${listing.category.name} listings` }} listings={similar} anchor={anchor} />
+          )}
+          {fromSeller.length > 0 && (
+            <ListingRail
+              id="seller-items"
+              eyebrow={listing.seller.shop_name}
+              title="Seller's other items"
+              seeAll={{ href: `/seller/${listing.seller.handle}`, label: 'Visit shop', srLabel: `of ${listing.seller.shop_name}` }}
+              listings={fromSeller}
+              anchor={anchor}
+            />
+          )}
         </div>
-        <div className="flex min-w-0 flex-col gap-section">
-          <Terms listing={listing} anchor={anchor} total={total} now={now} returnTo={path} />
-          <Protection listing={listing} onReport={openReport} />
-          <AboutSeller seller={listing.seller} messageHref={messageHref} dimensions={dimensions} ratingCount={sellerReviews.length} />
-        </div>
-      </div>
-
-      <Feedback itemReviews={itemReviews} sellerReviews={sellerReviews} shopName={listing.seller.shop_name} titles={titles} now={now} />
-
-      {similar.length > 0 && (
-        <ListingRail id="similar" eyebrow={listing.category.name} title="Similar items" seeAll={{ href: catHref, srLabel: `${listing.category.name} listings` }} listings={similar} anchor={anchor} />
-      )}
-      {fromSeller.length > 0 && (
-        <ListingRail
-          id="seller-items"
-          eyebrow={listing.seller.shop_name}
-          title="Seller's other items"
-          seeAll={{ href: `/seller/${listing.seller.handle}`, label: 'Visit shop', srLabel: `of ${listing.seller.shop_name}` }}
-          listings={fromSeller}
-          anchor={anchor}
-        />
       )}
 
       {dialog === 'share' && <ShareDialog share={share} onClose={() => setDialog(null)} />}

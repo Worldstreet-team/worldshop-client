@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Copy, Flag, InfoCircle, Location, Shield, Verify } from 'reicon-react';
+import { Copy, InfoCircle, Location, Shield, Verify } from 'reicon-react';
 import { Link } from 'react-router-dom';
 import { Dialog } from '@/components/app/dialog';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -21,17 +21,40 @@ type Props = { listing: ListingWithSeller; anchor: Anchor; total?: string; now: 
 const reaches = (o: DeliveryOption, sameCity: boolean) => o.coverage === 'nationwide' || sameCity;
 const capitalise = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
 
-function Summary({ title, summary }: { title: string; summary: string }) {
+/** One part of the column: a heading that opens and closes, with a line above it. */
+function Part({ value, title, summary, children, ...props }: { value: string; title: string; summary?: string; children: React.ReactNode; id?: string }) {
   return (
-    <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-stack-md">
-      <span>{title}</span>
-      <span className="type-body-sm font-normal text-fg-muted">{summary}</span>
-    </span>
+    <AccordionItem value={value} className="border-t border-line" {...props}>
+      <AccordionTrigger>
+        <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-stack-md">
+          <span className="type-heading-4">{title}</span>
+          {summary && <span className="type-body-sm font-normal text-fg-muted">{summary}</span>}
+        </span>
+      </AccordionTrigger>
+      <AccordionContent className="flex flex-col gap-stack-md pb-stack-lg">{children}</AccordionContent>
+    </AccordionItem>
   );
 }
 
-/** Delivery, returns and payments. Delivery starts open: buyers check it first. */
-export function Terms({ listing, anchor, total, now, returnTo }: Props) {
+/** Everything about the item and the sale. Details and delivery start open: buyers check them first. */
+export function ListingSections({ listing, anchor, total, now, returnTo }: Props) {
+  return (
+    <Accordion type="multiple" defaultValue={['item', 'delivery']}>
+      <Part value="item" title="Item details">
+        <About listing={listing} now={now} />
+      </Part>
+      <Terms listing={listing} anchor={anchor} total={total} now={now} returnTo={returnTo} />
+      <Part value="protection" title={ESCROW.protectionTitle}>
+        <Protection listing={listing} />
+      </Part>
+      <Part id="safety" value="safety" title="Stay safe">
+        <SafetyTips listing={listing} />
+      </Part>
+    </Accordion>
+  );
+}
+
+function Terms({ listing, anchor, total, now, returnTo }: Props) {
   const [changing, setChanging] = useState(false);
   const sameCity = anchor.city === listing.location.city;
   const options = [...listing.delivery].sort((a, b) => Number(reaches(b, sameCity)) - Number(reaches(a, sameCity)) || a.fee_minor - b.fee_minor);
@@ -42,12 +65,7 @@ export function Terms({ listing, anchor, total, now, returnTo }: Props) {
 
   return (
     <>
-      <Accordion type="multiple" defaultValue={['delivery']}>
-        <AccordionItem value="delivery">
-          <AccordionTrigger>
-            <Summary title="Delivery" summary={arranged ? 'Arranged with the seller' : door.length === 0 ? 'Pickup only' : `Arrives ${formatDateRange(arrivalRange(door[0], now))}`} />
-          </AccordionTrigger>
-          <AccordionContent className="flex flex-col gap-stack-sm">
+        <Part value="delivery" title="Delivery" summary={arranged ? 'Arranged with the seller' : door.length === 0 ? 'Pickup only' : `Arrives ${formatDateRange(arrivalRange(door[0], now))}`}>
             <p className="flex items-center gap-icon-gap text-fg">
               <Location aria-hidden className="size-icon-sm shrink-0" />
               <span>To <strong>{anchor.label}</strong></span>
@@ -76,37 +94,29 @@ export function Terms({ listing, anchor, total, now, returnTo }: Props) {
             </ul>
             <p>{!arranged && <>Sent within {rules.orders.handlingDays} business days of payment. </>}Item is in {listing.location.area}, {listing.location.city}.</p>
             {total && <p className="type-label text-fg tabular-nums">{total}</p>}
-          </AccordionContent>
-        </AccordionItem>
+        </Part>
         {returns && (
-          <AccordionItem value="returns">
-            <AccordionTrigger><Summary title="Returns" summary={returns.title} /></AccordionTrigger>
-            <AccordionContent>
+          <Part value="returns" title="Returns" summary={returns.title}>
               <ul className="flex list-disc flex-col gap-1 pl-5">
                 {returns.lines.map((line) => <li key={line}>{line}</li>)}
               </ul>
-            </AccordionContent>
-          </AccordionItem>
+          </Part>
         )}
         {goods && (
-          <AccordionItem value="payments">
-            <AccordionTrigger><Summary title="Payments" summary={PAYMENT_METHODS.map((m) => m.label).join(', ')} /></AccordionTrigger>
-            <AccordionContent>
+          <Part value="payments" title="Payments">
               <ul className="flex flex-col gap-stack-xs">
                 {PAYMENT_METHODS.map((m) => (
                   <li key={m.id}><strong className="text-fg">{m.label}</strong> {m.detail}</li>
                 ))}
               </ul>
-            </AccordionContent>
-          </AccordionItem>
+          </Part>
         )}
-      </Accordion>
       {changing && <LocationDialog anchor={anchor} returnTo={returnTo} action={setLocation} onClose={() => setChanging(false)} />}
     </>
   );
 }
 
-export function Protection({ listing, onReport }: { listing: ListingWithSeller; onReport: () => void }) {
+function Protection({ listing }: { listing: ListingWithSeller }) {
   const goods = listing.category.kind === 'goods';
   const rows = [
     { icon: <Shield />, text: <>{escrowLine(listing.category)}{goods && <> {ESCROW.afterRelease}</>}</> },
@@ -114,8 +124,7 @@ export function Protection({ listing, onReport }: { listing: ListingWithSeller; 
     { icon: <InfoCircle />, text: <>{ESCROW.offPlatform}</> },
   ];
   return (
-    <section aria-labelledby="protect-title" className="flex flex-col gap-stack-sm">
-      <h2 id="protect-title" className="type-section">{ESCROW.protectionTitle}</h2>
+    <>
       <ul className="flex flex-col gap-stack-sm type-body-sm">
         {rows.map((row, i) => (
           <li key={i} className="flex items-start gap-icon-gap">
@@ -126,12 +135,8 @@ export function Protection({ listing, onReport }: { listing: ListingWithSeller; 
       </ul>
       <div className="flex flex-wrap items-center gap-stack-md">
         <Button asChild variant="link" size="sm"><Link to={ESCROW.learnMoreHref}>How escrow works</Link></Button>
-        <Button type="button" variant="ghost" size="sm" aria-haspopup="dialog" onClick={onReport}>
-          <Flag />
-          Report this listing
-        </Button>
       </div>
-    </section>
+    </>
   );
 }
 
@@ -144,7 +149,7 @@ function Row({ term, children }: { term: string; children: React.ReactNode }) {
   );
 }
 
-export function About({ listing, now }: { listing: ListingWithSeller; now: number }) {
+function About({ listing, now }: { listing: ListingWithSeller; now: number }) {
   const [allRows, setAllRows] = useState(false);
   const [grades, setGrades] = useState(false);
   const [history, setHistory] = useState(false);
@@ -170,9 +175,7 @@ export function About({ listing, now }: { listing: ListingWithSeller; now: numbe
   const revisions = listing.revisions ?? [];
 
   return (
-    <section aria-labelledby="about-title" className="flex flex-col gap-stack-lg">
-      <h2 id="about-title" className="type-section">About this item</h2>
-
+    <>
       <dl className="flex flex-col gap-stack-xs type-body-sm">
         {shown.map((s) => <Row key={s.key} term={s.key}>{s.value}</Row>)}
       </dl>
@@ -217,7 +220,7 @@ export function About({ listing, now }: { listing: ListingWithSeller; now: numbe
         </Dialog>
       )}
       {history && <Revisions revisions={revisions} listedAt={listing.created_at} onClose={() => setHistory(false)} />}
-    </section>
+    </>
   );
 }
 
@@ -314,14 +317,13 @@ function Revisions({ revisions, listedAt, onClose }: { revisions: readonly Listi
   );
 }
 
-export function SafetyTips({ listing }: { listing: ListingWithSeller }) {
+function SafetyTips({ listing }: { listing: ListingWithSeller }) {
   return (
-    <section id="safety" aria-labelledby="safety-title" className="flex flex-col items-start gap-stack-sm">
-      <h2 id="safety-title" className="type-section">Stay safe</h2>
-      <ol className="flex list-decimal flex-col gap-1 pl-5 type-body-sm">
+    <>
+      <ol className="flex list-decimal flex-col gap-1 pl-5">
         {safetyTips(listing.category.kind).map((tip) => <li key={tip}>{tip}</li>)}
       </ol>
-      <Button asChild variant="link" size="sm"><Link to="/help/safety">More safety tips</Link></Button>
-    </section>
+      <Button asChild variant="link" size="sm" className="self-start"><Link to="/help/safety">More safety tips</Link></Button>
+    </>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Comment, Eye, Heart, InfoCircle, Refresh, Shield, Truck } from 'reicon-react';
+import { Comment, Eye, InfoCircle, Shield } from 'reicon-react';
 import { Link } from 'react-router-dom';
 import { Alert } from '@/components/app/alert';
 import { Badge } from '@/components/ui/badge';
@@ -7,18 +7,13 @@ import { Button } from '@/components/ui/button';
 import { NumberField } from '@/components/ui/number-field';
 import { Rating } from '@/components/ui/rating';
 import { rules } from '@ws/config/marketplace-rules';
-import { requireAuth } from '@ws/features/auth/session';
 import { conditionLabel } from '@ws/lib/condition';
-import { applySave } from '@ws/features/saved/apply';
-import { useIsSaved } from '@ws/features/saved/store';
-import type { Anchor } from '@ws/lib/areas';
 import type { Availability } from '@ws/lib/availability';
 import { ESCROW, escrowLine } from '@ws/lib/copy/escrow';
 import { UNAVAILABLE } from '@ws/lib/copy/listing';
 import type { ListingWithSeller } from '@ws/lib/data/types';
-import { deliveryEstimate, summariseDelivery } from '@ws/lib/delivery';
 import { cardFacts } from '@ws/lib/facts';
-import { formatCount, formatDayRange, plural } from '@ws/lib/format';
+import { formatCount, plural } from '@ws/lib/format';
 import { discountPercent, formatCurrency, kobo } from '@ws/lib/money';
 import { priceSeries, priceText } from './price';
 import { PriceHistory } from './PriceHistory';
@@ -26,17 +21,14 @@ import { SellerLine } from './Seller';
 
 type Props = {
   listing: ListingWithSeller;
-  anchor: Anchor;
   state: Exclude<Availability, 'gone'>;
-  /** "Total to Lekki ₦X", the same figure the sticky bar shows. */
-  total?: string;
   now: number;
   similarHref: string;
   messageHref: string;
   moreFromSeller: boolean;
 };
 
-export function BuyColumn({ listing, anchor, state, total, now, similarHref, messageHref, moreFromSeller }: Props) {
+export function BuyColumn({ listing, state, now, similarHref, messageHref, moreFromSeller }: Props) {
   const goods = listing.category.kind === 'goods';
   const onRequest = listing.price_kind === 'on_request';
   const percent = onRequest ? null : discountPercent(listing.price_minor, listing.was_minor);
@@ -56,6 +48,7 @@ export function BuyColumn({ listing, anchor, state, total, now, similarHref, mes
       </header>
 
       <div className="flex flex-col gap-1">
+        {state === 'available' && <Demand listing={listing} />}
         {(state === 'sold' || state === 'ended') && <p className="type-label-sm text-fg-muted">{state === 'sold' ? 'Sold for' : 'Last price'}</p>}
         <p className="type-heading-1 tabular-nums">{priceText(listing)}</p>
         {percent !== null && listing.was_minor !== undefined && (
@@ -70,117 +63,69 @@ export function BuyColumn({ listing, anchor, state, total, now, similarHref, mes
         )}
       </div>
 
-      {state === 'available' ? (
-        <>
-          <ul className="flex flex-col gap-stack-xs type-body-sm">
-            {goods && <DeliveryFact listing={listing} anchor={anchor} total={total} />}
-            {goods && <Fact icon={<Refresh />}>{listing.return_days ? `${listing.return_days}-day returns.` : ESCROW.noReturns}</Fact>}
-            <Fact icon={goods ? <Shield /> : <InfoCircle />}>
-              {goods ? ESCROW.strip : escrowLine(listing.category)}{' '}
-              {goods && <Link to={ESCROW.learnMoreHref} className="text-brand-text hover:underline">How escrow works</Link>}
-            </Fact>
-          </ul>
-          <Actions listing={listing} />
-          <Demand listing={listing} />
-        </>
-      ) : (
-        <Unavailable listing={listing} state={state} similarHref={similarHref} messageHref={messageHref} />
-      )}
-
       <div className="flex flex-col gap-stack-xs">
         <SellerLine seller={listing.seller} />
         <p className="flex flex-wrap gap-x-stack-md type-body-sm">
           {moreFromSeller && <a href="#rail-seller-items" className="text-brand-text hover:underline">Seller&apos;s other items</a>}
-          {/* While it's buyable or reserved there's a button for this above. */}
-          {state !== 'available' && state !== 'reserved' && <Link to={messageHref} className="text-brand-text hover:underline">Message seller</Link>}
+          {/* Reserved has a button for this below; so does anything that isn't goods. */}
+          {state !== 'reserved' && !(state === 'available' && !goods) && <Link to={messageHref} className="text-brand-text hover:underline">Message seller</Link>}
         </p>
       </div>
+
+      {state === 'available' ? (
+        <>
+          <Actions listing={listing} />
+          <p className="flex items-start gap-icon-gap type-body-sm">
+            {goods ? <Shield aria-hidden className="mt-0.5 size-icon-sm shrink-0 text-fg-muted" /> : <InfoCircle aria-hidden className="mt-0.5 size-icon-sm shrink-0 text-fg-muted" />}
+            <span>
+              {goods ? ESCROW.strip : escrowLine(listing.category)}{' '}
+              {goods && <Link to={ESCROW.learnMoreHref} className="text-brand-text hover:underline">How escrow works</Link>}
+            </span>
+          </p>
+        </>
+      ) : (
+        <Unavailable listing={listing} state={state} similarHref={similarHref} messageHref={messageHref} />
+      )}
     </section>
   );
 }
 
-function Fact({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <li className="flex items-start gap-icon-gap">
-      <span aria-hidden className="mt-0.5 shrink-0 text-fg-muted [&_svg]:size-icon-sm">{icon}</span>
-      <span>{children}</span>
-    </li>
-  );
-}
-
-function DeliveryFact({ listing, anchor, total }: { listing: ListingWithSeller; anchor: Anchor; total?: string }) {
-  const summary = summariseDelivery(listing.delivery, anchor.city === listing.location.city);
-  const eta = 'option' in summary && summary.option ? ` in ${formatDayRange(deliveryEstimate(summary.option))}` : '';
-  const text =
-    summary.kind === 'free' ? `Free delivery${eta}`
-      : summary.kind === 'paid' ? `${formatCurrency(summary.fee_minor, { signed: true })} delivery${eta}`
-        : summary.kind === 'station' ? (summary.fee_minor === 0 ? 'Free pickup station' : `${formatCurrency(summary.fee_minor, { signed: true })} pickup station`)
-          : summary.kind === 'pickup' ? 'Pickup only'
-            : summary.kind === 'arranged' ? 'Delivery arranged with the seller'
-              : `Doesn't deliver to ${anchor.city}`;
-  return (
-    <Fact icon={<Truck />}>
-      {text}
-      {total && <span className="block text-fg-muted">{total}</span>}
-      {'pickup' in summary && summary.pickup && <span className="block text-fg-muted">Free local pickup</span>}
-    </Fact>
-  );
-}
-
-/** No cart: an offer or a message opens the chat with the seller. */
+/** No cart: an offer or a message opens the chat with the seller. One main action; saving is on the photo. */
 function Actions({ listing }: { listing: ListingWithSeller }) {
   const [qty, setQty] = useState(1);
-  const saved = useIsSaved(listing.id);
   const goods = listing.category.kind === 'goods';
   const offerHref = `/offers?listing=${listing.id}${qty > 1 ? `&qty=${qty}` : ''}`;
-  const offer = (variant: 'default' | 'secondary') => (
-    <Button asChild size="lg" variant={variant}>
-      <Link to={offerHref}>Make offer</Link>
-    </Button>
-  );
 
   return (
-    <div id="buybox-actions" className="flex flex-col gap-stack-sm">
+    <div id="buybox-actions" className="flex flex-col gap-stack-md">
       {goods && listing.qty > 1 && (
         <div className="flex flex-wrap items-center gap-stack-sm">
           <label htmlFor="listing-qty" className="type-label">Quantity</label>
-          <NumberField id="listing-qty" size="lg" min={1} max={listing.qty} value={qty} onValueChange={setQty} decrementLabel="One fewer" incrementLabel="One more" />
+          <NumberField id="listing-qty" min={1} max={listing.qty} value={qty} onValueChange={setQty} decrementLabel="One fewer" incrementLabel="One more" />
           <span className="type-body-sm text-fg-muted">
             {formatCount(listing.qty)} available{listing.sold_count ? ` · ${formatCount(listing.sold_count)} sold` : ''}
           </span>
         </div>
       )}
       {goods ? (
-        offer('default')
+        <Button asChild size="lg">
+          <Link to={offerHref}>Make offer</Link>
+        </Button>
       ) : (
         <>
           <Button asChild size="lg">
             <Link to={`/inbox?listing=${listing.id}`}><Comment />Contact seller</Link>
           </Button>
-          {listing.category.kind === 'property' && (
-            <Button asChild size="lg" variant="secondary">
-              <Link to={`/inbox?listing=${listing.id}&about=viewing`}>Book a viewing</Link>
-            </Button>
+          {/* the lesser ways in are links, so only one thing looks like the button */}
+          {(listing.category.kind === 'property' || listing.offers_enabled) && (
+            <div className="flex flex-wrap justify-center gap-stack-md">
+              {listing.category.kind === 'property' && (
+                <Button asChild variant="link" size="sm"><Link to={`/inbox?listing=${listing.id}&about=viewing`}>Book a viewing</Link></Button>
+              )}
+              {listing.offers_enabled && <Button asChild variant="link" size="sm"><Link to={offerHref}>Make offer</Link></Button>}
+            </div>
           )}
-          {listing.offers_enabled && offer('secondary')}
         </>
-      )}
-      <Button
-        type="button"
-        size="lg"
-        variant="secondary"
-        onClick={() => {
-          const wanted = !saved; // decided now, so a resumed save after sign-in can't flip it back
-          requireAuth('save listings', () => applySave(listing.id, wanted, listing.price_minor));
-        }}
-      >
-        <Heart weight={saved ? 'Filled' : 'Outline'} />
-        {saved ? 'Watching' : 'Add to watchlist'}
-      </Button>
-      {goods && (
-        <Button asChild size="lg" variant="ghost">
-          <Link to={`/inbox?listing=${listing.id}`}><Comment />Message seller</Link>
-        </Button>
       )}
     </div>
   );
@@ -202,9 +147,7 @@ function Demand({ listing }: { listing: ListingWithSeller }) {
 
 /** In place of the buying actions once a listing sold, ended, ran out or is reserved. The page stays, so shared links work. */
 function Unavailable({ listing, state, similarHref, messageHref }: { listing: ListingWithSeller; state: Exclude<Availability, 'available' | 'gone'>; similarHref: string; messageHref: string }) {
-  const saved = useIsSaved(listing.id);
   const copy = UNAVAILABLE[state];
-  const canSave = state === 'paused' || state === 'reserved';
   return (
     <div id="buybox-actions" className="flex flex-col gap-stack-sm">
       <Alert tone="info">
@@ -217,12 +160,6 @@ function Unavailable({ listing, state, similarHref, messageHref }: { listing: Li
         <Button asChild size="lg" variant="secondary"><a href={similarHref}>See similar items</a></Button>
       )}
       <Button asChild variant="ghost"><Link to={`/seller/${listing.seller.handle}`}>Visit shop</Link></Button>
-      {canSave && (
-        <Button type="button" variant="ghost" onClick={() => requireAuth('save listings', () => applySave(listing.id, !saved, listing.price_minor))}>
-          <Heart weight={saved ? 'Filled' : 'Outline'} />
-          {saved ? 'Watching' : 'Add to watchlist'}
-        </Button>
-      )}
     </div>
   );
 }

@@ -7,9 +7,9 @@ export function ListingLoading() {
   return (
     <div role="status" aria-busy="true" aria-label="Loading listing" className="flex flex-col gap-stack-lg">
       <Skeleton className="h-5 w-48" />
-      <div className="grid gap-stack-xl lg:grid-cols-2">
-        <Skeleton className="aspect-square h-auto" />
-        <div className="flex flex-col gap-stack-md">
+      <div className="grid items-start gap-stack-lg lg:grid-cols-12">
+        <Skeleton className="aspect-4/3 h-auto lg:col-span-7" />
+        <div className="flex flex-col gap-stack-md lg:col-span-5">
           <Skeleton className="h-8 w-5/6" />
           <Skeleton className="h-5 w-1/2" />
           <Skeleton className="h-10 w-2/5" />

@@ -60,8 +60,8 @@ export function ShopHeader({ categories, trending }: Props) {
     ...ACCOUNT_PLACES,
   ];
 
-  // A listing has its own breadcrumb; inbox and offers fill the screen with the chat.
-  const showCategories = !['/listing/', '/inbox', '/offers'].some((p) => pathname.startsWith(p));
+  // Inbox and offers fill the screen with the chat.
+  const showCategories = !['/inbox', '/offers'].some((p) => pathname.startsWith(p));
 
   return (
     <>
