@@ -1,11 +1,14 @@
 import { DropdownMenu } from 'radix-ui';
+import { Link } from 'react-router-dom';
 import { MoreVCircle as MoreIcon } from 'reicon-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export interface RowMenuItem {
   label: string;
-  onSelect: () => void;
+  onSelect?: () => void;
+  /** Renders the item as a link, so it can be opened in a new tab. */
+  to?: string;
   /** For actions that remove access or undo something. */
   danger?: boolean;
   disabled?: boolean;
@@ -30,6 +33,7 @@ export function RowMenu({ items, label, disabled }: { items: RowMenuItem[]; labe
           {items.map((item) => (
             <DropdownMenu.Item
               key={item.label}
+              asChild={Boolean(item.to)}
               disabled={item.disabled}
               onSelect={item.onSelect}
               className={cn(
@@ -37,7 +41,7 @@ export function RowMenu({ items, label, disabled }: { items: RowMenuItem[]; labe
                 item.danger && 'text-error-text',
               )}
             >
-              {item.label}
+              {item.to ? <Link to={item.to}>{item.label}</Link> : item.label}
             </DropdownMenu.Item>
           ))}
         </DropdownMenu.Content>

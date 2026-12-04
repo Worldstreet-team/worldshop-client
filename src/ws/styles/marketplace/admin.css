@@ -3,7 +3,6 @@
 .ws-sla svg { width: var(--cx-s-4); height: var(--cx-s-4); }
 .ws-sla[data-state=soon] { color: var(--cx-warning); }
 .ws-sla[data-state=late] { color: var(--cx-loss); font-weight: 650; }
-.ws-hub-rows__main small:has(.ws-sla) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cx-s-2); }
 .ws-case-sla { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cx-s-2); color: var(--cx-text-2); font-size: var(--cx-small); }
 .ws-admin-signin { width: min(100%, 520px); }
 .ws-staff-list { display: grid; gap: var(--cx-s-2); width: 100%; margin: 0; padding: 0; list-style: none; }
@@ -12,13 +11,8 @@
 .ws-admin-who > span { display: grid; }
 .ws-admin-who small { color: var(--cx-text-muted); font-size: var(--cx-caption); }
 .ws-admin-tiles { margin: 0; padding: 0; list-style: none; }
-.ws-admin-tiles .ws-balance { position: relative; }
 .ws-admin-tile-link { color: var(--cx-ember-text); font-size: var(--cx-small); text-decoration: underline; text-underline-offset: 3px; }
 .ws-ledger-filter { max-width: 320px; }
-.ws-table tr[data-hit] td:first-child { box-shadow: inset 3px 0 0 var(--cx-warning); }
-.ws-table__note { color: var(--cx-loss) !important; }
-.ws-order-ruling strong { display: block; color: var(--cx-text); }
-.ws-admin .ws-order-dialog { width: min(92vw, 640px); }
 
 @media (max-width: 767px) {
   .ws-admin-who { grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin-top: 0; padding-top: 0; border: 0; }

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Outlet } from "react-router-dom";
+import { OldShell } from "@/features/shell/OldShell";
 
 export default function ShopLayout() {
   return (
@@ -19,8 +20,10 @@ export function LegacyPanel({ title }: { title: string }) {
     document.title = `${title} · WorldStore Marketplace`;
   }, [title]);
   return (
-    <div className="ws-legacy ws-legacy--embedded" data-ws-theme="worldstreet">
-      <Outlet />
-    </div>
+    <OldShell>
+      <div className="ws-legacy ws-legacy--embedded" data-ws-theme="worldstreet">
+        <Outlet />
+      </div>
+    </OldShell>
   );
 }
