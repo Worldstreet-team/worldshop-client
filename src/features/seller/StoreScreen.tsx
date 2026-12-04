@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DetailedRatings } from '@/features/marketplace/DetailedRatings';
 import { ReviewList } from '@/features/marketplace/Feedback';
-import { ListingTile } from '@/features/marketplace/ListingTile';
+import { ResultItem } from '@/features/marketplace/ResultItem';
 import { replyTime } from '@/features/marketplace/replyTime';
 import { SellerBadges } from '@/features/marketplace/SellerBadges';
 import { useSpaLinks } from '@/features/shell/useSpaLinks';
@@ -85,7 +85,7 @@ export function StoreScreen({ seller, initial, items, anchor, reviews, titles, d
             <ul onClick={onLinkClick} aria-label={`Items from ${seller.shop_name}`} className="grid grid-cols-2 items-start gap-stack-grid md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {items.map((listing) => (
                 <li key={listing.id}>
-                  <ListingTile listing={listing} anchor={anchor} />
+                  <ResultItem listing={listing} anchor={anchor} layout="medium" />
                 </li>
               ))}
             </ul>

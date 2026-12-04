@@ -19,16 +19,16 @@ export function PhotoViewer3D({ media }: { media: readonly ListingMedia[] }) {
   if (!first) return null;
 
   return (
-    <figure className="ws-viewer3d">
+    <figure className="flex w-full flex-col gap-stack-sm">
       <ThreeStage
         key={key}
         load={load}
         draggable
-        fallback={<Image src={first.url} alt={first.alt} fill sizes="(min-width: 768px) 50vw, 100vw" />}
+        fallback={<Image src={first.url} alt={first.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-contain" />}
       />
-      <figcaption className="ws-viewer3d__caption" aria-live="polite">
+      <figcaption className="type-body-sm text-center text-fg-muted" aria-live="polite">
         Photo {front + 1} of {media.length}
-        <span className="cx-muted"> · drag to turn</span>
+        {' · drag to turn'}
       </figcaption>
     </figure>
   );

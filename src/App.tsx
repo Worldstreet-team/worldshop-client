@@ -3,12 +3,9 @@ import { useAuth } from '@clerk/clerk-react';
 import AppRouter from '@/app/router';
 import ClerkTokenProvider from '@/app/providers/ClerkTokenProvider';
 import QueryProvider from '@/app/providers/QueryProvider';
-import LoadingSpinner from '@/shared/components/ui/LoadingSpinner';
+import { PageSpinner } from '@/components/app/spinner';
 import { useAuthStore } from '@/features/auth/store/authStore';
-// first, so its cascade layer order is the one the document keeps
 import '@/index.css';
-import '@ws/app/globals.css';
-import '@/styles/main.scss';
 
 function App() {
   const { isLoaded, isSignedIn, userId } = useAuth();
@@ -26,7 +23,7 @@ function App() {
   }, [isLoaded, isSignedIn, userId]);
 
    if (!isLoaded) {
-    return <LoadingSpinner fullScreen />;
+    return <PageSpinner />;
   }
 
   return (

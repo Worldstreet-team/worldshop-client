@@ -1,16 +1,13 @@
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router-dom";
-import { MotionProvider } from "@ws/components/motion/MotionProvider";
-import { ScrollState } from "@ws/components/motion/ScrollState";
+import { Outlet, ScrollRestoration, useNavigate } from "react-router-dom";
+import { ScrollState } from "@ws/components/three/ScrollState";
 import { Toasts } from "@/components/app/toasts";
 import { registerRuntime } from "@ws/compat/runtime";
 import { AlertsWatcher } from "@ws/features/alerts/AlertsWatcher";
 import { ClerkSession } from "@ws/features/auth/ClerkSession";
 import { SignInSheet } from "@ws/features/auth/SignInSheet";
 import { CompareTray } from "@ws/features/compare/CompareTray";
-import { isMigrated } from "@/features/shell/migrated";
-import { OldShell } from "@/features/shell/OldShell";
 import { ShopFooter } from "@/features/shell/ShopFooter";
 import { ShopHeader } from "@/features/shell/ShopHeader";
 import { SkipLinks } from "@/features/shell/SkipLinks";
@@ -32,7 +29,6 @@ function RuntimeBridge() {
 }
 
 export default function RootLayout() {
-  const { pathname } = useLocation();
   const { data } = useQuery({
     queryKey: ["ws-shell"],
     queryFn: async () => {
@@ -43,17 +39,16 @@ export default function RootLayout() {
   });
 
   return (
-    <MotionProvider>
+    <>
       <RuntimeBridge />
       <ClerkSession />
       <ScrollRestoration />
       <div className="flex min-h-svh flex-col">
         <SkipLinks />
         <ShopHeader categories={data?.nav ?? []} trending={data?.trending ?? []} />
-        {/* pages not yet on the new design system keep their old styles */}
-        <OldShell enabled={!isMigrated(pathname)}>
+        <div className="flex flex-1 flex-col">
           <Outlet />
-        </OldShell>
+        </div>
         <ShopFooter />
       </div>
       <CompareTray />
@@ -61,6 +56,6 @@ export default function RootLayout() {
       <SignInSheet />
       <AlertsWatcher />
       <ScrollState />
-    </MotionProvider>
+    </>
   );
 }

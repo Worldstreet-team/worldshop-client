@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ListingScreen } from "@/features/listing/ListingScreen";
-import { conditionLabel } from "@ws/features/listing-card/atoms/Chips";
+import { conditionLabel } from "@ws/lib/condition";
 import { getHidden } from "@ws/features/hidden/server";
 import { getAnchor } from "@ws/features/location/server";
 import { listingPath, matchListingParam, parseListingParam, repos, type ListingStatus } from "@ws/lib/data";

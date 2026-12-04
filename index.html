@@ -1,7 +1,6 @@
 <!doctype html>
 <!-- The platform is on the WorldStreet design system: light only (never add the dark
-     class), website experience. Screens not yet migrated set their own old theme
-     attributes at runtime (src/features/shell/OldShell.tsx). -->
+     class), website experience. Fonts come bundled with it. -->
 <html lang="en" data-experience="website">
 
 <head>
@@ -16,14 +15,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <!-- Sanctioned literal: mirrors --ws-bg-page (worldstreet; shop is #0F0C0A, market #EEEEEC) — a meta tag cannot
-       read a CSS variable. Keep in sync with src/shared/utils/theme.ts. -->
   <meta name="theme-color" content="#0c0a09" />
-
-  <!-- The market theme has no dark counterpart yet, so the stored
-       platform/platform-light choice is ignored rather than applied: honouring
-       it would drop a returning user onto the old dark palette. Restore this
-       block together with the toggle when market gains a dark mode. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description"
     content="Buy and sell phones, fashion, vehicles, home goods and more across Nigeria. Browse local stores, compare prices and chat with sellers directly on WorldStore." />
@@ -49,17 +41,6 @@
   <meta name="twitter:image" content="https://shop.worldstreetgold.com/og-image.png" />
   <link rel="canonical" href="https://shop.worldstreetgold.com/" />
 
-  <!-- Only the active theme's fonts: Public Sans for text, IBM Plex Mono for
-       figures. Switching data-ws-theme above means adding that theme's family
-       here too (shop: Space Grotesk + Inter; market: Instrument Sans). Loading
-       all five cost about 1.6 MB on every first visit. The Noto Sans request
-       is the naira sign only, as a fallback for any face without it. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap"
-    rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&text=%E2%82%A6" rel="stylesheet" />
 </head>
 
 <body>

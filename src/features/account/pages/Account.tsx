@@ -1,9 +1,9 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AddCircle, Bookmark, ChevronRight, Comment, Shop, User } from 'reicon-react';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { storeService, type MyStore } from '@/features/stores/api';
-import { savedListings } from '@/features/listings/savedListings';
+import { useSavedIds } from '@ws/features/saved/store';
 import { useUnreadCount } from '@/features/chat/hooks/useUnreadCount';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 
@@ -13,7 +13,7 @@ export default function AccountPage() {
   usePageTitle('My account');
   const { user, isAuthenticated } = useAuthStore();
   const unread = useUnreadCount(isAuthenticated);
-  const saved = useSyncExternalStore(savedListings.subscribe, savedListings.count);
+  const saved = useSavedIds().length;
 
   // Owning a store is what makes someone a seller now: the profile's
   // `isVendor` flag is no longer set for anyone, so it cannot drive this.

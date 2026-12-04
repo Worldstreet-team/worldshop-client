@@ -8,3 +8,8 @@ export const CONDITION_LABELS: Record<Condition, string> = {
   used: "Pre-owned",
   for_parts: "For parts or not working",
 };
+
+/** Empty when the seller gave no condition (the live API allows that). */
+export function conditionLabel(condition: Condition | undefined) {
+  return condition ? CONDITION_LABELS[condition] : "";
+}

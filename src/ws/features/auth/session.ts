@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { toast } from "@ws/components/ui";
+import { toast } from "@/components/ui/toast";
 
 /*
  * The WorldStore UI's session, backed by Clerk.
@@ -74,7 +74,7 @@ export function requireAuth(reason: string, action: () => void) {
     return;
   }
   setPrompt(reason);
-  if (!document.getElementById("sign-in-sheet")) toast({ message: `Sign in to ${reason}`, action: { label: "Sign in", onClick: signIn } });
+  if (!document.getElementById("sign-in-sheet")) toast(`Sign in to ${reason}`, { action: { label: "Sign in", onClick: signIn } });
 }
 
 /** Hands off to the WorldStreet sign-in, which returns to this page. */

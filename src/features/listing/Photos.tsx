@@ -4,7 +4,6 @@ import { Share, X } from 'reicon-react';
 import { ProductGallery } from '@/components/patterns/product-gallery-01/product-gallery';
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
-import { OldShell } from '@/features/shell/OldShell';
 import { PhotoViewer3D } from '@ws/components/three/PhotoViewer3D';
 import type { ListingMedia } from '@ws/lib/data/types';
 import { judge3D, reportDevice } from '@ws/lib/three/capability';
@@ -31,10 +30,7 @@ export function Photos({ title, media, onShare }: Props) {
   return (
     <section aria-label="Photos" className="flex min-w-0 flex-col items-start gap-stack-sm">
       {threeD ? (
-        // The 3D viewer still draws with the old styles.
-        <OldShell contents>
-          <PhotoViewer3D media={media} />
-        </OldShell>
+        <PhotoViewer3D media={media} />
       ) : (
         <ProductGallery images={images} ratio={1} onOpen={setFullAt} actions={share} className="w-full" />
       )}

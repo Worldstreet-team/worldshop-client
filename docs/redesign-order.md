@@ -26,9 +26,34 @@ loading, empty and error states, and works at 390px and 1280px.
 | 17 | Seller Hub | `/vendor`, `/vendor/listings` | Done |
 | 18 | Shop settings and reviews | `/vendor/settings`, `/vendor/reviews` | Done |
 | 19 | Mall console | `/mall/*` | Done |
-| 20 | Remove the old design system | `src/ws` styles and icons, `src/styles`, lucide | |
+| 20 | Remove the old design system | `src/ws` styles and icons, `src/styles`, lucide | Done |
 
 Open question affecting copy on several screens: the pages say WorldStore holds money
 until delivery, but there is no checkout or payment. The copy is unchanged until decided.
 
-Step 20 also removes the SCSS in `src/styles/` that the categories, stores, malls, inbox and account pages no longer use. Those blocks are nested and shared with pages still to move, so they were left in place.
+## Not on any screen
+
+Features with working code that no screen shows. Nothing here was reachable when the
+redesign started.
+
+Rebuilt on the design system, waiting to be placed:
+
+| Piece | File |
+|---|---|
+| Voice assistant button | `src/features/voice/components/VoiceButton.tsx` |
+| Follow a store | `src/features/stores/components/FollowButton.tsx` |
+| Store phone, WhatsApp and website links | `src/features/stores/components/StoreContacts.tsx` |
+| Wallet balance | `src/features/wallet/WalletBalance.tsx` |
+
+These four are candidates for the component library.
+
+Logic kept, screen code removed (old versions are in git before the step 20 commit):
+
+| Feature | Logic | Old screen code |
+|---|---|---|
+| Category filters (price, condition, seller rating, free delivery, reduced, verified) | `features/catalog/{categoryFilters,model}.ts` | `catalog/pages/CategoryPage.tsx`, `catalog/components/CategoryFilters.tsx` |
+| Photos on reviews | the `photos` field in `features/reviews/api.ts` | `reviews/components/ListingReviews.tsx` |
+
+Not rebuilt: the old header's links to other WorldStreet products (the shop's header and
+footer have none), and visual effects (card tilt, reveal on scroll, buttons that lean to
+the pointer, the 3D home hero).

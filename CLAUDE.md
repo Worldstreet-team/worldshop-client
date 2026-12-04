@@ -86,7 +86,7 @@ put a secret in any of them. `.env.example` documents all of them.
 | `VITE_CLERK_PUBLISHABLE_KEY` | **Required** — `src/main.tsx` throws at boot without it |
 | `VITE_API_BASE_URL` | Falls back to `http://localhost:3000/api` |
 | `VITE_AUTH_SERVICE_URL` / `VITE_LOGIN_URL` / `VITE_REGISTER_URL` | Legacy external-auth redirects |
-| `VITE_OPENAI_API_KEY` | Optional voice agent. Leaving it blank only disables `VoiceButton` |
+| `VITE_OPENAI_API_KEY` | Voice agent. `VoiceButton` is not mounted on any screen |
 
 Note: `.env` is **tracked by git**. Put local values in `.env.local` (gitignored, and Vite
 loads it after `.env` so it wins).
@@ -103,7 +103,7 @@ src/
   store/               zustand: authStore (persisted) · categoryStore · uiStore
   types/               shared interfaces; mirror the backend Prisma fields directly
   components/ui/       @worldstreet components · components/app/ local ones
-  styles/              pre-WorldStreet SCSS, for unmigrated screens only
+  ws/                  marketplace pages written for Next.js, with their data and rules
 ```
 
 `@/` is aliased to `src/` (`vite.config.ts` + `tsconfig.app.json`).
@@ -117,7 +117,7 @@ provides is discovery plus buyer↔vendor chat.
 Legacy ecommerce URLs (`/cart`, `/checkout/*`, `/products/:slug`, `/category/:slug`,
 `/search`) redirect to `/listings`; `/store/:slug` → `/stores/:slug`. Removed vendor/admin
 pages fall through a `*` route to their dashboard rather than a route error. `/categories`
-(plural) is a real page now, not a redirect; see "Sandbox ports" below.
+(plural) is a real page now, not a redirect.
 
 Dead weight still in the tree: cart/order/download types, `userService` wishlist calls, and
 the order/inventory/withdrawal half of `adminService`. They are unreferenced by the router.
@@ -196,76 +196,30 @@ On a 401 the interceptor retries **once** with a fresh Clerk token before reject
   `utils/listingFormat.ts` rather than formatting inline.
 - `attributes` (admin-defined, controlled vocabulary) drive browse facets.
   `customFields` (vendor-invented free text) are display-only and never filterable.
-- The listing page (`pages/ListingDetail.tsx`, styles in `_market-listing.scss`, `ws-ld*`
-  classes) is a port of the sandbox's `/listings/:id`. It shows commerce the platform does
-  not have yet, and there are two kinds:
-  - **Data-backed pieces** (discount badge and was-price, "Only N left", delivery terms,
-    seller badges, items sold, last active, helpful counts, review photos) read optional
-    fields on `Listing`, `PublicStore` and `MarketplaceReview`. Only the mock sends them;
-    each piece is simply absent when its field is.
-  - **Fixed copy** (Buy now, Pay Later, Buyer protection, the returns and escrow line) is
-    always shown. There is no checkout behind it: Buy now, Make offer and Message all open
-    the same chat composer with a different opening line, and helpful votes are local state.
-    This copy contradicts the "How to buy" tab, which still says WorldStore never takes
-    payment. Settle which is true before this ships.
+- The listing page (`features/listing/`, route `/listing/:slug`) shows payment and escrow
+  wording although there is no checkout behind it. Terms say the opposite. Settle which is
+  true before this ships.
 - Browse keeps **all filter state in the URL** so a filtered result set survives sharing,
   bookmarking, and the back button. Attribute facets only appear once a *subcategory* is
   selected, since attributes are defined per category.
-
-### Sandbox ports
-
-Pages rebuilt to match the designer's sandbox (worldstreet-sandbox-8i8m.vercel.app) as
-exactly as the data allows. The rule used throughout: copy the reference, and keep anything
-the old page had that the reference lacks. The sandbox bundle carries its component source,
-so values were taken from its Tailwind classes, not by eye.
-
-- **Categories** (`features/catalog/pages/Categories.tsx` and `CategoryPage.tsx`,
-  `_market-categories.scss`, `ws-cx*` / `ws-cf*`). `/categories` shows every department,
-  empty ones included. `/categories/:slug` takes a department or a section slug. Its
-  filters (price band, condition, seller rating, free delivery, reduced price, verified)
-  run on the client over the category's rows, because each option shows a count the API
-  cannot produce. The state is still in the URL. Rows are fetched per section, up to 200
-  each (`useCategoryListings`); a real catalogue past that would want server paging. Header
-  pills, the mega-menu, home tiles and listing breadcrumbs now link here, not to `/listings`.
-- **Store page** (`stores/pages/StorePage.tsx`, `StoreHero.tsx`, `_market-shop.scss`,
-  `ws-shero` / `ws-shop*`). The header carries only the sandbox's two actions. WhatsApp,
-  phone and website moved to the About tab. **Follow is local-only** (`followedStores.ts`,
-  localStorage); there is no follow API. **Message seller** opens the chat composer
-  anchored to the shop's newest listing, since conversations must hang off a listing.
-  Reviews reuse the listing page's `ListingReviews` (without `listingId`, so read-only).
-- **Vendor workspace** (`app/layouts/VendorLayout.tsx`, `stores/components/vendor/`,
-  `_market-vendor.scss`, `ws-vx*`). The admin and mall consoles still use `ws-console`.
-  Not ported: **Orders and payouts**, since nothing is ordered on the platform. Each
-  order-shaped card on the Overview was swapped for its nearest real counterpart
-  (inquiries, the dollar wallet, conversations waiting on a reply, the subscription).
-  Settings' fulfilment defaults and notification toggles are not here either: the API
-  stores neither. The listing editor is the sandbox's 4-step wizard; its delivery step is
-  "Pricing & location", since nothing ships. `Products` and `ProductEdit` also render
-  inside the mall console for substores, so their styles cannot depend on `VendorLayout`.
-- `/vendor/*` needs a Clerk sign-in, so these pages were checked by temporarily mounting
-  them ungated on a dev-only route, since removed.
-- The escrow copy now appears in three places (listing page, category page strapline,
-  shop About tab) against a product that takes no payment. Same open question as above.
 
 ## Conventions
 
 - Comments explain **why**, not what — see `services/api.ts` and `router/index.tsx`. Match
   that bar: document the non-obvious constraint, skip the narration.
 - Conventional Commits (`feat:`, `fix:`, `refactor:`, `style:`, `chore:`).
-- Icons are `reicon-react`. Unmigrated screens still import `lucide-react`; don't add more.
+- Icons are `reicon-react`.
 
 ## Styling
 
-The platform is moving to the **WorldStreet design system**, the only one allowed for new
-work. Rules and migration status are in `AGENTS.md`, imported here:
+The platform is on the **WorldStreet design system**, the only one allowed. Rules and
+migration status are in `AGENTS.md`, imported here:
 
 @AGENTS.md
 
 - Global stylesheet: `src/index.css` (Tailwind v4 + `worldstreet/styles/`). Never edit
   `worldstreet/`, `src/lib/utils.ts`, `src/lib/motion-tokens.ts` or `src/lib/breakpoints.ts`.
 - Light theme only (never the `dark` class), `data-experience="website"` on `<html>`.
-- Unmigrated screens keep their old CSS until they move. Their theme attributes are set at
-  runtime, not in `index.html`.
 
 ## Deploy
 

@@ -1,4 +1,3 @@
-import type { LucideIcon } from 'lucide-react';
 
 export interface ApiResponse<T> {
   success: boolean;
@@ -42,18 +41,11 @@ export interface SelectOption<T = string> {
   value: T;
 }
 
-export interface BreadcrumbItem {
-  label: string;
-  href?: string;
-}
-
 export interface Toast {
   id: string;
   type: 'success' | 'error' | 'warning' | 'info';
   message: string;
   /** Optional second line under the message. */
   description?: string;
-  /** Replaces the tone's default icon. */
-  icon?: LucideIcon;
   duration?: number;
 }

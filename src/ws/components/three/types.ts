@@ -1,12 +1,11 @@
 import type * as THREE_NS from "three";
 
-/** What a scene module gets to build with. Colours come from the DS tokens on the stage. */
+/** What a scene module gets to build with. */
 export type SceneContext = {
   THREE: typeof THREE_NS;
   renderer: THREE_NS.WebGLRenderer;
   width: number;
   height: number;
-  colors: { ember: string; text: string };
 };
 
 /** A running scene. `frame` advances and renders; times are in seconds. */

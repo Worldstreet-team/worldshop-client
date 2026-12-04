@@ -7,8 +7,8 @@ import { BrowseRedirect, CategoryRedirect, ListingRedirect, SellerRedirect } fro
 import AdminLayout from '@/app/layouts/AdminLayout';
 import AuthLayout from '@/app/layouts/AuthLayout';
 import MallLayout from '@/app/layouts/MallLayout';
-import LoadingSpinner from '@/shared/components/ui/LoadingSpinner';
-import { RouteError } from '@/shared/components/common';
+import { PageSpinner } from '@/components/app/spinner';
+import RouteError from '@/components/app/route-error';
 import ProtectedRoute from '@/features/auth/components/ProtectedRoute';
 import InboxRedirect from '@/features/inbox/InboxRedirect';
 import AdminRoute from '@/features/auth/components/AdminRoute';
@@ -60,7 +60,7 @@ const SubstoreEdit = lazy(() => import('@/features/malls/pages/SubstoreEdit'));
 
 // Suspense wrapper for lazy loaded pages
 const SuspenseWrapper = ({ children }: { children: React.ReactNode }) => (
-  <Suspense fallback={<LoadingSpinner fullScreen />}>
+  <Suspense fallback={<PageSpinner />}>
     {children}
   </Suspense>
 );

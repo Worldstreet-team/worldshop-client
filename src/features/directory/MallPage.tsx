@@ -16,7 +16,7 @@ import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { queryKeys } from '@/shared/lib/queryKeys';
 import { formatLocation } from '@/shared/utils/locations';
 import { requireAuth } from '@ws/features/auth/session';
-import { applySave } from '@ws/features/listing-card/atoms/SaveButton';
+import { applySave } from '@ws/features/saved/apply';
 import { useIsSaved } from '@ws/features/saved/store';
 import { kobo } from '@ws/lib/money';
 import { ReportTarget } from './ReportTarget';

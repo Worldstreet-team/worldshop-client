@@ -7,7 +7,7 @@ import { priceText } from '@/features/listing/price';
 import { EmptyState } from '@/features/marketplace/EmptyState';
 import { compareHref } from '@ws/features/compare/href';
 import { clearCompare } from '@ws/features/compare/store';
-import { conditionLabel } from '@ws/features/listing-card/atoms/Chips';
+import { conditionLabel } from '@ws/lib/condition';
 import { listingPath } from '@ws/lib/data/repo';
 import type { ListingWithSeller } from '@ws/lib/data/types';
 import { formatDayRange } from '@ws/lib/format';

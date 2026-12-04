@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { rules } from "@ws/config/marketplace-rules";
 import { judge3D, reportDevice } from "@ws/lib/three/capability";
-import { cx } from "@ws/lib/cx";
+import { cn } from "@/lib/utils";
 import type { Scene, SceneFactory } from "./types";
-import { SCROLLING_EVENT, isScrolling } from "@ws/components/motion/ScrollState";
+import { SCROLLING_EVENT, isScrolling } from "./ScrollState";
 
 /*
  * ThreeStage: a 3D scene that costs nothing until it's worth it.
@@ -87,7 +87,7 @@ export function ThreeStage({ load, fallback, draggable = false, pointerScope = "
       const [THREE, factory] = await Promise.all([import("three"), loadRef.current()]);
       if (disposed) return;
       const canvas = document.createElement("canvas");
-      canvas.className = "ws-stage__canvas";
+      canvas.className = "absolute inset-0 block size-full";
       canvas.setAttribute("aria-hidden", "true");
       renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, rules.three.maxPixelRatio));
@@ -95,14 +95,11 @@ export function ThreeStage({ load, fallback, draggable = false, pointerScope = "
       const { width, height } = el.getBoundingClientRect();
       renderer.setSize(width, height, false);
 
-      const css = getComputedStyle(el);
-      const token = (name: string, or: string) => css.getPropertyValue(name).trim() || or;
       scene = factory({
         THREE,
         renderer,
         width,
         height,
-        colors: { ember: token("--cx-ember", "#efbe04"), text: token("--cx-text", "#f5f5f4") },
       });
       scene.step?.(stepRef.current);
       sceneRef.current = scene;
@@ -198,8 +195,12 @@ export function ThreeStage({ load, fallback, draggable = false, pointerScope = "
   }, [draggable, pointerScope]);
 
   return (
-    <div ref={ref} className={cx("ws-stage", draggable && "ws-stage--drag", className)} data-status={status}>
-      <div className="ws-stage__fallback">{fallback}</div>
+    <div
+      ref={ref}
+      className={cn("relative isolate aspect-4/3 w-full overflow-hidden", draggable && "cursor-grab touch-pan-y active:cursor-grabbing", className)}
+      data-status={status}
+    >
+      <div className={cn("absolute inset-0 transition-opacity duration-slow", status === "live" && "opacity-0")}>{fallback}</div>
     </div>
   );
 }

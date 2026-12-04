@@ -12,3 +12,12 @@ export function Spinner({ label, className }: { label: string; className?: strin
     </div>
   );
 }
+
+/** The whole screen, while the session or a page's code is still loading. */
+export function PageSpinner() {
+  return (
+    <div className="grid min-h-svh place-items-center">
+      <Spinner label="Loading" />
+    </div>
+  );
+}
