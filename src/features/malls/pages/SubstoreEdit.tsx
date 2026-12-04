@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Copy } from 'lucide-react';
+import { ArrowLeft, Copy } from 'reicon-react';
+import { Alert } from '@/components/app/alert';
+import { Skeleton } from '@/components/app/skeleton';
+import { Button } from '@/components/ui/button';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { mallService, type Substore } from '@/features/malls/api';
 import StoreProfileForm from '@/features/malls/components/StoreProfileForm';
 import { useUIStore } from '@/shared/store/uiStore';
@@ -22,6 +26,7 @@ export default function SubstoreEdit() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  usePageTitle('Store Settings · Mall');
 
   useEffect(() => {
     if (!substoreId) return;
@@ -55,91 +60,49 @@ export default function SubstoreEdit() {
   };
 
   const backLink = (
-    <Link
-      to="/mall/stores"
-      className="ws-btn ws-btn--sm ws-btn--ghost"
-      style={{ marginBottom: 'var(--ws-space-2)', marginLeft: -8 }}
-    >
-      <ArrowLeft size={14} aria-hidden />
-      Stores
-    </Link>
+    <Button asChild variant="ghost" size="sm" className="self-start">
+      <Link to="/mall/stores"><ArrowLeft aria-hidden />Stores</Link>
+    </Button>
   );
 
-  if (loading) {
+  if (loading || !substore) {
     return (
-      <div className="ws-page">
-        <div className="ws-page__head">
-          <div>
-            {backLink}
-            <h1 className="ws-page__title">Store Settings</h1>
-          </div>
-        </div>
-        <div className="ws-skeleton" style={{ height: 400, borderRadius: 'var(--ws-radius-xl)' }} />
-      </div>
-    );
-  }
-
-  if (!substore) {
-    return (
-      <div className="ws-page">
-        <div className="ws-page__head">
-          <div>
-            {backLink}
-            <h1 className="ws-page__title">Store Settings</h1>
-          </div>
-        </div>
-        <div className="ws-alert" role="alert">
-          <AlertCircle size={16} aria-hidden />
-          <span>{error ?? 'Could not load this store.'}</span>
-        </div>
+      <div className="flex max-w-3xl flex-col gap-stack-lg">
+        {backLink}
+        <h1 className="type-heading-1">Store Settings</h1>
+        {loading ? (
+          <div role="status" aria-label="Loading this store"><Skeleton className="h-96" /></div>
+        ) : (
+          <Alert tone="error">{error ?? 'Could not load this store.'}</Alert>
+        )}
       </div>
     );
   }
 
   return (
-    <div className="ws-page" style={{ maxWidth: 860 }}>
-      <div className="ws-page__head">
-        <div>
-          {backLink}
-          <h1 className="ws-page__title">{substore.name}</h1>
-          <p className="ws-page__sub">
-            This store's public profile. Its listings are managed{' '}
-            <Link
-              to={`/mall/stores/${substore.id}/products`}
-              style={{ color: 'var(--ws-brand-gold-text)' }}
-            >
-              separately
-            </Link>.
-          </p>
-        </div>
-      </div>
+    <div className="flex max-w-3xl flex-col gap-section">
+      <header className="flex flex-col gap-stack-xs">
+        {backLink}
+        <h1 className="type-heading-1">{substore.name}</h1>
+        <p className="type-body-sm text-fg-muted">
+          This store's public profile. Its listings are managed{' '}
+          <Link to={`/mall/stores/${substore.id}/products`} className="text-brand-text underline">separately</Link>.
+        </p>
+      </header>
 
-      <div className="ws-stack--lg">
-        <section className="ws-card">
-          <h2 className="ws-h2" style={{ marginBottom: 'var(--ws-space-3)' }}>Store link</h2>
-          <div style={{ display: 'flex', gap: 'var(--ws-space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
-            <code
-              style={{
-                background: 'var(--ws-bg-sunken)',
-                border: '1px solid var(--ws-border-hairline)',
-                borderRadius: 'var(--ws-radius-md)',
-                padding: '8px 11px',
-                fontSize: 13,
-              }}
-            >
-              {publicUrl}
-            </code>
-            <button type="button" className="ws-btn ws-btn--sm ws-btn--secondary" onClick={copyUrl}>
-              <Copy size={14} aria-hidden />
+        <section className="flex flex-col gap-stack-sm">
+          <h2 className="type-heading-3">Store link</h2>
+          <code className="type-body-sm break-all">{publicUrl}</code>
+          <div className="flex flex-wrap items-center gap-stack-sm">
+            <Button type="button" variant="secondary" size="sm" onClick={copyUrl}>
+              <Copy aria-hidden />
               {copied ? 'Copied' : 'Copy'}
-            </button>
-            <Link to={`/stores/${substore.slug}`} className="ws-btn ws-btn--sm ws-btn--secondary">
-              View public page
-            </Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm"><Link to={`/stores/${substore.slug}`}>View public page</Link></Button>
           </div>
         </section>
-
         <StoreProfileForm
+          key={substore.id}
           noun="Store"
           publicPathPrefix="/stores"
           initial={substore}
@@ -151,7 +114,6 @@ export default function SubstoreEdit() {
             addToast({ type: 'success', message: 'Store saved' });
           }}
         />
-      </div>
     </div>
   );
 }

@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, Copy } from 'lucide-react';
+import { Copy } from 'reicon-react';
+import { Alert } from '@/components/app/alert';
+import { Skeleton } from '@/components/app/skeleton';
+import { Button } from '@/components/ui/button';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { mallService, type MyMall } from '@/features/malls/api';
 import StoreProfileForm from '@/features/malls/components/StoreProfileForm';
 import { useUIStore } from '@/shared/store/uiStore';
@@ -21,6 +25,7 @@ export default function MallSettings() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  usePageTitle('Mall Settings');
 
   useEffect(() => {
     let cancelled = false;
@@ -54,69 +59,47 @@ export default function MallSettings() {
 
   if (loading) {
     return (
-      <div className="ws-page">
-        <div className="ws-page__head"><h1 className="ws-page__title">Mall Settings</h1></div>
-        <div className="ws-skeleton" style={{ height: 400, borderRadius: 'var(--ws-radius-xl)' }} />
+      <div className="flex max-w-3xl flex-col gap-stack-lg">
+        <h1 className="type-heading-1">Mall Settings</h1>
+        <div role="status" aria-label="Loading your mall"><Skeleton className="h-96" /></div>
       </div>
     );
   }
 
   if (!mall) {
     return (
-      <div className="ws-page">
-        <div className="ws-page__head"><h1 className="ws-page__title">Mall Settings</h1></div>
-        <div className="ws-alert" role="alert">
-          <AlertCircle size={16} aria-hidden />
-          <span>{error ?? 'Could not load your mall.'}</span>
-        </div>
+      <div className="flex max-w-3xl flex-col gap-stack-lg">
+        <h1 className="type-heading-1">Mall Settings</h1>
+        <Alert tone="error">{error ?? 'Could not load your mall.'}</Alert>
       </div>
     );
   }
 
   return (
-    <div className="ws-page" style={{ maxWidth: 860 }}>
-      <div className="ws-page__head">
-        <div>
-          <h1 className="ws-page__title">Mall Settings</h1>
-          <p className="ws-page__sub">
-            Everything here is what buyers see on your mall page. Your
-            subscription is managed from the{' '}
-            <Link to="/mall" style={{ color: 'var(--ws-brand-gold-text)' }}>dashboard</Link>.
-          </p>
-        </div>
-      </div>
+    <div className="flex max-w-3xl flex-col gap-section">
+      <header>
+        <h1 className="type-heading-1">Mall Settings</h1>
+        <p className="type-body-sm text-fg-muted">
+          Everything here is what buyers see on your mall page. Your subscription is managed from the{' '}
+          <Link to="/mall" className="text-brand-text underline">dashboard</Link>.
+        </p>
+      </header>
 
-      <div className="ws-stack--lg">
-        <section className="ws-card">
-          <h2 className="ws-h2" style={{ marginBottom: 'var(--ws-space-3)' }}>Mall link</h2>
-          <div style={{ display: 'flex', gap: 'var(--ws-space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
-            <code
-              style={{
-                background: 'var(--ws-bg-sunken)',
-                border: '1px solid var(--ws-border-hairline)',
-                borderRadius: 'var(--ws-radius-md)',
-                padding: '8px 11px',
-                fontSize: 13,
-              }}
-            >
-              {publicUrl}
-            </code>
-            <button type="button" className="ws-btn ws-btn--sm ws-btn--secondary" onClick={copyUrl}>
-              <Copy size={14} aria-hidden />
+        <section className="flex flex-col gap-stack-sm">
+          <h2 className="type-heading-3">Mall link</h2>
+          <code className="type-body-sm break-all">{publicUrl}</code>
+          <div className="flex flex-wrap items-center gap-stack-sm">
+            <Button type="button" variant="secondary" size="sm" onClick={copyUrl}>
+              <Copy aria-hidden />
               {copied ? 'Copied' : 'Copy'}
-            </button>
+            </Button>
             {mall.isPubliclyVisible ? (
-              <Link to={`/malls/${mall.slug}`} className="ws-btn ws-btn--sm ws-btn--secondary">
-                View public page
-              </Link>
+              <Button asChild variant="ghost" size="sm"><Link to={`/malls/${mall.slug}`}>View public page</Link></Button>
             ) : (
-              <span className="ws-caption" style={{ color: 'var(--ws-status-warning)' }}>
-                Not visible to buyers yet — activate from the dashboard.
-              </span>
+              <span className="type-caption text-warning-text">Not visible to buyers yet — activate from the dashboard.</span>
             )}
           </div>
         </section>
-
         <StoreProfileForm
           noun="Mall"
           publicPathPrefix="/malls"
@@ -128,7 +111,6 @@ export default function MallSettings() {
             addToast({ type: 'success', message: 'Mall profile saved' });
           }}
         />
-      </div>
     </div>
   );
 }

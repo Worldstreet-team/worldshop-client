@@ -25,7 +25,7 @@ loading, empty and error states, and works at 390px and 1280px.
 | 16 | Sell wizard | `/sell/:id` | Done |
 | 17 | Seller Hub | `/vendor`, `/vendor/listings` | Done |
 | 18 | Shop settings and reviews | `/vendor/settings`, `/vendor/reviews` | Done |
-| 19 | Mall console | `/mall/*` | |
+| 19 | Mall console | `/mall/*` | Done |
 | 20 | Remove the old design system | `src/ws` styles and icons, `src/styles`, lucide | |
 
 Open question affecting copy on several screens: the pages say WorldStore holds money

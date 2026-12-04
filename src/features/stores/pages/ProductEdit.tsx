@@ -1,27 +1,38 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  AlertCircle, ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, ImageOff, Plus, Upload, X,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Add, Box, Xmark } from 'reicon-react';
 import type { PriceType } from '@/features/stores/api';
-import CountrySelect from '@/shared/components/location/CountrySelect';
-import StateSelect from '@/shared/components/location/StateSelect';
-import Modal from '@/shared/components/common/Modal';
+import { Alert } from '@/components/app/alert';
+import { Dialog } from '@/components/app/dialog';
+import { Field } from '@/components/app/field';
+import { CountryField, StateField } from '@/components/app/place-selects';
+import { Skeleton } from '@/components/app/skeleton';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Progress } from '@/components/ui/progress';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { PhotosStep } from '@/features/sell/steps/Photos';
+import { AttributeInput } from '@/features/sell/steps/AttributeInput';
+import { Group, Toggle } from '@/features/sell/parts';
+import { Money } from '@/features/stores/components/vendor/Money';
 import { fmtNaira, imageSrc } from '@/features/listings/model';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { cn } from '@/lib/utils';
 import { dealError, lastDealDay, MAX_DEAL_DAYS, toLocalDate, useListingEditor } from '@/features/stores/hooks/useListingEditor';
 import { formatLocation } from '@/shared/utils/locations';
 
 /**
- * The listing editor, laid out as the sandbox's four-step composer: Photos,
- * Details, Pricing, Review, with the steps down the side and one screen of
- * fields at a time.
+ * The mall console's listing editor, in four steps: Photos, Details, Pricing,
+ * Review. A store inside a mall has its own catalogue, so this saves through
+ * the same editor hook as the sell wizard, pointed at that store.
  *
- * Everything the single long form had is still here, sorted into the step it
- * belongs to: the category's own attributes and variants, free-form extra
- * details, tags and the item's location. The sandbox's delivery options are
- * not, since nothing ships through the platform; location takes that slot, as
- * where the buyer collects. Save as draft is offered on every step, not only
- * the last, so a draft without photos can still be kept.
+ * There are no delivery options, since nothing ships through the platform;
+ * location takes that slot, as where the buyer collects. Save as draft is
+ * offered on every step, so a draft without photos can still be kept.
  */
 
 const STEPS = ['Photos', 'Details', 'Pricing & location', 'Review'] as const;
@@ -46,57 +57,33 @@ function stepOf(field: string): number {
   return 1;
 }
 
-function Label({ htmlFor, required, aside, children }: { htmlFor?: string; required?: boolean; aside?: ReactNode; children: ReactNode }) {
-  const Tag = htmlFor ? 'label' : 'span';
+/** A single choice from a list. Radix reports "" while syncing a value set from outside; that is not a choice. */
+function Pick({ id, value, placeholder, onChange, options, invalid }: {
+  id: string;
+  value: string;
+  placeholder: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+  invalid?: boolean;
+}) {
   return (
-    <div className="ws-vxfieldset__top">
-      <Tag htmlFor={htmlFor} className="ws-vxlabel">
-        {children}
-        {required && <span aria-hidden className="ws-vxlabel__req">*</span>}
-      </Tag>
-      {aside && <span className="ws-vxfieldset__count ws-num">{aside}</span>}
-    </div>
+    <Select value={value} onValueChange={(v) => v && onChange(v)}>
+      <SelectTrigger id={id} aria-invalid={invalid} className="w-full"><SelectValue placeholder={placeholder} /></SelectTrigger>
+      <SelectContent>{options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+    </Select>
   );
 }
 
-function FieldError({ children }: { children?: string }) {
-  if (!children) return null;
+function Facts({ rows }: { rows: [string, string][] }) {
   return (
-    <p className="ws-vxerror" role="alert">
-      <AlertCircle size={14} aria-hidden />
-      <span>{children}</span>
-    </p>
-  );
-}
-
-function StepDot({ state, n }: { state: 'done' | 'current' | 'upcoming'; n: number }) {
-  return (
-    <span className={`ws-vxdot ws-vxdot--${state}`} aria-hidden>
-      {state === 'done' ? <Check size={12} strokeWidth={3} /> : n}
-    </span>
-  );
-}
-
-function Switch({ checked, onChange, label, description }: { checked: boolean; onChange: (v: boolean) => void; label: string; description?: string }) {
-  const id = useId();
-  return (
-    <div className="ws-vxswitchrow">
-      <span>
-        <span id={`${id}-l`} className="ws-vxswitchrow__label">{label}</span>
-        {description && <span id={`${id}-d`} className="ws-vxswitchrow__desc">{description}</span>}
-      </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-labelledby={`${id}-l`}
-        aria-describedby={description ? `${id}-d` : undefined}
-        className={`ws-vxswitch${checked ? ' is-on' : ''}`}
-        onClick={() => onChange(!checked)}
-      >
-        <span />
-      </button>
-    </div>
+    <dl className="flex flex-col gap-stack-xs type-body-sm">
+      {rows.map(([term, detail]) => (
+        <div key={term} className="flex justify-between gap-stack-md">
+          <dt className="text-fg-muted">{term}</dt>
+          <dd className="min-w-0 text-right break-words">{detail}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -108,22 +95,19 @@ export default function ListingEdit() {
     setCategoryId, priceType, setPriceType, basePrice, setBasePrice, maxPrice, setMaxPrice,
     isNegotiable, setIsNegotiable, onDeal, setOnDeal, compareAtPrice, setCompareAtPrice, dealEndsOn,
     setDealEndsOn, condition, setCondition, country, setCountry, state, setState,
-    city, setCity, tags, setTags, images, setImages, attributes, setAttributes, customFields,
+    city, setCity, tags, setTags, images, attributes, setAttributes, customFields,
     setCustomFields, variants, setVariants, parents, children, productAttrs, variantAttrs,
-    handleUpload, save,
+    save,
   } = ed;
 
   const formId = useId();
-  const uploadId = useId();
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
-  const [dir, setDir] = useState<'forward' | 'back'>('forward');
-  const [shake, setShake] = useState(0);
   const [confirmed, setConfirmed] = useState(!isNew);
-  const [dragging, setDragging] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [stepErrors, setStepErrors] = useState<Record<string, string>>({});
   const headingRef = useRef<HTMLHeadingElement>(null);
+  usePageTitle(ed.isNew ? 'New listing' : 'Edit listing');
 
   // What was loaded, to tell a changed listing from an untouched one.
   const snapshot = JSON.stringify({ name, description, categoryId, priceType, basePrice, maxPrice, isNegotiable, onDeal, compareAtPrice, dealEndsOn, condition, country, state, city, tags, images, attributes, customFields, variants });
@@ -134,7 +118,6 @@ export default function ListingEdit() {
   const errors = { ...fieldErrors, ...stepErrors };
 
   const go = (next: number) => {
-    setDir(next > step ? 'forward' : 'back');
     setStepErrors({});
     setStep(next);
     setReached((r) => Math.max(r, next));
@@ -152,12 +135,10 @@ export default function ListingEdit() {
     const fields = Object.keys(fieldErrors);
     if (fields.length === 0) return;
     const target = Math.min(...fields.map(stepOf));
-    setDir(target > step ? 'forward' : 'back');
+    setStepErrors({});
     setStep(target);
     setReached((r) => Math.max(r, target));
-    setShake((n) => n + 1);
     // Only when a new set of errors arrives, not as the vendor moves on.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fieldErrors]);
 
   /** The checks a step must pass before Next; the rest wait for Save. */
@@ -190,7 +171,6 @@ export default function ListingEdit() {
     const e = check(step);
     if (Object.keys(e).length) {
       setStepErrors(e);
-      setShake((n) => n + 1);
       return;
     }
     if (step < STEPS.length - 1) go(step + 1);
@@ -218,13 +198,6 @@ export default function ListingEdit() {
     }
   };
 
-  const moveImage = (i: number, by: -1 | 1) =>
-    setImages((prev) => {
-      const nextImgs = [...prev];
-      [nextImgs[i], nextImgs[i + by]] = [nextImgs[i + by], nextImgs[i]];
-      return nextImgs;
-    });
-
   const category = useMemo(() => children.find((c) => c.id === categoryId), [children, categoryId]);
   const parent = useMemo(() => parents.find((c) => c.id === parentId), [parents, parentId]);
   const priceText =
@@ -239,354 +212,147 @@ export default function ListingEdit() {
 
   if (loading) {
     return (
-      <div className="ws-vxpage ws-vxwiz-page">
-        <div className="ws-skeleton" style={{ height: 560, borderRadius: 'var(--ws-radius-xl)' }} />
+      <div role="status" aria-label="Loading the listing" className="max-w-2xl">
+        <Skeleton className="h-96" />
       </div>
     );
   }
 
   // ── Steps ──
-  const photos = (
-    <div className="ws-vxphotos">
-      <label
-        htmlFor={uploadId}
-        className={`ws-vxphotos__drop${dragging ? ' is-over' : ''}${errors.images ? ' is-bad' : ''}${uploading ? ' is-busy' : ''}`}
-        onDragEnter={(e) => { e.preventDefault(); setDragging(true); }}
-        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          setStepErrors({});
-          void handleUpload(e.dataTransfer.files);
-        }}
-      >
-        <span className="ws-vxphotos__icon"><Upload size={20} aria-hidden /></span>
-        <span className="ws-vxphotos__cta">
-          {uploading ? 'Uploading…' : dragging ? 'Drop to add' : (
-            <>
-              <span className="ws-vxphotos__choose">Choose photos</span> or drag them here
-            </>
-          )}
-        </span>
-        <span className="ws-vxphotos__hint">JPG or PNG · the first photo is the cover</span>
-        <input
-          id={uploadId}
-          type="file"
-          accept="image/*"
-          multiple
-          className="ws-sr-only"
-          disabled={uploading}
-          aria-invalid={!!errors.images || undefined}
-          onChange={(e) => {
-            setStepErrors({});
-            void handleUpload(e.target.files);
-            e.target.value = '';
-          }}
-        />
-      </label>
-      <FieldError>{errors.images}</FieldError>
-
-      {images.length > 0 && (
-        <>
-          <ul className="ws-vxphotos__grid" aria-label="Selected photos">
-            {images.map((img, i) => (
-              <li key={`${imageSrc(img)}-${i}`} className="ws-vxphotos__item">
-                <img src={imageSrc(img)} alt={`Photo ${i + 1}${i === 0 ? ', cover' : ''}`} />
-                {i === 0 && <span className="ws-vxphotos__cover">Cover</span>}
-                <div className="ws-vxphotos__tools">
-                  <span>
-                    <button type="button" aria-label={`Move photo ${i + 1} earlier`} disabled={i === 0} onClick={() => moveImage(i, -1)}>
-                      <ChevronLeft size={14} aria-hidden />
-                    </button>
-                    <button type="button" aria-label={`Move photo ${i + 1} later`} disabled={i === images.length - 1} onClick={() => moveImage(i, 1)}>
-                      <ChevronRight size={14} aria-hidden />
-                    </button>
-                  </span>
-                  <button type="button" aria-label={`Remove photo ${i + 1}`} onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}>
-                    <X size={14} aria-hidden />
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p className="ws-vxhint ws-num">{images.length} {images.length === 1 ? 'photo' : 'photos'}</p>
-        </>
-      )}
-    </div>
-  );
+  const setVariant = (i: number, patch: Partial<(typeof variants)[number]>) =>
+    setVariants((all) => all.map((x, idx) => (idx === i ? { ...x, ...patch } : x)));
+  const setDetail = (i: number, patch: Partial<(typeof customFields)[number]>) =>
+    setCustomFields((all) => all.map((x, idx) => (idx === i ? { ...x, ...patch } : x)));
 
   const details = (
-    <div className="ws-vxwiz__fields">
-      <div className="ws-vxfieldset">
-        <Label htmlFor={`${formId}-name`} required aside={`${name.length}/${TITLE_MAX}`}>Title</Label>
-        <input
-          id={`${formId}-name`}
-          className="ws-vxinput"
-          value={name}
-          maxLength={TITLE_MAX}
-          placeholder="e.g. iPhone 15 Pro Max 256GB, natural titanium"
-          aria-invalid={!!errors.name}
-          onChange={(e) => set(setName, 'name')(e.target.value)}
-        />
-        <FieldError>{errors.name}</FieldError>
-      </div>
+    <>
+      <Field label="Title *" htmlFor={`${formId}-name`} error={errors.name} hint={`${name.length}/${TITLE_MAX}`}>
+        <Input id={`${formId}-name`} value={name} maxLength={TITLE_MAX} placeholder="e.g. iPhone 15 Pro Max 256GB, natural titanium" aria-invalid={!!errors.name} onChange={(e) => set(setName, 'name')(e.target.value)} />
+      </Field>
 
-      <div className="ws-vxwiz__two">
-        <div className="ws-vxfieldset">
-          <Label htmlFor={`${formId}-parent`} required>Category</Label>
-          <select
+      <div className="grid grid-cols-1 items-start gap-stack-md sm:grid-cols-2">
+        <Field label="Category *" htmlFor={`${formId}-parent`} error={!parentId ? errors.category : undefined}>
+          <Pick
             id={`${formId}-parent`}
-            className="ws-select ws-vxinput ws-vxinput--select"
             value={parentId}
-            aria-invalid={!!errors.category && !parentId}
-            onChange={(e) => {
-              set(setParentId, 'category')(e.target.value);
+            placeholder="Select category"
+            invalid={!!errors.category && !parentId}
+            options={parents.map((c) => ({ value: c.id, label: c.name }))}
+            onChange={(v) => {
+              if (v === parentId) return;
+              set(setParentId, 'category')(v);
               setCategoryId('');
               setAttributes({});
             }}
-          >
-            <option value="">Select category</option>
-            {parents.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </div>
+          />
+        </Field>
         {parentId && (
-          <div className="ws-vxfieldset ws-vxfade">
-            <Label htmlFor={`${formId}-cat`} required>Subcategory</Label>
-            <select
+          <Field label="Subcategory *" htmlFor={`${formId}-cat`} error={errors.category}>
+            <Pick
               id={`${formId}-cat`}
-              className="ws-select ws-vxinput ws-vxinput--select"
               value={categoryId}
-              aria-invalid={!!errors.category}
-              onChange={(e) => {
-                set(setCategoryId, 'category')(e.target.value);
+              placeholder="Select subcategory"
+              invalid={!!errors.category}
+              options={children.map((c) => ({ value: c.id, label: c.name }))}
+              onChange={(v) => {
+                if (v === categoryId) return;
+                set(setCategoryId, 'category')(v);
                 setAttributes({});
               }}
-            >
-              <option value="">Select subcategory</option>
-              {children.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </div>
+            />
+          </Field>
         )}
       </div>
-      <FieldError>{errors.category}</FieldError>
 
-      <div className="ws-vxfieldset">
-        <Label>Condition</Label>
-        <div className="ws-vxradios" role="radiogroup" aria-label="Condition">
-          {CONDITIONS.map((c) => {
-            const id = `${formId}-cond-${c.value}`;
-            return (
-              <span key={c.value} className="ws-cfcheck">
-                <input
-                  id={id}
-                  type="radio"
-                  name={`${formId}-cond`}
-                  className="ws-cfcheck__box ws-cfcheck__box--radio"
-                  checked={condition === c.value}
-                  // Clicking the chosen one again clears it: condition is optional.
-                  onClick={() => condition === c.value && setCondition('')}
-                  onChange={() => setCondition(c.value)}
-                />
-                <label htmlFor={id}>{c.label}</label>
-              </span>
-            );
-          })}
-        </div>
-      </div>
+      <Field label="Condition" hint="Optional. Choose it again to clear it.">
+        {/* Choosing the chosen one again reports "", which clears it. */}
+        <ToggleGroup type="single" aria-label="Condition" className="self-start" value={condition} onValueChange={setCondition}>
+          {CONDITIONS.map((c) => <ToggleGroupItem key={c.value} value={c.value}>{c.label}</ToggleGroupItem>)}
+        </ToggleGroup>
+      </Field>
 
       {productAttrs.length > 0 && (
-        <div className="ws-vxwiz__group">
-          <p className="ws-vxwiz__grouphead">
-            {category?.name ?? 'Item'} details
-            <span>Buyers filter search results by these, so fill in as many as apply.</span>
-          </p>
-          <div className="ws-vxwiz__two">
+        <Group title={`${category?.name ?? 'Item'} details`} hint="Buyers filter search results by these, so fill in as many as apply.">
+          <div className="grid grid-cols-1 items-start gap-stack-md sm:grid-cols-2">
             {productAttrs.map((attr) => {
               const id = `${formId}-attr-${attr.name}`;
               const err = errors[`attr-${attr.name}`];
               return (
-                <div className="ws-vxfieldset" key={attr.name}>
-                  <Label htmlFor={id} required={attr.isRequired}>{attr.name}</Label>
-                  {attr.type === 'SELECT' ? (
-                    <select
-                      id={id}
-                      className="ws-select ws-vxinput ws-vxinput--select"
-                      value={attributes[attr.name] ?? ''}
-                      aria-invalid={!!err}
-                      onChange={(e) => setAttributes((a) => ({ ...a, [attr.name]: e.target.value }))}
-                    >
-                      <option value="">Select {attr.name.toLowerCase()}</option>
-                      {attr.options.map((o) => <option key={o} value={o}>{o}</option>)}
-                    </select>
-                  ) : (
-                    <input
-                      id={id}
-                      type={attr.type === 'NUMBER' ? 'number' : 'text'}
-                      className="ws-vxinput"
-                      value={attributes[attr.name] ?? ''}
-                      aria-invalid={!!err}
-                      onChange={(e) => setAttributes((a) => ({ ...a, [attr.name]: e.target.value }))}
-                    />
-                  )}
-                  <FieldError>{err}</FieldError>
-                </div>
+                <Field key={attr.name} label={attr.isRequired ? `${attr.name} *` : attr.name} htmlFor={id} error={err}>
+                  <AttributeInput id={id} attr={attr} value={attributes[attr.name] ?? ''} invalid={!!err} onChange={(v) => setAttributes((a) => ({ ...a, [attr.name]: v }))} />
+                </Field>
               );
             })}
           </div>
-        </div>
+        </Group>
       )}
 
-      <div className="ws-vxfieldset">
-        <Label htmlFor={`${formId}-desc`} required aside={`${description.length}/5000`}>Description</Label>
-        <textarea
-          id={`${formId}-desc`}
-          className="ws-vxinput ws-vxinput--area"
-          rows={4}
-          maxLength={5000}
-          value={description}
-          aria-invalid={!!errors.description}
-          placeholder="Tell buyers more: size, fit, flaws, what is in the box."
-          onChange={(e) => set(setDescription, 'description')(e.target.value)}
-        />
-        <FieldError>{errors.description}</FieldError>
-      </div>
+      <Field label="Description *" htmlFor={`${formId}-desc`} error={errors.description} hint={`${description.length}/5000`}>
+        <Textarea id={`${formId}-desc`} rows={5} maxLength={5000} value={description} aria-invalid={!!errors.description} placeholder="Tell buyers more: size, fit, flaws, what is in the box." onChange={(e) => set(setDescription, 'description')(e.target.value)} />
+      </Field>
 
-      <div className="ws-vxfieldset">
-        <Label htmlFor={`${formId}-tags`}>Tags</Label>
-        <input
-          id={`${formId}-tags`}
-          className="ws-vxinput"
-          value={tags}
-          onChange={(e) => setTags(e.target.value)}
-          placeholder="Comma separated. Helps buyers find this in search"
-        />
-      </div>
+      <Field label="Tags" htmlFor={`${formId}-tags`}>
+        <Input id={`${formId}-tags`} value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Comma separated. Helps buyers find this in search" />
+      </Field>
 
-      <div className="ws-vxwiz__group">
-        <p className="ws-vxwiz__grouphead">
-          Additional details
-          <span>Anything the fields above do not cover. Shown on the listing, not used in filters.</span>
-        </p>
+      <Group title="Additional details" hint="Anything the fields above do not cover. Shown on the listing, not used in filters.">
         {customFields.map((field, i) => (
-          <div key={i} className="ws-vxwiz__pair">
-            <input
-              className="ws-vxinput"
-              placeholder="Label, e.g. Warranty"
-              aria-label={`Detail ${i + 1} label`}
-              value={field.label}
-              onChange={(e) => setCustomFields((f) => f.map((x, idx) => (idx === i ? { ...x, label: e.target.value } : x)))}
-            />
-            <input
-              className="ws-vxinput"
-              placeholder="Value, e.g. 6 months"
-              aria-label={`Detail ${i + 1} value`}
-              value={field.value}
-              onChange={(e) => setCustomFields((f) => f.map((x, idx) => (idx === i ? { ...x, value: e.target.value } : x)))}
-            />
-            <button
-              type="button"
-              className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--icon ws-ldbtn--ghost"
-              aria-label={`Remove detail ${i + 1}`}
-              onClick={() => setCustomFields((f) => f.filter((_, idx) => idx !== i))}
-            >
-              <X size={16} aria-hidden />
-            </button>
+          <div key={i} className="flex items-center gap-stack-sm">
+            <Input placeholder="Label, e.g. Warranty" aria-label={`Detail ${i + 1} label`} value={field.label} onChange={(e) => setDetail(i, { label: e.target.value })} />
+            <Input placeholder="Value, e.g. 6 months" aria-label={`Detail ${i + 1} value`} value={field.value} onChange={(e) => setDetail(i, { value: e.target.value })} />
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove detail ${i + 1}`} onClick={() => setCustomFields((f) => f.filter((_, idx) => idx !== i))}>
+              <Xmark aria-hidden />
+            </Button>
           </div>
         ))}
         {customFields.length < MAX_CUSTOM_FIELDS && (
-          <button
-            type="button"
-            className="ws-ldbtn ws-ldbtn--xs ws-ldbtn--outline ws-vxwiz__add"
-            onClick={() => setCustomFields((f) => [...f, { label: '', value: '' }])}
-          >
-            <Plus size={14} aria-hidden />
+          <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => setCustomFields((f) => [...f, { label: '', value: '' }])}>
+            <Add aria-hidden />
             Add detail
-          </button>
+          </Button>
         )}
-      </div>
-    </div>
+      </Group>
+    </>
   );
 
   const pricing = (
-    <div className="ws-vxwiz__fields">
-      <div className="ws-vxfieldset">
-        <Label>Pricing</Label>
-        <div className="ws-segmented ws-vxwiz__seg" role="group" aria-label="Pricing">
-          {PRICING.map((p) => (
-            <button
-              key={p.value}
-              type="button"
-              aria-pressed={priceType === p.value}
-              className={`ws-segmented__btn${priceType === p.value ? ' is-active' : ''}`}
-              onClick={() => {
-                setPriceType(p.value);
-                setStepErrors({});
-              }}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-      </div>
+    <>
+      <ToggleGroup
+        type="single"
+        aria-label="Pricing"
+        className="max-w-full justify-start self-start overflow-x-auto"
+        value={priceType}
+        onValueChange={(v) => {
+          if (!v) return;
+          setPriceType(v as PriceType);
+          setStepErrors({});
+        }}
+      >
+        {PRICING.map((p) => <ToggleGroupItem key={p.value} value={p.value}>{p.label}</ToggleGroupItem>)}
+      </ToggleGroup>
 
       {priceType !== 'ON_REQUEST' && (
-        <div className="ws-vxwiz__two ws-vxfade">
-          <div className="ws-vxfieldset">
-            <Label htmlFor={`${formId}-base`} required>{priceType === 'RANGE' ? 'From' : 'Price'}</Label>
-            <div className={`ws-vxmoney${errors.basePrice ? ' is-bad' : ''}`}>
-              <span aria-hidden>₦</span>
-              <input
-                id={`${formId}-base`}
-                type="number"
-                min="0"
-                inputMode="numeric"
-                placeholder="0"
-                className="ws-num"
-                value={basePrice}
-                aria-invalid={!!errors.basePrice}
-                onChange={(e) => set(setBasePrice, 'basePrice')(e.target.value)}
-              />
-            </div>
-            <FieldError>{errors.basePrice}</FieldError>
-          </div>
+        <div className="grid grid-cols-1 items-start gap-stack-md sm:grid-cols-2">
+          <Field label={priceType === 'RANGE' ? 'From *' : 'Price *'} htmlFor={`${formId}-base`} error={errors.basePrice}>
+            <Money id={`${formId}-base`} placeholder="0" value={basePrice} aria-invalid={!!errors.basePrice} onChange={(e) => set(setBasePrice, 'basePrice')(e.target.value)} />
+          </Field>
           {priceType === 'RANGE' && (
-            <div className="ws-vxfieldset">
-              <Label htmlFor={`${formId}-max`} required>To</Label>
-              <div className={`ws-vxmoney${errors.maxPrice ? ' is-bad' : ''}`}>
-                <span aria-hidden>₦</span>
-                <input
-                  id={`${formId}-max`}
-                  type="number"
-                  min="0"
-                  inputMode="numeric"
-                  placeholder="0"
-                  className="ws-num"
-                  value={maxPrice}
-                  aria-invalid={!!errors.maxPrice}
-                  onChange={(e) => set(setMaxPrice, 'maxPrice')(e.target.value)}
-                />
-              </div>
-              <FieldError>{errors.maxPrice}</FieldError>
-            </div>
+            <Field label="To *" htmlFor={`${formId}-max`} error={errors.maxPrice}>
+              <Money id={`${formId}-max`} placeholder="0" value={maxPrice} aria-invalid={!!errors.maxPrice} onChange={(e) => set(setMaxPrice, 'maxPrice')(e.target.value)} />
+            </Field>
           )}
         </div>
       )}
 
-      <Switch
-        label="Accept offers"
-        description="The price is negotiable, and buyers can propose a lower one."
-        checked={isNegotiable}
-        onChange={setIsNegotiable}
-      />
+      <Toggle label="Accept offers" help="The price is negotiable, and buyers can propose a lower one." checked={isNegotiable} onChange={setIsNegotiable} />
 
-      {/* A deal is the vendor's own: the home page's Deals rail and the
+      {/* A deal is the seller's own: the home page's Deals rail and the
           category "Reduced price" filter show only listings set up here. */}
       {priceType === 'FIXED' && (
         <>
-          <Switch
+          <Toggle
             label="Put on deal"
-            description={`Show your price as a reduction, with an end date. Deals appear in the Deals section for up to ${MAX_DEAL_DAYS} days.`}
+            help={`Show your price as a reduction, with an end date. Deals appear in the Deals section for up to ${MAX_DEAL_DAYS} days.`}
             checked={onDeal}
             onChange={(on) => {
               setOnDeal(on);
@@ -596,197 +362,99 @@ export default function ListingEdit() {
             }}
           />
           {onDeal && (
-            <div className="ws-vxwiz__two ws-vxfade">
-              <div className="ws-vxfieldset">
-                <Label htmlFor={`${formId}-was`} required>Price before the deal</Label>
-                <div className={`ws-vxmoney${errors.compareAtPrice ? ' is-bad' : ''}`}>
-                  <span aria-hidden>₦</span>
-                  <input
-                    id={`${formId}-was`}
-                    type="number"
-                    min="0"
-                    inputMode="numeric"
-                    placeholder="0"
-                    className="ws-num"
-                    value={compareAtPrice}
-                    aria-invalid={!!errors.compareAtPrice}
-                    onChange={(e) => set(setCompareAtPrice, 'compareAtPrice')(e.target.value)}
-                  />
-                </div>
-                <FieldError>{errors.compareAtPrice}</FieldError>
-                {compareAtPrice !== '' && basePrice !== '' && Number(compareAtPrice) > Number(basePrice) && (
-                  <span className="ws-vxhint ws-num">
-                    {Math.round((1 - Number(basePrice) / Number(compareAtPrice)) * 100)}% off, buyers save{' '}
-                    {fmtNaira(Number(compareAtPrice) - Number(basePrice))}
-                  </span>
-                )}
-              </div>
-              <div className="ws-vxfieldset">
-                <Label htmlFor={`${formId}-ends`} required>Deal ends</Label>
-                <input
-                  id={`${formId}-ends`}
-                  type="date"
-                  className="ws-vxinput"
-                  min={toLocalDate(new Date())}
-                  max={lastDealDay()}
-                  value={dealEndsOn}
-                  aria-invalid={!!errors.dealEndsOn}
-                  onChange={(e) => set(setDealEndsOn, 'dealEndsOn')(e.target.value)}
-                />
-                <FieldError>{errors.dealEndsOn}</FieldError>
-                <span className="ws-vxhint">Runs to the end of that day.</span>
-              </div>
+            <div className="grid grid-cols-1 items-start gap-stack-md sm:grid-cols-2">
+              <Field
+                label="Price before the deal *"
+                htmlFor={`${formId}-was`}
+                error={errors.compareAtPrice}
+                hint={compareAtPrice !== '' && basePrice !== '' && Number(compareAtPrice) > Number(basePrice)
+                  ? `${Math.round((1 - Number(basePrice) / Number(compareAtPrice)) * 100)}% off, buyers save ${fmtNaira(Number(compareAtPrice) - Number(basePrice))}`
+                  : undefined}
+              >
+                <Money id={`${formId}-was`} placeholder="0" value={compareAtPrice} aria-invalid={!!errors.compareAtPrice} onChange={(e) => set(setCompareAtPrice, 'compareAtPrice')(e.target.value)} />
+              </Field>
+              <Field label="Deal ends *" htmlFor={`${formId}-ends`} error={errors.dealEndsOn} hint="Runs to the end of that day.">
+                <Input id={`${formId}-ends`} type="date" min={toLocalDate(new Date())} max={lastDealDay()} value={dealEndsOn} aria-invalid={!!errors.dealEndsOn} onChange={(e) => set(setDealEndsOn, 'dealEndsOn')(e.target.value)} />
+              </Field>
             </div>
           )}
         </>
       )}
 
       {variantAttrs.length > 0 && (
-        <div className="ws-vxwiz__group">
-          <p className="ws-vxwiz__grouphead">
-            Variants
-            <span>
-              A row per {variantAttrs.map((a) => a.name.toLowerCase()).join(' / ')} you offer. Leave empty if there is
-              only one version.
-            </span>
-          </p>
-          <FieldError>{errors.variants}</FieldError>
+        <Group
+          title="Variants"
+          hint={`A row per ${variantAttrs.map((a) => a.name.toLowerCase()).join(' / ')} you offer. Leave empty if there is only one version.`}
+          error={errors.variants}
+        >
           {variants.map((variant, i) => (
-            <div key={i} className="ws-vxvariant">
-              <div className="ws-vxfieldset">
-                <Label htmlFor={`${formId}-v${i}`}>Name</Label>
-                <input
-                  id={`${formId}-v${i}`}
-                  className="ws-vxinput"
-                  placeholder="e.g. Red / XL"
-                  value={variant.name}
-                  onChange={(e) => setVariants((v) => v.map((x, idx) => (idx === i ? { ...x, name: e.target.value } : x)))}
-                />
-              </div>
+            <div key={i} className="grid grid-cols-1 items-start gap-stack-sm pb-stack-md sm:grid-cols-2">
+              <Field label="Name" htmlFor={`${formId}-v${i}`}>
+                <Input id={`${formId}-v${i}`} placeholder="e.g. Red / XL" value={variant.name} onChange={(e) => setVariant(i, { name: e.target.value })} />
+              </Field>
               {variantAttrs.map((attr) => (
-                <div className="ws-vxfieldset" key={attr.name}>
-                  <Label htmlFor={`${formId}-v${i}-${attr.name}`} required={attr.isRequired}>{attr.name}</Label>
-                  {attr.type === 'SELECT' ? (
-                    <select
-                      id={`${formId}-v${i}-${attr.name}`}
-                      className="ws-select ws-vxinput ws-vxinput--select"
-                      value={variant.attributes[attr.name] ?? ''}
-                      onChange={(e) =>
-                        setVariants((v) => v.map((x, idx) =>
-                          idx === i ? { ...x, attributes: { ...x.attributes, [attr.name]: e.target.value } } : x))}
-                    >
-                      <option value="">Choose</option>
-                      {attr.options.map((o) => <option key={o} value={o}>{o}</option>)}
-                    </select>
-                  ) : (
-                    <input
-                      id={`${formId}-v${i}-${attr.name}`}
-                      className="ws-vxinput"
-                      value={variant.attributes[attr.name] ?? ''}
-                      onChange={(e) =>
-                        setVariants((v) => v.map((x, idx) =>
-                          idx === i ? { ...x, attributes: { ...x.attributes, [attr.name]: e.target.value } } : x))}
-                    />
-                  )}
-                </div>
+                <Field key={attr.name} label={attr.isRequired ? `${attr.name} *` : attr.name} htmlFor={`${formId}-v${i}-${attr.name}`}>
+                  <AttributeInput
+                    id={`${formId}-v${i}-${attr.name}`}
+                    attr={attr}
+                    value={variant.attributes[attr.name] ?? ''}
+                    onChange={(v) => setVariant(i, { attributes: { ...variant.attributes, [attr.name]: v } })}
+                  />
+                </Field>
               ))}
-              <div className="ws-vxfieldset">
-                <Label htmlFor={`${formId}-v${i}-price`}>Price</Label>
-                <div className="ws-vxmoney">
-                  <span aria-hidden>₦</span>
-                  <input
-                    id={`${formId}-v${i}-price`}
-                    type="number"
-                    min="0"
-                    className="ws-num"
-                    value={variant.price ?? ''}
-                    onChange={(e) =>
-                      setVariants((v) => v.map((x, idx) =>
-                        idx === i ? { ...x, price: e.target.value === '' ? undefined : Number(e.target.value) } : x))}
-                  />
+              <Field label="Price" htmlFor={`${formId}-v${i}-price`}>
+                <Money id={`${formId}-v${i}-price`} value={variant.price ?? ''} onChange={(e) => setVariant(i, { price: e.target.value === '' ? undefined : Number(e.target.value) })} />
+              </Field>
+              <div className="flex items-center justify-between gap-stack-md sm:col-span-2">
+                <div className="flex items-center gap-stack-sm">
+                  <Checkbox id={`${formId}-v${i}-ok`} checked={variant.isAvailable !== false} onCheckedChange={(v) => setVariant(i, { isAvailable: v === true })} />
+                  <Label htmlFor={`${formId}-v${i}-ok`}>Available</Label>
                 </div>
-              </div>
-              <div className="ws-vxvariant__end">
-                <span className="ws-cfcheck">
-                  <input
-                    id={`${formId}-v${i}-ok`}
-                    type="checkbox"
-                    className="ws-cfcheck__box"
-                    checked={variant.isAvailable !== false}
-                    onChange={(e) => setVariants((v) => v.map((x, idx) => (idx === i ? { ...x, isAvailable: e.target.checked } : x)))}
-                  />
-                  <label htmlFor={`${formId}-v${i}-ok`}>Available</label>
-                </span>
-                <button
-                  type="button"
-                  className="ws-ldbtn ws-ldbtn--xs ws-ldbtn--ghost"
-                  onClick={() => setVariants((v) => v.filter((_, idx) => idx !== i))}
-                >
-                  Remove
-                </button>
+                <Button type="button" variant="ghost" size="sm" aria-label={`Remove variant ${i + 1}`} onClick={() => setVariants((v) => v.filter((_, idx) => idx !== i))}>Remove</Button>
               </div>
             </div>
           ))}
-          <button
-            type="button"
-            className="ws-ldbtn ws-ldbtn--xs ws-ldbtn--outline ws-vxwiz__add"
-            onClick={() => setVariants((v) => [...v, { name: '', attributes: {}, isAvailable: true }])}
-          >
-            <Plus size={14} aria-hidden />
+          <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => setVariants((v) => [...v, { name: '', attributes: {}, isAvailable: true }])}>
+            <Add aria-hidden />
             Add variant
-          </button>
-        </div>
+          </Button>
+        </Group>
       )}
 
-      <div className="ws-vxwiz__group">
-        <p className="ws-vxwiz__grouphead">
-          Where the item is
-          <span>Leave blank to use your shop's location. Buyers browse by it.</span>
-        </p>
-        <div className="ws-vxwiz__two">
-          <div className="ws-vxfieldset">
-            <Label htmlFor={`${formId}-country`}>Country</Label>
-            <CountrySelect
-              id={`${formId}-country`}
-              className="ws-select ws-vxinput ws-vxinput--select"
-              value={country}
-              placeholder="Same as my shop"
-              onChange={(e) => { setCountry(e.target.value); setState(''); }}
-            />
-          </div>
-          <div className="ws-vxfieldset">
-            <Label htmlFor={`${formId}-state`}>State / region</Label>
-            <StateSelect
-              id={`${formId}-state`}
-              className="ws-select ws-vxinput ws-vxinput--select"
-              country={country}
-              value={state}
-              placeholder="Same as my shop"
-              onChange={(e) => setState(e.target.value)}
-            />
-          </div>
-          <div className="ws-vxfieldset">
-            <Label htmlFor={`${formId}-city`}>City / area</Label>
-            <input id={`${formId}-city`} className="ws-vxinput" value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Ikeja" />
-          </div>
+      <Group title="Where the item is" hint="Leave blank to use your shop's location. Buyers browse by it.">
+        <div className="grid grid-cols-1 items-start gap-stack-md sm:grid-cols-2">
+          <Field label="Country" htmlFor={`${formId}-country`}>
+            <CountryField id={`${formId}-country`} value={country} onChange={(v) => { setCountry(v); setState(''); }} />
+          </Field>
+          <Field label="State / region" htmlFor={`${formId}-state`}>
+            <StateField id={`${formId}-state`} country={country} value={state} onChange={setState} />
+          </Field>
+          <Field label="City / area" htmlFor={`${formId}-city`}>
+            <Input id={`${formId}-city`} value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Ikeja" />
+          </Field>
         </div>
-      </div>
+        {country && (
+          <Button type="button" variant="link" size="sm" className="self-start" onClick={() => { setCountry(''); setState(''); }}>
+            Use my shop's location
+          </Button>
+        )}
+      </Group>
 
-      <p className="ws-vxsummary">
-        <span>Buyers see: </span>
+      <p className="type-body-sm">
+        <span className="text-fg-muted">Buyers see: </span>
         {priceText}
         {isNegotiable && priceType !== 'ON_REQUEST' ? ', negotiable' : ''} · {where}
       </p>
-    </div>
+    </>
   );
 
   const section = (title: string, to: number, body: ReactNode) => (
-    <section className="ws-vxreviewbox">
-      <div className="ws-vxreviewbox__head">
-        <h4>{title}</h4>
-        <button type="button" className="ws-vxreviewbox__edit" onClick={() => go(to)}>
-          Edit<span className="ws-sr-only"> {title.toLowerCase()}</span>
-        </button>
+    <section className="flex flex-col gap-stack-sm">
+      <div className="flex items-center justify-between gap-stack-md">
+        <h3 className="type-heading-4">{title}</h3>
+        <Button type="button" variant="link" size="sm" onClick={() => go(to)}>
+          Edit<span className="sr-only"> {title.toLowerCase()}</span>
+        </Button>
       </div>
       {body}
     </section>
@@ -794,16 +462,18 @@ export default function ListingEdit() {
 
   const cover = images[0] ? imageSrc(images[0]) : null;
   const review = (
-    <div className="ws-vxwiz__fields ws-vxwiz__fields--tight">
-      <div className="ws-vxpreview">
-        <div className="ws-vxpreview__img">
-          {cover ? <img src={cover} alt="Cover photo" /> : <ImageOff size={40} aria-hidden />}
-        </div>
-        <div className="ws-vxpreview__text">
-          <p className="ws-vxpreview__title">{name || 'Untitled listing'}</p>
-          <p className="ws-vxpreview__price ws-num">{priceText}</p>
-          <p className="ws-vxpreview__line">{where}</p>
-          <p className="ws-vxpreview__meta">
+    <>
+      <div className="flex items-start gap-stack-md">
+        {cover ? (
+          <img src={cover} alt="Cover photo" className="size-32 shrink-0 rounded-panel object-cover" />
+        ) : (
+          <span aria-hidden className="grid size-32 shrink-0 place-items-center rounded-panel bg-surface-hover"><Box className="size-icon-md text-fg-muted" /></span>
+        )}
+        <div className="min-w-0">
+          <p className="type-label break-words">{name || 'Untitled listing'}</p>
+          <p className="type-heading-4 tabular-nums">{priceText}</p>
+          <p className="type-body-sm text-fg-muted">{where}</p>
+          <p className="type-caption text-fg-muted">
             {images.length} {images.length === 1 ? 'photo' : 'photos'}
             {variants.length ? ` · ${variants.length} ${variants.length === 1 ? 'variant' : 'variants'}` : ''}
             {isNegotiable ? ' · Offers on' : ''}
@@ -812,208 +482,121 @@ export default function ListingEdit() {
       </div>
 
       {section('Photos', 0, images.length ? (
-        <div className="ws-vxreviewbox__thumbs">
-          {images.map((img, i) => <img key={i} src={imageSrc(img)} alt="" />)}
+        <div className="flex flex-wrap gap-stack-xs">
+          {images.map((img, i) => <img key={i} src={imageSrc(img)} alt="" className="size-control-lg rounded-sm object-cover" />)}
         </div>
-      ) : <p className="ws-vxhint">No photos yet. Publishing needs at least one.</p>)}
+      ) : <p className="type-body-sm text-fg-muted">No photos yet. Publishing needs at least one.</p>)}
 
       {section('Details', 1, (
         <>
-          <dl className="ws-vxminidl">
-            <div><dt>Category</dt><dd>{[parent?.name, category?.name].filter(Boolean).join(' › ') || '—'}</dd></div>
-            <div><dt>Condition</dt><dd>{CONDITIONS.find((c) => c.value === condition)?.label ?? 'Not specified'}</dd></div>
-            {Object.entries(attributes).filter(([, v]) => v).map(([k, v]) => (
-              <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
-            ))}
-            {tags && <div><dt>Tags</dt><dd>{tags}</dd></div>}
-          </dl>
-          {description && (
-            <p className="ws-vxreviewbox__quote">
-              {description.length > 100 ? `${description.slice(0, 100)}…` : description}
-            </p>
-          )}
+          <Facts
+            rows={[
+              ['Category', [parent?.name, category?.name].filter(Boolean).join(' › ') || '—'],
+              ['Condition', CONDITIONS.find((c) => c.value === condition)?.label ?? 'Not specified'],
+              ...Object.entries(attributes).filter(([, v]) => v) as [string, string][],
+              ...(tags ? [['Tags', tags] as [string, string]] : []),
+            ]}
+          />
+          {description && <p className="type-body-sm text-fg-secondary">{description.length > 100 ? `${description.slice(0, 100)}…` : description}</p>}
         </>
       ))}
 
-      {section('Pricing & location', 2, (
-        <dl className="ws-vxminidl">
-          <div><dt>Price</dt><dd>{priceText}</dd></div>
-          <div><dt>Offers</dt><dd>{isNegotiable ? 'Accepted' : 'Off'}</dd></div>
-          <div><dt>Location</dt><dd>{where}</dd></div>
-        </dl>
-      ))}
+      {section('Pricing & location', 2, <Facts rows={[['Price', priceText], ['Offers', isNegotiable ? 'Accepted' : 'Off'], ['Location', where]]} />)}
 
-      <span className="ws-cfcheck ws-vxwiz__confirm">
-        <input
-          id={`${formId}-ok`}
-          type="checkbox"
-          className="ws-cfcheck__box"
-          checked={confirmed}
-          aria-invalid={!!errors.confirm}
-          onChange={(e) => {
-            setConfirmed(e.target.checked);
-            if (e.target.checked) setStepErrors({});
-          }}
-        />
-        <label htmlFor={`${formId}-ok`}>
-          This listing follows the WorldStore community guidelines
-          <span aria-hidden className="ws-vxlabel__req">*</span>
-        </label>
-      </span>
-      <FieldError>{errors.confirm}</FieldError>
-    </div>
+      <div className="flex flex-col gap-stack-xs">
+        <div className="flex items-start gap-stack-sm">
+          <Checkbox
+            id={`${formId}-ok`}
+            checked={confirmed}
+            aria-invalid={!!errors.confirm}
+            onCheckedChange={(v) => {
+              setConfirmed(v === true);
+              if (v === true) setStepErrors({});
+            }}
+          />
+          <Label htmlFor={`${formId}-ok`}>This listing follows the WorldStore community guidelines *</Label>
+        </div>
+        {errors.confirm && <p role="alert" className="type-caption text-error-text">{errors.confirm}</p>}
+      </div>
+    </>
   );
 
-  const body = [photos, details, pricing, review][step];
-
-  const steps = (
-    <ol aria-label="Listing steps" className="ws-vxsteps">
-      {STEPS.map((s, i) => {
-        const st = i < step ? 'done' : i === step ? 'current' : 'upcoming';
-        return (
-          <li key={s} aria-current={i === step ? 'step' : undefined}>
-            <button type="button" disabled={i > reached || saving} onClick={() => go(i)} className={`ws-vxsteps__btn is-${st}`}>
-              <StepDot state={st} n={i + 1} />
-              <span>{s}</span>
-            </button>
-          </li>
-        );
-      })}
-    </ol>
-  );
+  const body = [<PhotosStep key="photos" ed={ed} error={images.length ? fieldErrors.images : errors.images} />, details, pricing, review][step];
 
   return (
-    <div className="ws-vxpage ws-vxwiz-page">
-      <div className="ws-vxwiz-page__top">
-        <button type="button" className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--ghost" onClick={cancel}>
-          <ArrowLeft size={16} aria-hidden />
-          Back
-        </button>
-        <span className="ws-vxhint">Drafts are only visible to you</span>
+    <div className="flex max-w-2xl flex-col gap-stack-lg">
+      <Button type="button" variant="ghost" size="sm" className="self-start" onClick={cancel}>
+        <ArrowLeft aria-hidden />
+        Back to listings
+      </Button>
+
+      <div>
+        <p className="type-label-sm text-fg-muted">{label} · Step {step + 1} of {STEPS.length} · Drafts are only visible to you</p>
+        <h1 ref={headingRef} tabIndex={-1} className="type-heading-1 outline-none">{TITLES[step]}</h1>
       </div>
 
-      <div className="ws-vxwiz">
-        <aside className="ws-vxwiz__side">
-          <p className="ws-vxwiz__eyebrow">{label}</p>
-          {steps}
-        </aside>
+      <nav aria-label="Listing steps" className="flex flex-col gap-stack-xs">
+        <Progress value={((step + 1) / STEPS.length) * 100} aria-label={`Step ${step + 1} of ${STEPS.length}`} />
+        <ol className="flex gap-1 overflow-x-auto">
+          {STEPS.map((s, i) => (
+            <li key={s} aria-current={i === step ? 'step' : undefined}>
+              <Button type="button" variant="ghost" size="sm" className={cn(i === step ? 'text-fg' : 'text-fg-muted')} disabled={i > reached || saving} onClick={() => go(i)}>
+                {s}
+              </Button>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
-        <div className="ws-vxwiz__main">
-          <div className="ws-vxwiz__progress">
-            <div className="ws-vxwiz__progresshead">
-              <span>Step {step + 1} of {STEPS.length}</span>
-              <span>{STEPS[step]}</span>
-            </div>
-            <div className="ws-vxwiz__bar" aria-hidden>
-              {STEPS.map((s, i) => <span key={s} className={i <= step ? 'is-on' : undefined} />)}
-            </div>
-          </div>
+      {readOnly && <Alert tone="error">This listing was removed by an administrator and cannot be edited.</Alert>}
 
-          {readOnly && (
-            <div className="ws-alert" role="alert">
-              <AlertCircle size={16} aria-hidden />
-              <span>This listing was removed by an administrator and cannot be edited.</span>
-            </div>
+      {problems && problems.length > 0 && (
+        <Alert tone="error">
+          {problems.length === 1 ? problems[0] : (
+            <>
+              <strong>Fix the following before saving:</strong>
+              {problems.map((p, i) => <span key={i} className="block">{p}</span>)}
+            </>
           )}
+        </Alert>
+      )}
 
-          {problems && problems.length > 0 && (
-            <div className="ws-alert" role="alert">
-              <AlertCircle size={16} aria-hidden />
-              {problems.length === 1 ? (
-                <span>{problems[0]}</span>
-              ) : (
-                <span>
-                  <strong>Fix the following before saving:</strong>
-                  <ul className="ws-vxwiz__problems">
-                    {problems.map((p, i) => <li key={i}>{p}</li>)}
-                  </ul>
-                </span>
-              )}
-            </div>
+      <form id={formId} noValidate onSubmit={next} className="flex flex-col gap-stack-lg">
+        <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-stack-lg" key={step}>
+          <legend className="sr-only">{STEPS[step]}</legend>
+          {body}
+        </fieldset>
+
+        <div className="flex flex-wrap items-center gap-stack-sm">
+          {step > 0 ? (
+            <Button type="button" variant="secondary" onClick={() => go(step - 1)} disabled={saving}><ArrowLeft aria-hidden />Back</Button>
+          ) : (
+            <Button type="button" variant="ghost" onClick={cancel}>Cancel</Button>
           )}
-
-          <form id={formId} noValidate onSubmit={next} className="ws-vxwiz__form">
-            <fieldset disabled={readOnly} data-dir={dir} className="ws-vxwiz__step" key={step}>
-              <legend className="ws-sr-only">{STEPS[step]}</legend>
-              <div className="ws-vxwiz__head">
-                <h3 ref={headingRef} tabIndex={-1}>{TITLES[step]}</h3>
-                {step < 3 && (
-                  <p className="ws-vxhint">
-                    <span aria-hidden className="ws-vxlabel__req">*</span> Required
-                  </p>
-                )}
-              </div>
-              <div className={shake ? 'ws-vxshake' : undefined} key={shake}>
-                {body}
-              </div>
-            </fieldset>
-          </form>
-
-          <div className="ws-vxwiz__foot">
-            {step > 0 ? (
-              <button type="button" className="ws-ldbtn ws-ldbtn--outline" onClick={() => go(step - 1)} disabled={saving}>
-                <ArrowLeft size={18} aria-hidden />
-                Back
-              </button>
-            ) : (
-              <button type="button" className="ws-ldbtn ws-ldbtn--ghost" onClick={cancel}>
-                Cancel
-              </button>
-            )}
-            <span className="ws-vxwiz__spacer" />
-            <button
-              type="button"
-              className={`ws-ldbtn ${step === STEPS.length - 1 ? 'ws-ldbtn--outline' : 'ws-ldbtn--ghost'}`}
-              disabled={saving || readOnly}
-              onClick={saveDraft}
-            >
-              {saving ? 'Saving…' : 'Save as draft'}
-            </button>
-            {step === STEPS.length - 1 ? (
-              <button type="submit" form={formId} className="ws-ldbtn ws-ldbtn--primary" disabled={saving || readOnly}>
-                {saving ? 'Publishing…' : isNew ? 'Publish listing' : 'Update and publish'}
-              </button>
-            ) : (
-              <button type="submit" form={formId} className="ws-ldbtn ws-ldbtn--primary" disabled={uploading}>
-                Next
-                <ArrowRight size={18} aria-hidden />
-              </button>
-            )}
-          </div>
+          <Button type="button" variant="ghost" className="ml-auto" disabled={saving || readOnly} onClick={saveDraft}>{saving ? 'Saving…' : 'Save as draft'}</Button>
+          {/* Keyed, so the click that reaches the last step cannot land on a button that has just become Publish. */}
+          {step === STEPS.length - 1 ? (
+            <Button key="publish" type="submit" disabled={saving || readOnly}>{saving ? 'Publishing…' : isNew ? 'Publish listing' : 'Update and publish'}</Button>
+          ) : (
+            <Button key="next" type="submit" disabled={uploading}>Next<ArrowRight aria-hidden /></Button>
+          )}
         </div>
-      </div>
+      </form>
 
-      <Modal
-        isOpen={leaving}
-        onClose={() => setLeaving(false)}
-        title={isNew ? 'Discard this listing?' : 'Discard your changes?'}
-        footer={
-          <div className="ws-cxsheet__foot">
-            <button type="button" className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--ghost" onClick={() => setLeaving(false)}>
-              Keep editing
-            </button>
-            <button
-              type="button"
-              className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--outline"
-              onClick={() => {
-                setLeaving(false);
-                saveDraft();
-              }}
-            >
-              Save as draft
-            </button>
-            <Link to={productsBasePath} className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--danger">
-              Discard
-            </Link>
+      {leaving && (
+        <Dialog title={isNew ? 'Discard this listing?' : 'Discard your changes?'} onClose={() => setLeaving(false)}>
+          <p className="type-body-sm text-fg-secondary">
+            {isNew
+              ? 'Your photos and details have not been saved. Save it as a draft to finish later.'
+              : 'Your edits have not been saved. Save them as a draft to finish later.'}
+          </p>
+          <div className="flex flex-wrap justify-end gap-stack-sm">
+            <Button type="button" variant="ghost" onClick={() => setLeaving(false)}>Keep editing</Button>
+            <Button type="button" variant="secondary" onClick={() => { setLeaving(false); saveDraft(); }}>Save as draft</Button>
+            <Button asChild variant="destructive"><Link to={productsBasePath}>Discard</Link></Button>
           </div>
-        }
-      >
-        <p className="ws-vxhint">
-          {isNew
-            ? 'Your photos and details have not been saved. Save it as a draft to finish later.'
-            : 'Your edits have not been saved. Save them as a draft to finish later.'}
-        </p>
-      </Modal>
+        </Dialog>
+      )}
     </div>
   );
 }

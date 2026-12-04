@@ -1,5 +1,10 @@
 import { useId, useState } from 'react';
-import Modal from '@/shared/components/common/Modal';
+import { Alert } from '@/components/app/alert';
+import { Dialog } from '@/components/app/dialog';
+import { Field } from '@/components/app/field';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Money } from '@/features/stores/components/vendor/Money';
 import type { Listing } from '@/features/stores/api';
 import { useListingApi } from '@/features/stores/context/ListingApiContext';
 import { dealError, lastDealDay, liveDeal, MAX_DEAL_DAYS, toLocalDate, endOfDay } from '@/features/stores/hooks/useListingEditor';
@@ -81,99 +86,53 @@ export default function DealModal({ listing, onClose, onSaved }: DealModalProps)
   const showSaving = price !== '' && was !== '' && cut > 0;
 
   return (
-    <Modal
-      isOpen
-      onClose={onClose}
-      title={live ? 'Edit deal' : 'Put on deal'}
-      size="sm"
-      footer={
-        <div className="ws-cxsheet__foot">
-          {live && (
-            <button type="button" className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--danger" onClick={end} disabled={saving}>
-              End deal
-            </button>
-          )}
-          <button type="button" className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--ghost" onClick={onClose} disabled={saving}>
-            Cancel
-          </button>
-          <button type="button" className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--primary" onClick={save} disabled={saving}>
-            {saving ? 'Saving…' : live ? 'Save deal' : 'Start deal'}
-          </button>
-        </div>
-      }
-    >
+    <Dialog title={live ? 'Edit deal' : 'Put on deal'} onClose={() => !saving && onClose()}>
       <form
-        className="ws-vxwiz__group"
+        noValidate
+        className="flex flex-col gap-stack-md"
         onSubmit={(ev) => {
           ev.preventDefault();
           void save();
         }}
       >
-        <p className="ws-vxhint" style={{ marginTop: 0 }}>
-          <strong>{listing.name}</strong>. Deals show in the home page's Deals section, soonest ending first, for up
+        <p className="type-body-sm text-fg-muted">
+          <strong className="text-fg">{listing.name}</strong>. Deals show in the home page's Deals section, soonest ending first, for up
           to {MAX_DEAL_DAYS} days.
         </p>
 
-        {errors.form && <p className="ws-vxerror" role="alert">{errors.form}</p>}
+        {errors.form && <Alert tone="error">{errors.form}</Alert>}
 
-        <div className="ws-vxfieldset">
-          <label htmlFor={`${formId}-was`} className="ws-vxlabel">Price before the deal</label>
-          <div className={`ws-vxmoney${errors.compareAtPrice ? ' is-bad' : ''}`}>
-            <span aria-hidden>₦</span>
-            <input
-              id={`${formId}-was`}
-              type="number"
-              min="0"
-              inputMode="numeric"
-              className="ws-num"
-              value={was}
-              aria-invalid={!!errors.compareAtPrice}
-              onChange={(e) => { setWas(e.target.value); setErrors({}); }}
-            />
-          </div>
-          {errors.compareAtPrice && <p className="ws-vxerror" role="alert">{errors.compareAtPrice}</p>}
-        </div>
+        <Field label="Price before the deal" htmlFor={`${formId}-was`} error={errors.compareAtPrice}>
+          <Money id={`${formId}-was`} value={was} aria-invalid={!!errors.compareAtPrice} onChange={(e) => { setWas(e.target.value); setErrors({}); }} />
+        </Field>
 
-        <div className="ws-vxfieldset">
-          <label htmlFor={`${formId}-price`} className="ws-vxlabel">Deal price</label>
-          <div className={`ws-vxmoney${errors.basePrice ? ' is-bad' : ''}`}>
-            <span aria-hidden>₦</span>
-            <input
-              id={`${formId}-price`}
-              type="number"
-              min="0"
-              inputMode="numeric"
-              className="ws-num"
-              value={price}
-              aria-invalid={!!errors.basePrice}
-              onChange={(e) => { setPrice(e.target.value); setErrors({}); }}
-              autoFocus
-            />
-          </div>
-          {errors.basePrice && <p className="ws-vxerror" role="alert">{errors.basePrice}</p>}
-          {showSaving && (
-            <span className="ws-vxhint ws-num">
-              {Math.round((cut / Number(was)) * 100)}% off, buyers save {fmtNaira(cut)}
-            </span>
-          )}
-        </div>
+        <Field
+          label="Deal price"
+          htmlFor={`${formId}-price`}
+          error={errors.basePrice}
+          hint={showSaving ? `${Math.round((cut / Number(was)) * 100)}% off, buyers save ${fmtNaira(cut)}` : undefined}
+        >
+          <Money id={`${formId}-price`} value={price} aria-invalid={!!errors.basePrice} onChange={(e) => { setPrice(e.target.value); setErrors({}); }} autoFocus />
+        </Field>
 
-        <div className="ws-vxfieldset">
-          <label htmlFor={`${formId}-ends`} className="ws-vxlabel">Deal ends</label>
-          <input
+        <Field label="Deal ends" htmlFor={`${formId}-ends`} error={errors.dealEndsOn} hint="Runs to the end of that day.">
+          <Input
             id={`${formId}-ends`}
             type="date"
-            className="ws-vxinput"
             min={toLocalDate(new Date())}
             max={lastDealDay()}
             value={endsOn}
             aria-invalid={!!errors.dealEndsOn}
             onChange={(e) => { setEndsOn(e.target.value); setErrors({}); }}
           />
-          {errors.dealEndsOn && <p className="ws-vxerror" role="alert">{errors.dealEndsOn}</p>}
-          <span className="ws-vxhint">Runs to the end of that day.</span>
+        </Field>
+
+        <div className="flex flex-wrap justify-end gap-stack-sm">
+          {live && <Button type="button" variant="destructive" className="mr-auto" onClick={end} disabled={saving}>End deal</Button>}
+          <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button type="submit" disabled={saving}>{saving ? 'Saving…' : live ? 'Save deal' : 'Start deal'}</Button>
         </div>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

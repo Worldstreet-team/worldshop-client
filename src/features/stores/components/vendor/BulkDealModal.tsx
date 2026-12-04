@@ -1,5 +1,10 @@
 import { useId, useMemo, useState } from 'react';
-import Modal from '@/shared/components/common/Modal';
+import { Alert } from '@/components/app/alert';
+import { Dialog } from '@/components/app/dialog';
+import { Field } from '@/components/app/field';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Money } from '@/features/stores/components/vendor/Money';
 import type { Listing } from '@/features/stores/api';
 import { useListingApi } from '@/features/stores/context/ListingApiContext';
 import { dealError, endOfDay, lastDealDay, liveDeal, MAX_DEAL_DAYS, toLocalDate } from '@/features/stores/hooks/useListingEditor';
@@ -99,93 +104,61 @@ export default function BulkDealModal({ listings, onClose, onDone }: BulkDealMod
   };
 
   return (
-    <Modal
-      isOpen
-      onClose={onClose}
-      title={`Put ${listings.length} listings on deal`}
-      size="md"
-      footer={
-        <div className="ws-cxsheet__foot">
-          {anyLive && (
-            <button type="button" className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--danger" onClick={endAll} disabled={running}>
-              End deals
-            </button>
-          )}
-          <button type="button" className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--ghost" onClick={onClose} disabled={running}>
-            Cancel
-          </button>
-          <button
-            type="button"
-            className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--primary"
-            onClick={start}
-            disabled={running || plan.length === 0}
-          >
-            {running ? 'Saving…' : `Start ${plan.length} ${plan.length === 1 ? 'deal' : 'deals'}`}
-          </button>
-        </div>
-      }
-    >
+    <Dialog title={`Put ${listings.length} listings on deal`} onClose={() => !running && onClose()}>
       <form
-        className="ws-vxwiz__group"
+        noValidate
+        className="flex flex-col gap-stack-md"
         onSubmit={(ev) => {
           ev.preventDefault();
           void start();
         }}
       >
-        {error && <p className="ws-vxerror" role="alert">{error}</p>}
+        {error && <Alert tone="error">{error}</Alert>}
 
-        <div className="ws-vxwiz__two">
-          <div className="ws-vxfieldset">
-            <label htmlFor={`${formId}-pct`} className="ws-vxlabel">Discount</label>
-            <div className="ws-vxmoney">
-              <input
-                id={`${formId}-pct`}
-                type="number"
-                min="1"
-                max="90"
-                inputMode="numeric"
-                className="ws-num"
-                value={percent}
-                onChange={(e) => { setPercent(e.target.value); setError(''); }}
-                autoFocus
-              />
-              <span aria-hidden>%</span>
-            </div>
-          </div>
-          <div className="ws-vxfieldset">
-            <label htmlFor={`${formId}-ends`} className="ws-vxlabel">Deal ends</label>
-            <input
+        <div className="grid grid-cols-1 items-start gap-stack-md sm:grid-cols-2">
+          <Field label="Discount" htmlFor={`${formId}-pct`}>
+            <Money id={`${formId}-pct`} unit="%" after min="1" max="90" value={percent} onChange={(e) => { setPercent(e.target.value); setError(''); }} autoFocus />
+          </Field>
+          <Field label="Deal ends" htmlFor={`${formId}-ends`}>
+            <Input
               id={`${formId}-ends`}
               type="date"
-              className="ws-vxinput"
               min={toLocalDate(new Date())}
               max={lastDealDay()}
               value={endsOn}
               onChange={(e) => { setEndsOn(e.target.value); setError(''); }}
             />
-          </div>
+          </Field>
         </div>
-        <span className="ws-vxhint">
+        <p className="type-caption text-fg-muted">
           Runs to the end of that day, for up to {MAX_DEAL_DAYS} days. A listing already on deal is re-priced from its
           original price, not cut again.
-        </span>
+        </p>
 
-        <ul className="ws-vxdeallist">
+        <ul className="flex flex-col gap-stack-xs type-body-sm">
           {plan.map(({ listing, was, price }) => (
-            <li key={listing.id}>
-              <span className="ws-vxdeallist__name">{listing.name}</span>
-              <span className="ws-num">
-                <s>{fmtNaira(was)}</s> {Number(percent) > 0 && Number(percent) < 100 ? fmtNaira(price) : '—'}
+            <li key={listing.id} className="flex justify-between gap-stack-md">
+              <span className="min-w-0 truncate">{listing.name}</span>
+              <span className="shrink-0 tabular-nums">
+                <s className="text-fg-muted">{fmtNaira(was)}</s> {Number(percent) > 0 && Number(percent) < 100 ? fmtNaira(price) : '—'}
               </span>
             </li>
           ))}
         </ul>
         {skipped > 0 && (
-          <span className="ws-vxhint">
+          <p className="type-caption text-fg-muted">
             {skipped} {skipped === 1 ? 'listing is' : 'listings are'} skipped: only a fixed price can go on deal.
-          </span>
+          </p>
         )}
+
+        <div className="flex flex-wrap justify-end gap-stack-sm">
+          {anyLive && <Button type="button" variant="destructive" className="mr-auto" onClick={endAll} disabled={running}>End deals</Button>}
+          <Button type="button" variant="ghost" onClick={onClose} disabled={running}>Cancel</Button>
+          <Button type="submit" disabled={running || plan.length === 0}>
+            {running ? 'Saving…' : `Start ${plan.length} ${plan.length === 1 ? 'deal' : 'deals'}`}
+          </Button>
+        </div>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

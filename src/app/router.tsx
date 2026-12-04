@@ -3,7 +3,6 @@ import { createBrowserRouter, RouterProvider, Outlet, Navigate, useParams } from
 import WsRootLayout from '@ws/app/RootLayout';
 import WsShopLayout from '@ws/app/ShopLayout';
 import { WsSellerLayout, WsVendorLayout, wsNotFoundRoute, wsSellRoute, wsShopRoutes, wsVendorRoutes } from '@ws/app/routes';
-import { useOldShell } from '@ws/compat/useOldShell';
 import { BrowseRedirect, CategoryRedirect, ListingRedirect, SellerRedirect } from '@ws/app/redirects';
 import AdminLayout from '@/app/layouts/AdminLayout';
 import AuthLayout from '@/app/layouts/AuthLayout';
@@ -65,15 +64,6 @@ const SuspenseWrapper = ({ children }: { children: React.ReactNode }) => (
     {children}
   </Suspense>
 );
-
-/**
- * Pages not yet on the WorldStore UI keep their old layouts. Their styles only apply
- * under .ws-legacy (src/styles/main.scss), so each is wrapped in one.
- */
-function Legacy({ children }: { children: React.ReactNode }) {
-  useOldShell();
-  return <div className="ws-legacy" data-ws-theme="worldstreet">{children}</div>;
-}
 
 /**
  * Substore listing pages reuse the vendor product pages, re-pointed at the
@@ -211,46 +201,44 @@ const router = createBrowserRouter([
   {
     path: '/mall',
     element: (
-      <Legacy>
-        <MallOwnerRoute>
-          <MallLayout />
-        </MallOwnerRoute>
-      </Legacy>
+      <MallOwnerRoute>
+        <MallLayout />
+      </MallOwnerRoute>
     ),
     errorElement: <RouteError />,
     children: [
       {
         index: true,
-        element: <SuspenseWrapper><MallDashboard /></SuspenseWrapper>,
+        element: <MallDashboard />,
       },
       {
         path: 'stores',
-        element: <SuspenseWrapper><MallSubstores /></SuspenseWrapper>,
+        element: <MallSubstores />,
       },
       {
         path: 'featured',
-        element: <SuspenseWrapper><MallFeatured /></SuspenseWrapper>,
+        element: <MallFeatured />,
       },
       {
         path: 'settings',
-        element: <SuspenseWrapper><MallSettings /></SuspenseWrapper>,
+        element: <MallSettings />,
       },
       {
         path: 'stores/:substoreId/edit',
-        element: <SuspenseWrapper><SubstoreEdit /></SuspenseWrapper>,
+        element: <SubstoreEdit />,
       },
       // The vendor product pages, re-pointed at a substore's catalogue.
       {
         path: 'stores/:substoreId/products',
-        element: <SubstorePage><SuspenseWrapper><VendorProducts /></SuspenseWrapper></SubstorePage>,
+        element: <SubstorePage><VendorProducts /></SubstorePage>,
       },
       {
         path: 'stores/:substoreId/products/new',
-        element: <SubstorePage><SuspenseWrapper><VendorProductEdit /></SuspenseWrapper></SubstorePage>,
+        element: <SubstorePage><VendorProductEdit /></SubstorePage>,
       },
       {
         path: 'stores/:substoreId/products/:id',
-        element: <SubstorePage><SuspenseWrapper><VendorProductEdit /></SuspenseWrapper></SubstorePage>,
+        element: <SubstorePage><VendorProductEdit /></SubstorePage>,
       },
       {
         path: '*',

@@ -1,35 +1,42 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import {
-  ArrowDown, ArrowLeft, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, Download, EyeOff,
-  Package, Plus, Search, X,
-} from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Box, ChevronLeft, ChevronRight, DocumentDownload, Add, Sort } from 'reicon-react';
+import { Alert } from '@/components/app/alert';
+import { RowMenu, type RowMenuItem } from '@/components/app/row-menu';
+import { Skeleton } from '@/components/app/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { SearchInput } from '@/components/ui/search-input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { EmptyState } from '@/features/marketplace/EmptyState';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { type Listing, type ListingStatus as Status, type ListingFilters } from '@/features/stores/api';
 import { useListingApi } from '@/features/stores/context/ListingApiContext';
-import { ListingStatus, VendorPage, VendorPageHead } from '@/features/stores/components/vendor/VendorPage';
-import { RowMenu, type RowMenuItem } from '@/shared/components/common';
 import { useUIStore } from '@/shared/store/uiStore';
 import { toApiError } from '@/shared/lib/api';
 import { firstImage, fmtNaira, postedAgo } from '@/features/listings/model';
 import { imageFallback, PRODUCT_PLACEHOLDER } from '@/shared/utils/imageFallback';
 import { formatLocation } from '@/shared/utils/locations';
+import { listingPath } from '@ws/lib/data/repo';
 import DealModal from '@/features/stores/components/vendor/DealModal';
 import BulkDealModal from '@/features/stores/components/vendor/BulkDealModal';
 import { liveDeal } from '@/features/stores/hooks/useListingEditor';
 
 /**
- * Manage Listings, laid out as the sandbox's vendor Listings: a toolbar of
- * search and status, a selectable table, a pager with page sizes.
+ * Manage a catalogue's listings: search and status, a selectable table, a pager
+ * with page sizes. Used by the mall console for each of its stores.
  *
  * Two independent gates decide whether a listing is actually on the
  * marketplace: the listing must be published, and the store must be paid up.
- * A vendor who has published everything and still sees nothing live needs to
+ * A seller who has published everything and still sees nothing live needs to
  * be told which gate is closed, so the store's own state is shown here too,
  * not just per-listing status.
  *
- * The sandbox's Sales column is Inquiries here, and its Sold and Archived
- * statuses are Hidden and Removed: nothing is sold on the platform.
+ * Nothing is sold on the platform, so there are no sales or sold states.
  */
 
 const errMessage = (err: unknown, fallback: string) => {
@@ -60,6 +67,13 @@ const STATUS_TABS: Array<{ key: Status | 'ALL'; label: string }> = [
 ];
 
 const PAGE_SIZES = [10, 25, 50];
+
+const STATUS_BADGE: Record<Status, { tone: 'success' | 'warning' | 'secondary' | 'destructive'; label: string }> = {
+  PUBLISHED: { tone: 'success', label: 'Active' },
+  DRAFT: { tone: 'warning', label: 'Draft' },
+  HIDDEN: { tone: 'secondary', label: 'Hidden' },
+  REMOVED: { tone: 'destructive', label: 'Removed by admin' },
+};
 
 // The vendor table shows a dash for an unpriced fixed listing: the
 // buyer-facing "Contact for price" would read oddly in the seller's own
@@ -139,6 +153,7 @@ export default function VendorListings() {
   const [bulkDeal, setBulkDeal] = useState(false);
   const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' } | null>(null);
   const addToast = useUIStore((s) => s.addToast);
+  usePageTitle('Listings');
 
   // A new ?q= from the top bar while already on this page.
   const urlQ = params.get('q') ?? '';
@@ -325,26 +340,20 @@ export default function VendorListings() {
   const allOnPage = rows.length > 0 && rows.every((l) => selected.has(l.id));
   const someOnPage = rows.some((l) => selected.has(l.id));
 
-  const sortHeader = (key: SortKey, label: string, numeric = false) => {
+  const sortHeader = (key: SortKey, label: string, className?: string) => {
     const on = sort?.key === key;
-    const Icon = !on ? ChevronsUpDown : sort.dir === 'asc' ? ArrowUp : ArrowDown;
+    const Icon = !on ? Sort : sort.dir === 'asc' ? ArrowUp : ArrowDown;
     return (
-      <th
-        scope="col"
-        className={numeric ? 'is-num' : undefined}
-        aria-sort={on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
-      >
+      <TableHead className={className} aria-sort={on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}>
         <button
           type="button"
-          className={`ws-vxsort${on ? ' is-on' : ''}`}
-          onClick={() =>
-            setSort(on && sort.dir === 'desc' ? { key, dir: 'asc' } : on ? null : { key, dir: 'desc' })
-          }
+          className="inline-flex cursor-pointer items-center gap-1 hover:text-fg"
+          onClick={() => setSort(on && sort.dir === 'desc' ? { key, dir: 'asc' } : on ? null : { key, dir: 'desc' })}
         >
           {label}
-          <Icon size={14} aria-hidden />
+          <Icon aria-hidden className="size-glyph-xs" />
         </button>
-      </th>
+      </TableHead>
     );
   };
 
@@ -362,178 +371,147 @@ export default function VendorListings() {
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
 
-  return (
-    <VendorPage>
-      <VendorPageHead
-        before={
-          // Only a substore has one: its listings are reached THROUGH the
-          // substore list, and nothing in the sidebar leads back there.
-          parent && (
-            <Link to={parent.to} className="ws-ldbtn ws-ldbtn--xs ws-ldbtn--ghost ws-vxback">
-              <ArrowLeft size={14} aria-hidden />
-              {parent.label}
-            </Link>
-          )
-        }
-        title="Listings"
-        description="Manage inventory, visibility, drafts, and performance from one working view."
-        action={
-          <Link to={`${productsBasePath}/new`} className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--primary">
-            <Plus size={16} aria-hidden />
-            Create listing
-          </Link>
-        }
-      />
+  const toggle = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const applySearch = (value: string) => {
+    if (value === appliedSearch) return;
+    setAppliedSearch(value);
+    setPage(1);
+  };
 
-      {/* The second gate. Without this, a vendor who published everything and
+  return (
+    <div className="flex flex-col gap-stack-lg">
+      {/* Only a substore has a parent: its listings are reached THROUGH the
+          substore list, and nothing in the sidebar leads back there. */}
+      {parent && (
+        <Button asChild variant="ghost" size="sm" className="self-start">
+          <Link to={parent.to}><ArrowLeft aria-hidden />{parent.label}</Link>
+        </Button>
+      )}
+
+      <header className="flex flex-wrap items-center justify-between gap-stack-md">
+        <div>
+          <h1 className="type-heading-1">Listings</h1>
+          <p className="type-body-sm text-fg-muted">Manage inventory, visibility, drafts, and performance from one working view.</p>
+        </div>
+        <div className="flex items-center gap-stack-sm">
+          <Button type="button" variant="ghost" size="icon" aria-label="Export listings" title="Export this page as CSV" disabled={rows.length === 0} onClick={exportCsv}>
+            <DocumentDownload aria-hidden />
+          </Button>
+          <Button asChild><Link to={`${productsBasePath}/new`}><Add aria-hidden />Create listing</Link></Button>
+        </div>
+      </header>
+
+      {/* The second gate. Without this, a seller who published everything and
           sees nothing on the marketplace has no way to know why. */}
       {storeLive === false && (
-        <div className="ws-alert ws-alert--warning ws-vxalerts">
-          <EyeOff size={16} aria-hidden />
-          <span style={{ flex: 1 }}>
-            Your store is not visible to buyers yet, so published listings stay private.
-          </span>
-          <Link to={dashboardPath} style={{ color: 'inherit', fontWeight: 600 }}>Activate</Link>
+        <Alert tone="info">
+          Your store is not visible to buyers yet, so published listings stay private. <Link to={dashboardPath} className="underline">Activate</Link>
+        </Alert>
+      )}
+
+      {selected.size > 0 ? (
+        <div role="toolbar" aria-label="Bulk actions" className="flex flex-wrap items-center gap-stack-xs">
+          <span className="mr-stack-sm type-label tabular-nums" aria-live="polite">{selected.size} of {rows.length} selected</span>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setSelected(new Set(rows.map((l) => l.id)))}>Select all</Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setSelected(new Set())}>Clear</Button>
+          <Button type="button" variant="secondary" size="sm" onClick={() => bulk('show')} disabled={!canShow}>Show</Button>
+          <Button type="button" variant="secondary" size="sm" onClick={() => bulk('hide')} disabled={!canHide}>Hide</Button>
+          <Button type="button" variant="secondary" size="sm" onClick={() => setBulkDeal(true)}>Put on deal</Button>
+          <Button type="button" variant="destructive" size="sm" onClick={() => bulk('delete')}>Delete</Button>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-stack-md">
+          <ToggleGroup
+            type="single"
+            aria-label="Listing status"
+            className="max-w-full justify-start overflow-x-auto"
+            value={tab}
+            onValueChange={(v) => {
+              if (!v) return;
+              setTab(v as Status | 'ALL');
+              setPage(1);
+            }}
+          >
+            {STATUS_TABS.map((t) => (
+              <ToggleGroupItem key={t.key} value={t.key}>
+                {t.label}
+                {counts.data && <span className="text-fg-muted tabular-nums">{counts.data[t.key]}</span>}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <form
+            role="search"
+            className="w-full max-w-xs"
+            onSubmit={(e) => {
+              e.preventDefault();
+              applySearch(search.trim());
+            }}
+          >
+            <SearchInput
+              aria-label="Search listings"
+              placeholder="Search listings"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                // Emptying the box shows everything again without a submit.
+                if (!e.target.value) {
+                  applySearch('');
+                  if (params.has('q')) setParams({}, { replace: true });
+                }
+              }}
+              onBlur={() => applySearch(search.trim())}
+            />
+          </form>
         </div>
       )}
 
-      <div className="ws-vxlistings">
-        {selected.size > 0 ? (
-          <div className="ws-vxbulk" role="toolbar" aria-label="Bulk actions">
-            <span className="ws-vxbulk__count ws-num" aria-live="polite">
-              {selected.size} of {rows.length} selected
-            </span>
-            <button type="button" className="ws-vxbulk__btn" onClick={() => setSelected(new Set(rows.map((l) => l.id)))}>
-              Select all
-            </button>
-            <button type="button" className="ws-vxbulk__btn" onClick={() => setSelected(new Set())}>
-              Clear
-            </button>
-            <span className="ws-vxbulk__rule" aria-hidden />
-            <button type="button" className="ws-vxbulk__btn" onClick={() => bulk('show')} disabled={!canShow}>Show</button>
-            <button type="button" className="ws-vxbulk__btn" onClick={() => bulk('hide')} disabled={!canHide}>Hide</button>
-            <button type="button" className="ws-vxbulk__btn" onClick={() => setBulkDeal(true)}>Put on deal</button>
-            <span className="ws-vxbulk__rule" aria-hidden />
-            <button type="button" className="ws-vxbulk__btn ws-vxbulk__btn--danger" onClick={() => bulk('delete')}>
-              Delete
-            </button>
-          </div>
-        ) : (
-          <div className="ws-vxtools">
-            <div className="ws-vxtools__start">
-              <form
-                role="search"
-                className="ws-vxfield"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setAppliedSearch(search.trim());
-                  setPage(1);
-                }}
-              >
-                <Search size={16} aria-hidden />
-                <label className="ws-sr-only" htmlFor="listing-search">Search listings</label>
-                <input
-                  id="listing-search"
-                  type="text"
-                  placeholder="Search listings"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  onBlur={() => {
-                    if (search.trim() !== appliedSearch) {
-                      setAppliedSearch(search.trim());
-                      setPage(1);
-                    }
-                  }}
+      {loading ? (
+        <div role="status" aria-label="Loading listings" className="flex flex-col gap-stack-sm">
+          {Array.from({ length: Math.min(pageSize, 6) }, (_, i) => <Skeleton key={i} className="h-14" />)}
+        </div>
+      ) : rows.length === 0 ? (
+        <EmptyState
+          icon={<Box />}
+          title={filtered ? 'No listings match' : 'No listings yet'}
+          action={
+            filtered ? (
+              <Button type="button" variant="secondary" onClick={() => { setSearch(''); setAppliedSearch(''); setTab('ALL'); setPage(1); }}>Clear filters</Button>
+            ) : (
+              <Button asChild><Link to={`${productsBasePath}/new`}><Add aria-hidden />Create your first listing</Link></Button>
+            )
+          }
+        >
+          {filtered ? 'Try another status or search.' : 'Listings you create show up here, with their views and inquiries.'}
+        </EmptyState>
+      ) : (
+        <Table>
+          <caption className="sr-only">Your listings</caption>
+          <TableHeader>
+            <TableRow>
+              <TableHead>
+                <Checkbox
+                  aria-label="Select all rows"
+                  checked={allOnPage ? true : someOnPage ? 'indeterminate' : false}
+                  onCheckedChange={() => setSelected(allOnPage ? new Set() : new Set(rows.map((l) => l.id)))}
                 />
-                {search && (
-                  <button
-                    type="button"
-                    aria-label="Clear search"
-                    onClick={() => {
-                      setSearch('');
-                      setAppliedSearch('');
-                      setPage(1);
-                      if (params.has('q')) setParams({}, { replace: true });
-                    }}
-                  >
-                    <X size={14} aria-hidden />
-                  </button>
-                )}
-              </form>
-
-              <div className="ws-segmented" role="group" aria-label="Listing status">
-                {STATUS_TABS.map((t) => (
-                  <button
-                    key={t.key}
-                    type="button"
-                    aria-pressed={tab === t.key}
-                    className={`ws-segmented__btn${tab === t.key ? ' is-active' : ''}`}
-                    onClick={() => {
-                      setTab(t.key);
-                      setPage(1);
-                    }}
-                  >
-                    {t.label}
-                    {counts.data && <span className="ws-pill__count ws-num">{counts.data[t.key]}</span>}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="ws-vxtools__end">
-              <button
-                type="button"
-                className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--icon ws-ldbtn--outline"
-                aria-label="Export listings"
-                title="Export this page as CSV"
-                disabled={rows.length === 0}
-                onClick={exportCsv}
-              >
-                <Download size={16} aria-hidden />
-              </button>
-              <Link to={`${productsBasePath}/new`} className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--primary">
-                <Plus size={16} aria-hidden />
-                New listing
-              </Link>
-            </div>
-          </div>
-        )}
-
-        <div className="ws-vxscroll">
-          <table className="ws-vxtable ws-vxtable--full">
-            <caption className="ws-sr-only">Your listings</caption>
-            <thead>
-              <tr>
-                <th scope="col" className="ws-vxtable__check">
-                  <input
-                    type="checkbox"
-                    className="ws-cfcheck__box ws-vxcheck"
-                    aria-label="Select all rows"
-                    checked={allOnPage}
-                    ref={(el) => {
-                      if (el) el.indeterminate = someOnPage && !allOnPage;
-                    }}
-                    onChange={() => setSelected(allOnPage ? new Set() : new Set(rows.map((l) => l.id)))}
-                  />
-                </th>
-                {sortHeader('name', 'Listing')}
-                {sortHeader('status', 'Status')}
-                {sortHeader('price', 'Price', true)}
-                {sortHeader('views', 'Views', true)}
-                {sortHeader('inquiries', 'Inquiries', true)}
-                {sortHeader('posted', 'Posted')}
-                <th scope="col" className="ws-vxtable__actions"><span className="ws-sr-only">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading
-                ? Array.from({ length: Math.min(pageSize, 8) }, (_, i) => (
-                    <tr key={i} className="ws-vxtable__skel">
-                      <td />
-                      <td colSpan={7}><div className="ws-skeleton" style={{ height: 48 }} /></td>
-                    </tr>
-                  ))
-                : rows.map((l) => {
+              </TableHead>
+              {sortHeader('name', 'Listing')}
+              {sortHeader('status', 'Status', 'max-sm:hidden')}
+              {sortHeader('price', 'Price')}
+              {sortHeader('views', 'Views', 'max-lg:hidden')}
+              {sortHeader('inquiries', 'Inquiries', 'max-lg:hidden')}
+              {sortHeader('posted', 'Posted', 'max-xl:hidden')}
+              <TableHead><span className="sr-only">Actions</span></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((l) => {
                     const busy = busyIds.has(l.id);
                     // A real rejection wins over the precomputed annotation:
                     // it is both fresher and authoritative, and it covers
@@ -559,7 +537,7 @@ export default function VendorListings() {
                             // The buyer's view of a live listing, in a new tab so
                             // the vendor keeps their place in this list.
                             ...(l.status === 'PUBLISHED'
-                              ? [{ label: 'View on marketplace', onSelect: () => window.open(`/listings/${l.slug || l.id}`, '_blank', 'noopener') }]
+                              ? [{ label: 'View on marketplace', onSelect: () => window.open(listingPath(l), '_blank', 'noopener') }]
                               : []),
                             l.status === 'PUBLISHED'
                               ? { label: 'Hide listing', onSelect: () => one(hide, l), disabled: busy }
@@ -573,167 +551,80 @@ export default function VendorListings() {
                             }, disabled: busy },
                           ];
 
-                    return (
-                      <tr key={l.id} aria-selected={selected.has(l.id)} className={busy ? 'is-busy' : undefined}>
-                        <td className="ws-vxtable__check">
-                          <input
-                            type="checkbox"
-                            className="ws-cfcheck__box ws-vxcheck"
-                            aria-label={`Select ${l.name}`}
-                            checked={selected.has(l.id)}
-                            onChange={() =>
-                              setSelected((prev) => {
-                                const next = new Set(prev);
-                                if (next.has(l.id)) next.delete(l.id);
-                                else next.add(l.id);
-                                return next;
-                              })
-                            }
-                          />
-                        </td>
-                        <th scope="row">
-                          <div className="ws-vxtable__id">
-                            {/* Fixed square so rows keep a common height
-                                whether or not a listing has a photo yet. */}
-                            {thumb ? (
-                              <img src={thumb} alt="" className="ws-vxthumb ws-vxthumb--xl" onError={imageFallback(PRODUCT_PLACEHOLDER)} />
-                            ) : (
-                              <span className="ws-vxthumb ws-vxthumb--xl" title="No photo" />
-                            )}
-                            <span className="ws-vxtable__who">
-                              <Link to={`${productsBasePath}/${l.id}`} className="ws-vxtable__title">{l.name}</Link>
-                              <span className="ws-vxtable__sub">
-                                {[l.condition?.toLowerCase(), l.category?.name ?? 'No category', place].filter(Boolean).join(' · ')}
-                              </span>
-                              {/* Why this listing cannot go live, stated before
-                                  the vendor clicks Publish. Suppressed once
-                                  published: it is already on the marketplace. */}
-                              {blockers.length > 0 && l.status !== 'PUBLISHED' && (
-                                <span className="ws-vxtable__blockers">
-                                  {rejected && <strong>Publish failed:</strong>}
-                                  <ul>
-                                    {blockers.map((problem) => <li key={problem}>{problem}</li>)}
-                                  </ul>
-                                </span>
-                              )}
-                            </span>
+              return (
+                <TableRow key={l.id} data-state={selected.has(l.id) ? 'selected' : undefined} aria-busy={busy || undefined}>
+                  <TableCell>
+                    <Checkbox aria-label={`Select ${l.name}`} checked={selected.has(l.id)} onCheckedChange={() => toggle(l.id)} />
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-start gap-stack-sm whitespace-normal">
+                      {thumb ? (
+                        <img src={thumb} alt="" className="size-control-lg shrink-0 rounded-sm object-cover max-sm:hidden" onError={imageFallback(PRODUCT_PLACEHOLDER)} />
+                      ) : (
+                        <span aria-hidden title="No photo" className="size-control-lg shrink-0 rounded-sm bg-surface-hover max-sm:hidden" />
+                      )}
+                      <div className="min-w-32">
+                        <Link to={`${productsBasePath}/${l.id}`} className="line-clamp-2 type-label hover:underline">{l.name}</Link>
+                        <span className="block type-caption text-fg-muted max-sm:hidden">
+                          {[l.condition?.toLowerCase(), l.category?.name ?? 'No category', place].filter(Boolean).join(' · ')}
+                        </span>
+                        {/* Why this listing cannot go live, stated before the
+                            seller clicks Publish. Suppressed once published:
+                            it is already on the marketplace. */}
+                        {blockers.length > 0 && l.status !== 'PUBLISHED' && (
+                          <div className="type-caption text-warning-text">
+                            {rejected && <strong>Publish failed:</strong>}
+                            <ul>{blockers.map((problem) => <li key={problem}>{problem}</li>)}</ul>
                           </div>
-                        </th>
-                        <td><ListingStatus status={l.status} /></td>
-                        <td className="is-num">
-                          <span className="ws-vxtable__bigprice">{priceLabel(l)}</span>
-                          {onDeal && (
-                            <span className="ws-vxtable__deal">
-                              On deal, was {fmtNaira(l.compareAtPrice!)}
-                            </span>
-                          )}
-                        </td>
-                        <td className="is-num">{l.viewCount.toLocaleString('en-NG')}</td>
-                        <td className="is-num">{l.inquiryCount.toLocaleString('en-NG')}</td>
-                        <td><span className="ws-vxtable__posted">{posted ?? '—'}</span></td>
-                        <td className="ws-vxtable__actions">
-                          <RowMenu items={menu} label={`Actions for ${l.name}`} />
-                        </td>
-                      </tr>
-                    );
-                  })}
-            </tbody>
-          </table>
+                        )}
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="max-sm:hidden"><Badge variant={STATUS_BADGE[l.status].tone}>{STATUS_BADGE[l.status].label}</Badge></TableCell>
+                  <TableCell className="tabular-nums">
+                    {priceLabel(l)}
+                    {onDeal && <span className="block type-caption text-success-text">On deal, was {fmtNaira(l.compareAtPrice!)}</span>}
+                  </TableCell>
+                  <TableCell className="tabular-nums max-lg:hidden">{l.viewCount.toLocaleString('en-NG')}</TableCell>
+                  <TableCell className="tabular-nums max-lg:hidden">{l.inquiryCount.toLocaleString('en-NG')}</TableCell>
+                  <TableCell className="max-xl:hidden">{posted ?? '—'}</TableCell>
+                  <TableCell className="text-right"><RowMenu items={menu} label={`Actions for ${l.name}`} /></TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      )}
 
-          {!loading && rows.length === 0 && (
-            <div className="ws-vxempty">
-              <span className="ws-cxempty__icon"><Package size={20} aria-hidden /></span>
-              <p className="ws-cxempty__title">{filtered ? 'No listings match' : 'No listings yet'}</p>
-              <p className="ws-cxempty__body">
-                {filtered
-                  ? 'Try another status or search.'
-                  : 'Listings you create show up here, with their views and inquiries.'}
-              </p>
-              <div className="ws-cxempty__action">
-                {filtered ? (
-                  <button
-                    type="button"
-                    className="ws-ldbtn ws-ldbtn--xs ws-ldbtn--outline"
-                    onClick={() => {
-                      setSearch('');
-                      setAppliedSearch('');
-                      setTab('ALL');
-                      setPage(1);
-                    }}
-                  >
-                    Clear filters
-                  </button>
-                ) : (
-                  <Link to={`${productsBasePath}/new`} className="ws-ldbtn ws-ldbtn--xs ws-ldbtn--primary">
-                    <Plus size={14} aria-hidden />
-                    Create your first listing
-                  </Link>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {total > 0 && (
-          <div className="ws-vxpager">
-            <span className="ws-vxpager__range ws-num">
-              {from}–{to} of {total.toLocaleString('en-NG')}
-            </span>
-            <nav aria-label="Table pages" className="ws-vxpager__nav">
-              <button
-                type="button"
-                className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--icon ws-ldbtn--ghost"
-                aria-label="Previous page"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-              >
-                <ChevronLeft size={16} aria-hidden />
-              </button>
-              <ul>
-                {pageList(page, totalPages).map((p, i) =>
-                  p === 'gap' ? (
-                    <li key={`gap-${i}`} aria-hidden className="ws-vxpager__gap">…</li>
-                  ) : (
-                    <li key={p}>
-                      <button
-                        type="button"
-                        aria-label={`Page ${p}`}
-                        aria-current={p === page ? 'page' : undefined}
-                        className={`ws-vxpager__page${p === page ? ' is-on' : ''}`}
-                        onClick={() => setPage(p)}
-                      >
-                        {p}
-                      </button>
-                    </li>
-                  ),
-                )}
-              </ul>
-              <button
-                type="button"
-                className="ws-ldbtn ws-ldbtn--sm ws-ldbtn--icon ws-ldbtn--ghost"
-                aria-label="Next page"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                <ChevronRight size={16} aria-hidden />
-              </button>
-            </nav>
-            <label className="ws-vxpager__size">
-              <span>Rows</span>
-              <select
-                className="ws-select ws-select--sm"
-                value={pageSize}
-                onChange={(e) => {
-                  setPageSize(Number(e.target.value));
-                  setPage(1);
-                }}
-              >
-                {PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
-              </select>
-            </label>
+      {total > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-stack-md">
+          <span className="type-body-sm text-fg-muted tabular-nums">{from}–{to} of {total.toLocaleString('en-NG')}</span>
+          <nav aria-label="Table pages" className="flex items-center gap-1">
+            <Button type="button" variant="ghost" size="icon-sm" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+              <ChevronLeft aria-hidden />
+            </Button>
+            {pageList(page, totalPages).map((p, i) =>
+              p === 'gap' ? (
+                <span key={`gap-${i}`} aria-hidden className="text-fg-muted">…</span>
+              ) : (
+                <Button key={p} type="button" variant={p === page ? 'secondary' : 'ghost'} size="icon-sm" aria-label={`Page ${p}`} aria-current={p === page ? 'page' : undefined} onClick={() => setPage(p)}>
+                  {p}
+                </Button>
+              ),
+            )}
+            <Button type="button" variant="ghost" size="icon-sm" aria-label="Next page" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+              <ChevronRight aria-hidden />
+            </Button>
+          </nav>
+          <div className="flex items-center gap-stack-sm type-body-sm text-fg-muted">
+            <span>Rows</span>
+            <Select value={String(pageSize)} onValueChange={(v) => { if (!v) return; setPageSize(Number(v)); setPage(1); }}>
+              <SelectTrigger aria-label="Rows per page"><SelectValue /></SelectTrigger>
+              <SelectContent>{PAGE_SIZES.map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}</SelectContent>
+            </Select>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {bulkDeal && (
         <BulkDealModal
@@ -757,6 +648,6 @@ export default function VendorListings() {
           }}
         />
       )}
-    </VendorPage>
+    </div>
   );
 }

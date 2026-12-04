@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  AlertCircle, Building2, CheckCircle2, CreditCard, ExternalLink, Store,
-} from 'lucide-react';
+import { Buildings, LinkSquare } from 'reicon-react';
+import { Alert } from '@/components/app/alert';
+import { Skeleton } from '@/components/app/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/features/marketplace/EmptyState';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { mallService, type MyMall } from '@/features/malls/api';
 import { toApiError } from '@/shared/lib/api';
 import { useUIStore } from '@/shared/store/uiStore';
@@ -19,13 +23,13 @@ import { useLocalMoney } from '@/shared/hooks/useLocalMoney';
 const formatDate = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 
-const STATUS_BADGE: Record<string, { cls: string; label: string }> = {
-  DRAFT: { cls: 'ws-badge--neutral', label: 'Draft — not visible yet' },
-  ACTIVE: { cls: 'ws-badge--success', label: 'Live' },
-  GRACE: { cls: 'ws-badge--warning', label: 'Payment overdue — still visible' },
-  EXPIRED: { cls: 'ws-badge--danger', label: 'Expired — hidden from buyers' },
-  SUSPENDED: { cls: 'ws-badge--danger', label: 'Suspended' },
-  BANNED: { cls: 'ws-badge--danger', label: 'Banned' },
+const STATUS_BADGE: Record<string, { tone: 'secondary' | 'success' | 'warning' | 'destructive'; label: string }> = {
+  DRAFT: { tone: 'secondary', label: 'Draft — not visible yet' },
+  ACTIVE: { tone: 'success', label: 'Live' },
+  GRACE: { tone: 'warning', label: 'Payment overdue — still visible' },
+  EXPIRED: { tone: 'destructive', label: 'Expired — hidden from buyers' },
+  SUSPENDED: { tone: 'destructive', label: 'Suspended' },
+  BANNED: { tone: 'destructive', label: 'Banned' },
 };
 
 export default function MallDashboard() {
@@ -36,6 +40,7 @@ export default function MallDashboard() {
   const [charging, setCharging] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const addToast = useUIStore((s) => s.addToast);
+  usePageTitle('Mall Dashboard');
 
   const load = useCallback(async () => {
     try {
@@ -127,24 +132,16 @@ export default function MallDashboard() {
 
   if (loading) {
     return (
-      <div className="ws-page">
-        <div className="ws-page__head"><h1 className="ws-page__title">Mall Dashboard</h1></div>
-        <div className="ws-skeleton" style={{ height: 280, borderRadius: 'var(--ws-radius-xl)' }} />
+      <div role="status" aria-label="Loading your mall" className="flex flex-col gap-stack-lg">
+        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-72" />
       </div>
     );
   }
 
   if (!mall) {
     return (
-      <div className="ws-page">
-        <div className="ws-empty">
-          <div className="ws-empty__icon"><Building2 size={26} aria-hidden /></div>
-          <h2 className="ws-title">Could not load your mall</h2>
-          <button className="ws-btn ws-btn--sm ws-btn--primary" onClick={() => { setLoading(true); load(); }}>
-            Try again
-          </button>
-        </div>
-      </div>
+      <EmptyState level="h1" icon={<Buildings />} title="Could not load your mall" action={<Button onClick={() => { setLoading(true); load(); }}>Try again</Button>} />
     );
   }
 
@@ -159,139 +156,85 @@ export default function MallDashboard() {
   // free. Once the period is over, needsPayment covers the way back.
   const canResume = sub?.status === 'CANCELLED' && mall.isPubliclyVisible;
 
-  return (
-    <div className="ws-page">
-      <div className="ws-page__head">
-        <div>
-          <h1 className="ws-page__title">{mall.name}</h1>
-          <p className="ws-page__sub">
-            <span className={`ws-badge ${badge.cls}`}>{badge.label}</span>
-          </p>
-        </div>
-        {mall.isPubliclyVisible && (
-          <Link to={`/malls/${mall.slug}`} className="ws-btn ws-btn--sm ws-btn--secondary">
-            <ExternalLink size={14} aria-hidden />
-            View Mall Page
-          </Link>
-        )}
-      </div>
+  const rows: [string, string][] = [
+    ['Plan', plan ? `${plan.name}, ${money(plan.amountMinor)} ${billingInterval(plan)}` : '—'],
+    ['Status', sub?.status ?? '—'],
+    ['Paid until', formatDate(sub?.currentPeriodEnd)],
+    ...(sub?.graceEndsAt ? [['Grace ends', formatDate(sub.graceEndsAt)] as [string, string]] : []),
+  ];
 
-      {needsPayment && (
-        <div className="ws-alert ws-alert--warning" style={{ marginBottom: 'var(--ws-space-4)' }}>
-          <AlertCircle size={16} aria-hidden />
-          <span style={{ flex: 1 }}>
+  return (
+    <div className="flex flex-col gap-section">
+      <div className="flex flex-col gap-stack-md">
+        <header className="flex flex-wrap items-center justify-between gap-stack-md">
+          <div className="flex flex-col items-start gap-stack-xs">
+            <h1 className="type-heading-1">{mall.name}</h1>
+            <Badge variant={badge.tone}>{badge.label}</Badge>
+          </div>
+          {mall.isPubliclyVisible && (
+            <Button asChild variant="secondary" size="sm">
+              <Link to={`/malls/${mall.slug}`}><LinkSquare aria-hidden />View Mall Page</Link>
+            </Button>
+          )}
+        </header>
+
+        {needsPayment && (
+          <Alert tone="info">
             {mall.status === 'DRAFT'
               ? 'Your mall is not visible to buyers yet. Activate the subscription to go live — every store goes live with it.'
               : 'Your subscription needs payment to keep the mall and its stores visible.'}
-          </span>
-        </div>
-      )}
+          </Alert>
+        )}
+      </div>
 
-      <div style={{ display: 'grid', gap: 'var(--ws-space-4)', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
-        {/* Subscription */}
-        <section className="ws-card ws-stack--md">
-          <h2 className="ws-title" style={{ display: 'flex', alignItems: 'center', gap: 'var(--ws-space-2)' }}>
-            <CreditCard size={18} aria-hidden /> Subscription
-          </h2>
-
-          <dl className="ws-stack--sm" style={{ margin: 0 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <dt className="ws-caption ws-muted">Plan</dt>
-              <dd className="ws-num" style={{ margin: 0 }}>
-                {plan ? `${plan.name}, ${money(plan.amountMinor)} ${billingInterval(plan)}` : '—'}
-              </dd>
-            </div>
-            {converted && (
-              <p className="ws-caption ws-muted" style={{ margin: 0 }}>
-                Charged in US dollars from your WorldStreet dollar wallet. Local amounts use today's rate.
-              </p>
-            )}
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <dt className="ws-caption ws-muted">Status</dt>
-              <dd style={{ margin: 0 }}>{sub?.status ?? '—'}</dd>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <dt className="ws-caption ws-muted">Paid until</dt>
-              <dd className="ws-num" style={{ margin: 0 }}>{formatDate(sub?.currentPeriodEnd)}</dd>
-            </div>
-            {sub?.graceEndsAt && (
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <dt className="ws-caption ws-muted">Grace ends</dt>
-                <dd className="ws-num" style={{ margin: 0 }}>{formatDate(sub.graceEndsAt)}</dd>
+      <div className="grid grid-cols-1 items-start gap-section md:grid-cols-2 xl:grid-cols-3">
+        <section aria-labelledby="mall-subscription" className="flex flex-col items-start gap-stack-sm">
+          <h2 id="mall-subscription" className="type-heading-3">Subscription</h2>
+          <dl className="flex w-full flex-col gap-stack-xs type-body-sm">
+            {rows.map(([term, detail]) => (
+              <div key={term} className="flex justify-between gap-stack-md">
+                <dt className="text-fg-muted">{term}</dt>
+                <dd className="text-right tabular-nums">{detail}</dd>
               </div>
-            )}
+            ))}
           </dl>
-
-          <p className="ws-caption ws-muted">
-            One subscription covers your mall and every store in it. Charged
-            from your WorldStreet dollar wallet.
+          <p className="type-caption text-fg-muted">
+            One subscription covers your mall and every store in it. Charged from your WorldStreet dollar wallet.
+            {converted && " Local amounts use today's rate."}
           </p>
-
-          <div style={{ display: 'flex', gap: 'var(--ws-space-2)', flexWrap: 'wrap' }}>
+          <div className="flex flex-wrap gap-stack-sm">
             {needsPayment && (
-              <button className="ws-btn ws-btn--primary" onClick={handleCharge} disabled={charging}>
+              <Button onClick={handleCharge} disabled={charging}>
                 {charging ? 'Charging…' : plan ? `Pay ${short(plan.amountMinor)} & Activate` : 'Activate'}
-              </button>
+              </Button>
             )}
             {sub?.autoRenew && sub.status !== 'CANCELLED' && (
-              <button className="ws-btn ws-btn--ghost" onClick={handleCancel} disabled={cancelling}>
-                {cancelling ? 'Stopping…' : 'Stop auto-renewal'}
-              </button>
+              <Button variant="ghost" onClick={handleCancel} disabled={cancelling}>{cancelling ? 'Stopping…' : 'Stop auto-renewal'}</Button>
             )}
             {canResume && (
-              <button className="ws-btn ws-btn--secondary" onClick={handleResume} disabled={cancelling}>
-                {cancelling ? 'Saving…' : 'Turn auto-renew back on'}
-              </button>
+              <Button variant="secondary" onClick={handleResume} disabled={cancelling}>{cancelling ? 'Saving…' : 'Turn auto-renew back on'}</Button>
             )}
           </div>
         </section>
 
-        {/* Stores */}
-        <section className="ws-card ws-stack--md">
-          <h2 className="ws-title" style={{ display: 'flex', alignItems: 'center', gap: 'var(--ws-space-2)' }}>
-            <Store size={18} aria-hidden /> Stores
-          </h2>
-
-          <p className="ws-stat__value ws-num" style={{ margin: 0 }}>
+        <section aria-labelledby="mall-stores" className="flex flex-col items-start gap-stack-sm">
+          <h2 id="mall-stores" className="type-heading-3">Stores</h2>
+          <p className="type-heading-1 tabular-nums">
             {mall.substoreCount ?? 0}
-            {plan?.substoreLimit != null && (
-              <span className="ws-caption ws-muted" style={{ fontWeight: 400 }}> / {plan.substoreLimit}</span>
-            )}
+            {plan?.substoreLimit != null && <span className="type-body-sm text-fg-muted"> / {plan.substoreLimit}</span>}
           </p>
-
-          <p className="ws-caption ws-muted">
-            Each store has its own page, catalogue, reviews and messages —
-            all covered by the mall subscription.
-          </p>
-
-          <div>
-            <Link to="/mall/stores" className="ws-btn ws-btn--sm ws-btn--secondary">
-              Manage stores
-            </Link>
-          </div>
+          <p className="type-body-sm text-fg-muted">Each store has its own page, catalogue, reviews and messages — all covered by the mall subscription.</p>
+          <Button asChild variant="secondary" size="sm"><Link to="/mall/stores">Manage stores</Link></Button>
         </section>
 
-        {/* Featured */}
-        <section className="ws-card ws-stack--md">
-          <h2 className="ws-title" style={{ display: 'flex', alignItems: 'center', gap: 'var(--ws-space-2)' }}>
-            <CheckCircle2 size={18} aria-hidden /> Featured products
-          </h2>
-
-          <p className="ws-stat__value ws-num" style={{ margin: 0 }}>
+        <section aria-labelledby="mall-featured" className="flex flex-col items-start gap-stack-sm">
+          <h2 id="mall-featured" className="type-heading-3">Featured products</h2>
+          <p className="type-heading-1 tabular-nums">
             {mall.featuredListingIds?.length ?? 0}
-            <span className="ws-caption ws-muted" style={{ fontWeight: 400 }}> / 12</span>
+            <span className="type-body-sm text-fg-muted"> / 12</span>
           </p>
-
-          <p className="ws-caption ws-muted">
-            Hand-picked listings from your stores, shown at the top of your
-            mall page.
-          </p>
-
-          <div>
-            <Link to="/mall/featured" className="ws-btn ws-btn--sm ws-btn--secondary">
-              Choose featured
-            </Link>
-          </div>
+          <p className="type-body-sm text-fg-muted">Hand-picked listings from your stores, shown at the top of your mall page.</p>
+          <Button asChild variant="secondary" size="sm"><Link to="/mall/featured">Choose featured</Link></Button>
         </section>
       </div>
     </div>

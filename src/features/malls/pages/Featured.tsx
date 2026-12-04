@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { MagicStar } from 'reicon-react';
+import { Skeleton } from '@/components/app/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/features/marketplace/EmptyState';
+import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { cn } from '@/lib/utils';
 import { mallService } from '@/features/malls/api';
 import { type Listing } from '@/features/stores/api';
 import { firstImage, priceLabel } from '@/features/listings/model';
@@ -35,6 +41,7 @@ export default function MallFeatured() {
   const [loading, setLoading] = useState(true);
   const [saveState, setSaveState] = useState<SaveState>('clean');
   const addToast = useUIStore((s) => s.addToast);
+  usePageTitle('Featured products · Mall');
 
   // What the server currently holds, and the live selection — both as refs so
   // the unmount flush below reads the latest values rather than the ones
@@ -159,109 +166,56 @@ export default function MallFeatured() {
   }, [pool]);
 
   return (
-    <div className="ws-page">
-      <div className="ws-page__head">
+    <div className="flex flex-col gap-stack-lg">
+      <header className="flex flex-wrap items-center justify-between gap-stack-md">
         <div>
-          <h1 className="ws-page__title">Featured Products</h1>
-          <p className="ws-page__sub">
-            Pick up to {MAX_FEATURED} published listings to headline your mall
-            page. Your choices save automatically.
-          </p>
+          <h1 className="type-heading-1">Featured Products</h1>
+          <p className="type-body-sm text-fg-muted">Pick up to {MAX_FEATURED} published listings to headline your mall page. Your choices save automatically.</p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ws-space-3)' }}>
-          <span className="ws-caption ws-muted ws-num">
-            {selected.size}/{MAX_FEATURED} selected
-          </span>
+        <div className="flex items-center gap-stack-md">
+          <span className="type-caption text-fg-muted tabular-nums">{selected.size}/{MAX_FEATURED} selected</span>
           {saveState === 'error' ? (
-            <button
-              className="ws-btn ws-btn--sm ws-btn--secondary"
-              onClick={() => persist([...selected])}
-            >
-              Not saved — retry
-            </button>
+            <Button variant="secondary" size="sm" onClick={() => persist([...selected])}>Not saved — retry</Button>
           ) : (
-            <span
-              className="ws-caption"
-              role="status"
-              aria-live="polite"
-              style={{
-                color:
-                  saveState === 'clean' ? 'var(--ws-status-success)' : 'var(--ws-text-secondary)',
-              }}
-            >
+            <span role="status" aria-live="polite" className={cn('type-caption', saveState === 'clean' ? 'text-success-text' : 'text-fg-secondary')}>
               {saveState === 'clean' ? 'All changes saved' : 'Saving…'}
             </span>
           )}
         </div>
-      </div>
+      </header>
 
       {loading ? (
-        <div className="ws-skeleton" style={{ height: 280, borderRadius: 'var(--ws-radius-xl)' }} />
+        <div role="status" aria-label="Loading listings"><Skeleton className="h-72" /></div>
       ) : pool.length === 0 ? (
-        <div className="ws-empty">
-          <div className="ws-empty__icon"><Sparkles size={26} aria-hidden /></div>
-          <h2 className="ws-title">Nothing to feature yet</h2>
-          <p className="ws-caption ws-muted" style={{ maxWidth: '44ch' }}>
-            Featured products are chosen from your stores' published
-            listings. Publish some listings first, then come back here.
-          </p>
-        </div>
+        <EmptyState icon={<MagicStar />} title="Nothing to feature yet">
+          Featured products are chosen from your stores' published listings. Publish some listings first, then come back here.
+        </EmptyState>
       ) : (
-        <div className="ws-stack--lg">
+        <div className="flex flex-col gap-section">
           {bySubstore.map(([substoreName, items]) => (
-            <section key={substoreName}>
-              <h2 className="ws-title" style={{ marginBottom: 'var(--ws-space-3)' }}>{substoreName}</h2>
-              <div
-                style={{
-                  display: 'grid',
-                  gap: 'var(--ws-space-3)',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-                }}
-              >
+            <section key={substoreName} className="flex flex-col gap-stack-sm">
+              <h2 className="type-heading-3">{substoreName}</h2>
+              <ul className="grid grid-cols-2 items-start gap-stack-md sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
                 {items.map((l) => {
                   const isSelected = selected.has(l.id);
                   return (
-                    <button
-                      key={l.id}
-                      type="button"
-                      className="ws-card"
-                      onClick={() => toggle(l.id)}
-                      aria-pressed={isSelected}
-                      style={{
-                        padding: 'var(--ws-space-2)',
-                        textAlign: 'left',
-                        cursor: 'pointer',
-                        border: isSelected
-                          ? '2px solid var(--ws-brand)'
-                          : '2px solid transparent',
-                      }}
-                    >
-                      <img
-                        src={firstImage(l) || PRODUCT_PLACEHOLDER}
-                        onError={imageFallback(PRODUCT_PLACEHOLDER)}
-                        alt=""
-                        loading="lazy"
-                        style={{
-                          width: '100%', aspectRatio: '4 / 3', objectFit: 'cover',
-                          borderRadius: 'var(--ws-radius-md)', display: 'block',
-                          marginBottom: 'var(--ws-space-2)',
-                        }}
-                      />
-                      <p style={{ fontWeight: 600, margin: 0 }}>
-                        {l.name}
-                      </p>
-                      <p className="ws-caption ws-muted ws-num" style={{ margin: 0 }}>
-                        {priceLabel(l)}
-                      </p>
-                      {isSelected && (
-                        <span className="ws-badge ws-badge--success" style={{ marginTop: 'var(--ws-space-1)' }}>
-                          Featured
-                        </span>
-                      )}
-                    </button>
+                    <li key={l.id}>
+                      <button type="button" onClick={() => toggle(l.id)} aria-pressed={isSelected} className="press flex w-full cursor-pointer flex-col items-start gap-stack-xs rounded-panel text-left">
+                        <img
+                          src={firstImage(l) || PRODUCT_PLACEHOLDER}
+                          onError={imageFallback(PRODUCT_PLACEHOLDER)}
+                          alt=""
+                          loading="lazy"
+                          className={cn('aspect-4/3 w-full rounded-panel object-cover', isSelected && 'ring-2 ring-brand-solid ring-offset-2')}
+                        />
+                        <span className="line-clamp-2 type-label">{l.name}</span>
+                        <span className="type-caption text-fg-muted tabular-nums">{priceLabel(l)}</span>
+                        {isSelected && <Badge variant="success">Featured</Badge>}
+                      </button>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </section>
           ))}
         </div>

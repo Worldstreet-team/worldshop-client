@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@clerk/clerk-react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { AlertTriangle, SearchX } from 'lucide-react';
+import { SearchStatus, Warning } from 'reicon-react';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/features/marketplace/EmptyState';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { mallService, type MallStatus } from '@/features/malls/api';
 import { toApiError } from '@/shared/lib/api';
@@ -71,17 +73,10 @@ export default function MallOwnerRoute({ children }: MallOwnerRouteProps) {
 
   if (mall.errored) {
     return (
-      <div className="ws" style={{ display: 'grid', placeItems: 'center', minHeight: '60vh', padding: 'var(--ws-space-6)' }}>
-        <div className="ws-empty">
-          <div className="ws-empty__icon"><SearchX size={26} aria-hidden /></div>
-          <h2 className="ws-title">Could not confirm your mall</h2>
-          <p className="ws-caption ws-muted" style={{ maxWidth: '40ch' }}>
-            Check your connection and try again — this isn't the same as not having a mall.
-          </p>
-          <button className="ws-btn ws-btn--sm ws-btn--primary" onClick={() => setRetryTick((t) => t + 1)}>
-            Try again
-          </button>
-        </div>
+      <div role="alert" className="mx-auto flex min-h-[60dvh] max-w-md flex-col justify-center px-gutter">
+        <EmptyState level="h1" icon={<SearchStatus />} title="Could not confirm your mall" action={<Button onClick={() => setRetryTick((t) => t + 1)}>Try again</Button>}>
+          Check your connection and try again — this isn't the same as not having a mall.
+        </EmptyState>
       </div>
     );
   }
@@ -104,19 +99,13 @@ export default function MallOwnerRoute({ children }: MallOwnerRouteProps) {
 
   if (mall.status === 'SUSPENDED') {
     return (
-      <div className="ws">
-        <div
-          className="ws-alert ws-alert--warning"
-          style={{ borderRadius: 0, border: 0, borderBottom: '1px solid var(--ws-status-warning)', justifyContent: 'center' }}
-          role="status"
-        >
-          <AlertTriangle size={16} aria-hidden />
-          <span>
-            Your mall is suspended and hidden from buyers. You have read-only access. Please contact support.
-          </span>
+      <>
+        <div role="status" className="flex items-center justify-center gap-icon-gap bg-warning-bg-subtle p-card-sm type-body-sm text-warning-text">
+          <Warning aria-hidden className="size-icon-sm shrink-0" />
+          Your mall is suspended and hidden from buyers. You have read-only access. Please contact support.
         </div>
         {children}
-      </div>
+      </>
     );
   }
 
