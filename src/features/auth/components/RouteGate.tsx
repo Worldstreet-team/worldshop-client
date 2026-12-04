@@ -1,5 +1,8 @@
 import { Link } from 'react-router-dom';
-import { ShieldAlert } from 'lucide-react';
+import { ShieldAlert } from 'reicon-react';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/app/spinner';
+import { cn } from '@/lib/utils';
 
 /**
  * The screens the three route guards share.
@@ -8,26 +11,11 @@ import { ShieldAlert } from 'lucide-react';
  * a "you are not allowed in" state, and were carrying three near-identical
  * copies of both. Keeping them here means a change to the gate's look happens
  * once, and the guards stay about the access rules they actually differ on.
- *
- * These render outside MainLayout, so each root carries `ws` itself rather than
- * inheriting the token-driven typography from an ancestor.
  */
 
 /** Clerk is initializing, or a profile/store lookup is still in flight. */
 export function GateLoading() {
-  return (
-    <div
-      className="ws"
-      style={{ display: 'grid', placeItems: 'center', minHeight: '60vh' }}
-      role="status"
-      aria-live="polite"
-    >
-      <span className="ws-spinner" style={{ fontSize: 28 }} aria-hidden="true" />
-      <span className="ws-caption ws-muted" style={{ marginTop: 'var(--ws-space-3)' }}>
-        Loading…
-      </span>
-    </div>
-  );
+  return <Spinner label="Loading…" className="min-h-[60dvh] content-center" />;
 }
 
 interface GateBlockedProps {
@@ -40,32 +28,17 @@ interface GateBlockedProps {
   tone?: 'neutral' | 'danger';
 }
 
-export function GateBlocked({
-  title,
-  message,
-  actionTo,
-  actionLabel,
-  tone = 'neutral',
-}: GateBlockedProps) {
+export function GateBlocked({ title, message, actionTo, actionLabel, tone = 'neutral' }: GateBlockedProps) {
   return (
-    <div className="ws" style={{ display: 'grid', placeItems: 'center', minHeight: '60vh', padding: 'var(--ws-space-6)' }}>
-      <div className="ws-empty">
-        <div
-          className="ws-empty__icon"
-          style={tone === 'danger' ? { color: 'var(--ws-status-danger)' } : undefined}
-        >
-          <ShieldAlert size={26} aria-hidden />
-        </div>
-        <h2 className="ws-title">{title}</h2>
-        <p className="ws-caption ws-muted" style={{ maxWidth: '40ch' }}>
-          {message}
-        </p>
-        {actionTo && actionLabel && (
-          <Link to={actionTo} className="ws-btn ws-btn--sm ws-btn--primary">
-            {actionLabel}
-          </Link>
-        )}
-      </div>
+    <div className="mx-auto flex min-h-[60dvh] w-full max-w-md flex-col items-center justify-center gap-stack-sm px-gutter py-section text-center">
+      <ShieldAlert aria-hidden className={cn('size-icon-md', tone === 'danger' ? 'text-error-text' : 'text-fg-muted')} />
+      <h1 className="type-heading-3">{title}</h1>
+      <p className="text-fg-muted">{message}</p>
+      {actionTo && actionLabel && (
+        <Button asChild>
+          <Link to={actionTo}>{actionLabel}</Link>
+        </Button>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, RouterProvider, Outlet, Navigate, useParams } from 'react-router-dom';
 import WsRootLayout from '@ws/app/RootLayout';
-import WsShopLayout, { LegacyPage, LegacyPanel } from '@ws/app/ShopLayout';
+import WsShopLayout, { LegacyPanel } from '@ws/app/ShopLayout';
 import { WsSellerLayout, WsVendorLayout, wsNotFoundRoute, wsSellRoute, wsShopRoutes, wsVendorRoutes } from '@ws/app/routes';
 import { useOldShell } from '@ws/compat/useOldShell';
 import { BrowseRedirect, CategoryRedirect, ListingRedirect, SellerRedirect } from '@ws/app/redirects';
@@ -103,7 +103,7 @@ const router = createBrowserRouter([
     element: <WsRootLayout />,
     errorElement: <RouteError />,
     children: [
-      // Pages ported to the WorldStore UI, under the category rail.
+      // Pages under the category rail.
       {
         element: <WsShopLayout />,
         children: [
@@ -112,6 +112,9 @@ const router = createBrowserRouter([
           { path: 'stores', element: <SuspenseWrapper><StoresDirectoryPage /></SuspenseWrapper> },
           { path: 'malls', element: <SuspenseWrapper><MallsDirectoryPage /></SuspenseWrapper> },
           { path: 'malls/:slug', element: <SuspenseWrapper><MarketplaceMallPage /></SuspenseWrapper> },
+          // Opening a store or a mall: signed in, but not yet a seller.
+          { path: 'vendor/register', element: <ProtectedRoute><SuspenseWrapper><VendorRegistration /></SuspenseWrapper></ProtectedRoute> },
+          { path: 'mall/register', element: <ProtectedRoute><SuspenseWrapper><MallRegistration /></SuspenseWrapper></ProtectedRoute> },
           { path: 'terms', element: <SuspenseWrapper><LegalPage doc="terms" /></SuspenseWrapper> },
           { path: 'privacy', element: <SuspenseWrapper><LegalPage doc="privacy" /></SuspenseWrapper> },
           { path: 'safety-tips', element: <SuspenseWrapper><LegalPage doc="safety" /></SuspenseWrapper> },
@@ -129,15 +132,6 @@ const router = createBrowserRouter([
               { path: 'profile', element: <SuspenseWrapper><ProfilePage /></SuspenseWrapper> },
             ],
           },
-        ],
-      },
-      // Pages still on the old styles, inside the new shell.
-      {
-        element: <LegacyPage />,
-        children: [
-          // Opening a store or a mall: signed in, but not yet a seller.
-          { path: 'vendor/register', element: <ProtectedRoute><SuspenseWrapper><VendorRegistration /></SuspenseWrapper></ProtectedRoute> },
-          { path: 'mall/register', element: <ProtectedRoute><SuspenseWrapper><MallRegistration /></SuspenseWrapper></ProtectedRoute> },
         ],
       },
       // URLs from before the WorldStore UI, sent to their new homes (ws/app/redirects.tsx).
