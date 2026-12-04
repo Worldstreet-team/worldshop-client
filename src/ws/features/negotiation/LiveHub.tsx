@@ -8,7 +8,7 @@ import { Avatar, buttonClass, Tabs } from "@ws/components/ui";
 import { rules } from "@ws/config/marketplace-rules";
 import { requireAuth, signIn, useSession } from "@ws/features/auth/session";
 import { VerifiedTick } from "@ws/features/listing-card/atoms/Seller";
-import { replyTime } from "@ws/features/listing-detail/SellerCard";
+import { replyTime } from "@/features/marketplace/replyTime";
 import { formatCurrency, kobo } from "@ws/lib/money";
 import type { Role } from "./model";
 import { Conversation, shortTime } from "./Conversation";

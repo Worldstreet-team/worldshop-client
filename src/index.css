@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "../worldstreet/styles/index.css";
 
+@custom-variant dark (&:is(.dark *));
+
 /* agent skills and the design rules contain example classes that must not reach the stylesheet */
 @source not "../.claude";
 @source not "../worldstreet";
@@ -67,4 +69,16 @@
     opacity: 0;
     }
   }
-}
+  --animate-accordion-down: accordion-down 200ms ease-out;
+  --animate-accordion-up: accordion-up 200ms ease-out
+;
+  @keyframes accordion-down {
+  from {
+    height: 0;}
+  to {
+    height: var(--radix-accordion-content-height);}}
+  @keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);}
+  to {
+    height: 0;}}}

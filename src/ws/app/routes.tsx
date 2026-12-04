@@ -2,8 +2,10 @@ import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import { Outlet, type RouteObject } from "react-router-dom";
 import { asPage, type PageModule } from "@ws/compat/page";
 import NotFound, { NotFoundContent } from "@ws/app/not-found";
-import ListingLoading from "@ws/app/(shop)/listing/[slug]/loading";
-import ListingNotFound from "@ws/app/(shop)/listing/[slug]/not-found";
+import { ListingLoading, ListingNotFound } from "@/features/listing/States";
+import { StoreLoading } from "@/features/seller/StoreScreen";
+import { HomeLoading } from "@/features/home/HomeStates";
+import { PageError, ResultsLoading } from "@/features/shell/PageStates";
 import SellerLayout from "@ws/app/(seller)/layout";
 import VendorLayout from "@ws/app/(seller)/vendor/layout";
 import { SellerGate } from "@ws/features/sell/SellerGate";
@@ -26,13 +28,13 @@ function page(load: () => Promise<PageModule>, options: Options): ReactNode {
 }
 
 export const wsShopRoutes: RouteObject[] = [
-  { index: true, element: page(() => import("@ws/app/(shop)/page"), { id: "home", notFound: <NotFoundContent /> }) },
-  { path: "search", element: page(() => import("@ws/app/(shop)/search/page"), { id: "search", notFound: <NotFoundContent /> }) },
+  { index: true, element: page(() => import("@ws/app/(shop)/page"), { id: "home", loading: <HomeLoading />, notFound: <NotFoundContent /> }), errorElement: <PageError what="listings" /> },
+  { path: "search", element: page(() => import("@ws/app/(shop)/search/page"), { id: "search", loading: <ResultsLoading />, notFound: <NotFoundContent /> }), errorElement: <PageError what="these results" /> },
   {
     path: "listing/:slug",
-    element: page(() => import("@ws/app/(shop)/listing/[slug]/page"), { id: "listing", loading: <ListingLoading />, notFound: <ListingNotFound /> }),
+    element: page(() => import("@ws/app/(shop)/listing/[slug]/page"), { id: "listing", loading: <ListingLoading />, notFound: <ListingNotFound /> }), errorElement: <PageError what="this listing" />,
   },
-  { path: "seller/:handle", element: page(() => import("@ws/app/(shop)/seller/[handle]/page"), { id: "seller", notFound: <NotFoundContent /> }) },
+  { path: "seller/:handle", element: page(() => import("@ws/app/(shop)/seller/[handle]/page"), { id: "seller", loading: <StoreLoading />, notFound: <NotFoundContent /> }), errorElement: <PageError what="this shop" /> },
   { path: "saved", element: page(() => import("@ws/app/(shop)/saved/page"), { id: "saved", notFound: <NotFoundContent /> }) },
   { path: "compare", element: page(() => import("@ws/app/(shop)/compare/page"), { id: "compare", notFound: <NotFoundContent /> }) },
   { path: "inbox", element: page(() => import("@ws/app/(shop)/inbox/page"), { id: "inbox", notFound: <NotFoundContent /> }) },

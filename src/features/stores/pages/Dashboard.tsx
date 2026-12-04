@@ -483,7 +483,7 @@ export default function VendorDashboard() {
       {/* A vendor running more than one storefront is the mall product's
           whole audience, so the offer belongs here too. */}
       <section className="ws-vxblock">
-        <MallCallout variant="card" />
+        <MallCallout />
       </section>
 
       {sub && (

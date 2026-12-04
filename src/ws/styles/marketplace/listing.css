@@ -794,29 +794,6 @@ a.ws-seller__name:hover {
 
 /* Phones show "Sort" alone (the name keeps the order for screen readers), plus a dot
    when the order isn't Best match. */
-@media (max-width: 479px) {
-  .ws-sort__current {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
-.ws-sort__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--cx-ember);
-}
-
-@media (min-width: 480px) {
-  .ws-sort__dot {
-    display: none;
-  }
-}
 
 /* LocationBar (R-001): inline, one line, never a modal. */
 .ws-locbar {
@@ -1041,11 +1018,6 @@ a.ws-seller__name:hover {
 
 /* minmax(0, 1fr): an implicit auto column grows to its widest child's minimum and
    pushed the page sideways on 320–360px phones. */
-.ws-search-page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--cx-s-4);
-}
 
 /* GlobalSearchBox: one pill field, icon left, Search right (spec §3). */
 .ws-search {
@@ -1053,85 +1025,11 @@ a.ws-seller__name:hover {
   z-index: var(--cx-z-popover);
 }
 
-.ws-search__field {
-  display: flex;
-  align-items: center;
-  gap: var(--cx-s-2);
-  height: var(--cx-control-h);
-  padding-inline: var(--cx-s-4) 6px;
-  border: 1px solid var(--cx-field-border);
-  border-radius: var(--cx-r-pill);
-  background: var(--cx-field);
-}
-
-.ws-search__field:focus-within {
-  border-color: var(--cx-focus-border);
-  box-shadow: var(--cx-focus-halo);
-}
-
-.ws-search__icon {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  color: var(--cx-text-muted);
-}
-
-.ws-search__input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  border: 0;
-  outline: none;
-  background: none;
-  color: var(--cx-text);
-  font: 400 var(--cx-body) var(--cx-font);
-}
-
 /* The pill shows focus (focus-within); the input itself doesn't draw a second ring. */
-.cx-root .ws-search__input:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-
-.ws-search__input::placeholder {
-  color: var(--cx-text-muted);
-}
 
 /* Our own Clear button replaces the browser's (eBay search field, Apple HIG). */
-.ws-search__input::-webkit-search-cancel-button {
-  appearance: none;
-  display: none;
-}
-
-.ws-search__clear {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--cx-text-muted);
-  cursor: pointer;
-}
 
 /* 44px to the finger without growing the pill. */
-.ws-search__clear::before {
-  content: "";
-  position: absolute;
-  inset: -6px;
-}
-
-.ws-search__clear:hover {
-  color: var(--cx-text);
-}
-
-.ws-search__clear svg {
-  width: 20px;
-  height: 20px;
-}
 
 .ws-suggest {
   position: absolute;
@@ -1146,44 +1044,7 @@ a.ws-seller__name:hover {
   display: none;
 }
 
-.ws-suggest__head {
-  padding: 8px 12px 4px;
-  color: var(--cx-text-muted);
-  font-size: var(--cx-caption);
-  font-weight: 500;
-  letter-spacing: var(--cx-caption-ls);
-}
-
-.ws-suggest__option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: var(--cx-touch);
-  padding: 0 12px;
-  border-radius: 10px;
-  color: var(--cx-text);
-  cursor: pointer;
-}
-
-.ws-suggest__option svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  color: var(--cx-text-muted);
-}
-
 /* One highlighted row, shared by pointer and keyboard, marked with a gold edge. */
-.ws-suggest__option[aria-selected=true] {
-  background: var(--cx-surface-2);
-  box-shadow: inset 3px 0 0 var(--cx-ember-text);
-}
-
-@media (forced-colors: active) {
-  .ws-suggest__option[aria-selected=true] {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
-  }
-}
 
 .ws-suggest__text {
   flex: 1;
@@ -1191,141 +1052,18 @@ a.ws-seller__name:hover {
 }
 
 /* Reverse highlighting: typed part plain, the rest bold. */
-.ws-suggest__typed {
-  color: var(--cx-text-2);
-  font-weight: 400;
-}
-
-.ws-suggest__more {
-  color: var(--cx-text);
-  font-weight: 700;
-}
-
-.ws-suggest__remove {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  margin-inline-end: -8px;
-  border-radius: 50%;
-  color: var(--cx-text-muted);
-}
-
-.ws-suggest__remove:hover {
-  background: var(--cx-surface-3);
-  color: var(--cx-text);
-}
-
-.ws-suggest__clear {
-  width: 100%;
-  min-height: var(--cx-touch);
-  margin-top: 4px;
-  border: 0;
-  border-top: 1px solid var(--cx-hairline);
-  background: none;
-  color: var(--cx-text-2);
-  font: 500 var(--cx-small) var(--cx-font);
-  cursor: pointer;
-}
-
-.ws-suggest__clear:hover {
-  color: var(--cx-text);
-}
 
 /* ResultsHeader */
-.ws-results-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--cx-s-3);
-  margin-top: var(--cx-s-2);
-}
-
-.ws-results-head__title {
-  font: 500 var(--cx-h4)/var(--cx-h4-lh) var(--cx-font);
-  letter-spacing: var(--cx-h4-ls);
-  overflow-wrap: anywhere;
-}
-
-.ws-results-head__count {
-  color: var(--cx-text-muted);
-  font-size: var(--cx-small);
-  font-variant-numeric: tabular-nums;
-}
 
 /* ActiveFilterChips */
-.ws-filter-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cx-s-2);
-}
-
-.ws-filter-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: var(--cx-touch);
-  white-space: nowrap;
-  padding: 0 10px 0 14px;
-  border-radius: var(--cx-r-pill);
-  background: var(--cx-brand-wash);
-  color: var(--cx-ember-text);
-  font-size: var(--cx-small);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.ws-filter-chip svg {
-  width: 16px;
-  height: 16px;
-}
-
-.ws-filter-chip:hover {
-  box-shadow: inset 0 0 0 1px var(--cx-ember-text);
-}
-
-.ws-filter-chip:focus-visible,
-.ws-filter-chips__clear:focus-visible {
-  outline: none;
-  box-shadow: var(--cx-focus-ring);
-}
-
-.ws-filter-chips__clear {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--cx-touch);
-  padding: 0 8px;
-  white-space: nowrap;
-  border-radius: var(--cx-r-sm);
-  color: var(--cx-text-2);
-  font-size: var(--cx-small);
-  text-decoration: underline;
-}
 
 /* Results list: hidden cards (HideGate) leave an empty item; don't keep a hole. */
 .ws-results > li:empty {
   display: none;
 }
 
-.ws-results-more {
-  display: flex;
-  justify-content: center;
-  margin-top: var(--cx-s-4);
-}
-
 /* ZeroResults suggestions */
-.ws-zero {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--cx-s-2);
-  margin-top: var(--cx-s-2);
-}
 
-.ws-zero__cats a,
 .cx-empty a:not(.cx-btn) {
   color: var(--cx-ember-text);
   text-decoration: underline;
@@ -1366,107 +1104,11 @@ a.ws-seller__name:hover {
 
 /* Phones: applied filters stay one row that scrolls sideways, bleeding to the edges,
    with Clear all last (Baymard applied filters). */
-@media (max-width: 767px) {
-  .ws-filter-chips {
-    flex-wrap: nowrap;
-    margin-inline: calc(var(--cx-gutter) * -1);
-    padding-inline: var(--cx-gutter);
-    overflow-x: auto;
-    scrollbar-width: none;
-    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
-  }
-
-  .ws-filter-chips > li {
-    flex: none;
-  }
-}
 
 /* In-page changes (SearchTransitions): a thin progress bar, and the current results
    dim while the next ones load; the search box and heading stay put. */
-.ws-search-page {
-  position: relative;
-}
-
-.ws-progress {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: var(--cx-z-toast);
-  height: 3px;
-  background: var(--cx-ember);
-  transform: scaleX(0);
-  transform-origin: left;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.ws-search-page[data-pending] .ws-progress {
-  opacity: 1;
-  transform: scaleX(0.8);
-  transition: transform 2.5s var(--cx-ease), opacity var(--cx-dur-fast);
-}
-
-.ws-search-page[data-pending=change] .ws-results,
-.ws-search-page[data-pending=change] .ws-filter-chips,
-.ws-search-page[data-pending=change] .cx-empty {
-  opacity: 0.45;
-  transition: opacity var(--cx-dur) var(--cx-ease) 120ms;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ws-search-page[data-pending] .ws-progress {
-    transform: scaleX(1);
-    transition: none;
-  }
-}
-
-.ws-results-more {
-  flex-direction: column;
-  align-items: center;
-  gap: var(--cx-s-3);
-}
-
-.ws-results-more__progress,
-.ws-results-end p {
-  color: var(--cx-text-muted);
-  font-size: var(--cx-small);
-  font-variant-numeric: tabular-nums;
-}
-
-.ws-results-more [aria-disabled=true] {
-  cursor: progress;
-}
-
-.ws-results-end {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--cx-s-3);
-  margin-top: var(--cx-s-4);
-}
 
 /* EC-004: one neutral line under the h1, no suggestions. */
-.ws-prohibited {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--cx-s-3);
-  padding: var(--cx-s-5);
-  border-radius: var(--cx-r-md);
-  background: var(--cx-surface);
-  color: var(--cx-text-2);
-}
-
-.ws-prohibited svg {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  color: var(--cx-warning);
-}
-
-.ws-prohibited a {
-  color: var(--cx-ember-text);
-  text-decoration: underline;
-}
 
 .ws-route-error {
   display: grid;
@@ -1484,15 +1126,6 @@ a.ws-seller__name:hover {
 .ws-route-error__search input {
   flex: 1;
   min-width: 0;
-}
-
-.ws-gallery__skel > .cx-skel {
-  position: absolute;
-  inset: 0;
-}
-
-.ws-gallery__skel {
-  position: relative;
 }
 
 /* Subtitle line (eBay item tile): condition · key facts, one line, ellipsis. The row

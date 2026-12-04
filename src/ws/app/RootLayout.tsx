@@ -1,25 +1,21 @@
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Outlet, ScrollRestoration, useNavigate } from "react-router-dom";
+import { Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router-dom";
 import { MotionProvider } from "@ws/components/motion/MotionProvider";
 import { ScrollState } from "@ws/components/motion/ScrollState";
-import { ToastViewport } from "@ws/components/ui";
-import { LegacyToasts } from "@ws/compat/LegacyToasts";
+import { Toasts } from "@/components/app/toasts";
 import { registerRuntime } from "@ws/compat/runtime";
 import { AlertsWatcher } from "@ws/features/alerts/AlertsWatcher";
 import { ClerkSession } from "@ws/features/auth/ClerkSession";
 import { SignInSheet } from "@ws/features/auth/SignInSheet";
 import { CompareTray } from "@ws/features/compare/CompareTray";
-import { categoryIcon } from "@ws/features/home/category-icons";
-import { AppHeader } from "@ws/features/shell/AppHeader";
-import { BottomNav } from "@ws/features/shell/BottomNav";
+import { isMigrated } from "@/features/shell/migrated";
+import { OldShell } from "@/features/shell/OldShell";
+import { ShopFooter } from "@/features/shell/ShopFooter";
+import { ShopHeader } from "@/features/shell/ShopHeader";
+import { SkipLinks } from "@/features/shell/SkipLinks";
 import { navCategories } from "@ws/features/shell/categories";
-import { MegaMenu } from "@ws/features/shell/MegaMenu";
-import { DrawerLink } from "@ws/features/shell/NavDrawer";
-import { SiteFooter } from "@ws/features/shell/SiteFooter";
-import { SkipLinks } from "@ws/features/shell/SkipLinks";
 import { repos } from "@ws/lib/data";
-import { useOldShell } from "@ws/compat/useOldShell";
 
 /*
  * app/layout.tsx as a react-router layout. The reference awaited its header data on
@@ -36,49 +32,34 @@ function RuntimeBridge() {
 }
 
 export default function RootLayout() {
-  useOldShell();
+  const { pathname } = useLocation();
   const { data } = useQuery({
     queryKey: ["ws-shell"],
     queryFn: async () => {
       const [trending, categories, listings] = await Promise.all([repos.search.trending(), repos.categories.list(), repos.listings.list()]);
-      return { trending, categories, nav: navCategories(categories, listings) };
+      return { trending, nav: navCategories(categories, listings) };
     },
     staleTime: 5 * 60_000,
   });
-  const nav = data?.nav ?? [];
 
   return (
     <MotionProvider>
       <RuntimeBridge />
       <ClerkSession />
       <ScrollRestoration />
-      <SkipLinks />
-      <AppHeader
-        trending={data?.trending ?? []}
-        scopes={(data?.categories ?? []).map(({ id, name }) => ({ id, name }))}
-        categories={nav.length > 0 ? <MegaMenu categories={nav} /> : undefined}
-        categoryLinks={
-          <nav aria-label="Shop by category" className="ws-drawer__cats">
-            <p className="ws-drawer__label">Shop by category</p>
-            {nav.map((c) => {
-              const Icon = categoryIcon(c.id);
-              return (
-                <DrawerLink key={c.id} href={`/search?cat=${c.id}`} icon={<Icon />}>
-                  {c.name}
-                </DrawerLink>
-              );
-            })}
-          </nav>
-        }
-      />
-      <Outlet />
-      <SiteFooter />
+      <div className="flex min-h-svh flex-col">
+        <SkipLinks />
+        <ShopHeader categories={data?.nav ?? []} trending={data?.trending ?? []} />
+        {/* pages not yet on the new design system keep their old styles */}
+        <OldShell enabled={!isMigrated(pathname)}>
+          <Outlet />
+        </OldShell>
+        <ShopFooter />
+      </div>
       <CompareTray />
-      <AlertsWatcher />
-      <BottomNav />
-      <ToastViewport />
-      <LegacyToasts />
+      <Toasts />
       <SignInSheet />
+      <AlertsWatcher />
       <ScrollState />
     </MotionProvider>
   );

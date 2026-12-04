@@ -29,9 +29,9 @@ const SetupPasswordPage = lazy(() => import('@/features/auth/pages/SetupPassword
 const AccountPage = lazy(() => import('@/features/account/pages/Account'));
 const ProfilePage = lazy(() => import('@/features/account/pages/Profile'));
 const AccountMessagesPage = lazy(() => import('@/features/chat/pages/AccountMessages'));
-const StoresDirectoryPage = lazy(() => import('@/features/stores/pages/StoresDirectory'));
-const MallsDirectoryPage = lazy(() => import('@/features/malls/pages/MallsDirectory'));
-const MarketplaceMallPage = lazy(() => import('@/features/malls/pages/MallPage'));
+const StoresDirectoryPage = lazy(() => import('@/features/directory/StoresDirectory'));
+const MallsDirectoryPage = lazy(() => import('@/features/directory/MallsDirectory'));
+const MarketplaceMallPage = lazy(() => import('@/features/directory/MallPage'));
 const CategoriesPage = lazy(() => import('@/features/catalog/pages/Categories'));
 const LegalPage = lazy(() => import('@/features/legal/pages/Legal'));
 
@@ -104,15 +104,20 @@ const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       // Pages ported to the WorldStore UI, under the category rail.
-      { element: <WsShopLayout />, children: wsShopRoutes },
-      // Pages still on the old styles, inside the new shell.
       {
-        element: <LegacyPage />,
+        element: <WsShopLayout />,
         children: [
+          ...wsShopRoutes,
           { path: 'categories', element: <SuspenseWrapper><CategoriesPage /></SuspenseWrapper> },
           { path: 'stores', element: <SuspenseWrapper><StoresDirectoryPage /></SuspenseWrapper> },
           { path: 'malls', element: <SuspenseWrapper><MallsDirectoryPage /></SuspenseWrapper> },
           { path: 'malls/:slug', element: <SuspenseWrapper><MarketplaceMallPage /></SuspenseWrapper> },
+        ],
+      },
+      // Pages still on the old styles, inside the new shell.
+      {
+        element: <LegacyPage />,
+        children: [
           { path: 'terms', element: <SuspenseWrapper><LegalPage doc="terms" /></SuspenseWrapper> },
           { path: 'privacy', element: <SuspenseWrapper><LegalPage doc="privacy" /></SuspenseWrapper> },
           { path: 'safety-tips', element: <SuspenseWrapper><LegalPage doc="safety" /></SuspenseWrapper> },

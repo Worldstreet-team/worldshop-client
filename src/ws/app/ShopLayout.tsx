@@ -1,24 +1,15 @@
-import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { Outlet } from "react-router-dom";
-import { CategoryRail } from "@ws/features/shell/CategoryRail";
-import { repos } from "@ws/lib/data";
+import { Outlet, useLocation } from "react-router-dom";
+import { isMigrated } from "@/features/shell/migrated";
 
-/* app/(shop)/layout.tsx: the category rail under the header (it scrolls away with the
-   page, audit F17), then the page. */
+/* The buyer pages' main area. The home page is on the WorldStreet design system; the
+   others keep their old page styles until they move. */
 export default function ShopLayout() {
-  const { data: categories = [] } = useQuery({
-    queryKey: ["ws-shell", "rail"],
-    queryFn: async () => (await repos.categories.list()).map(({ id, name }) => ({ id, name })),
-    staleTime: 5 * 60_000,
-  });
+  const { pathname } = useLocation();
   return (
-    <>
-      <CategoryRail categories={categories} />
-      <main id="main" className="cx-container ws-page" tabIndex={-1}>
-        <Outlet />
-      </main>
-    </>
+    <main id="main" className={isMigrated(pathname) ? "mx-auto w-full max-w-page flex-1 px-gutter py-card-sm" : "cx-container ws-page"} tabIndex={-1}>
+      <Outlet />
+    </main>
   );
 }
 

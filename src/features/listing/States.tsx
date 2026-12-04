@@ -1,0 +1,37 @@
+import { Tag } from 'reicon-react';
+import { Link } from 'react-router-dom';
+import { Skeleton } from '@/components/app/skeleton';
+import { Button } from '@/components/ui/button';
+
+export function ListingLoading() {
+  return (
+    <div role="status" aria-busy="true" aria-label="Loading listing" className="flex flex-col gap-stack-lg">
+      <Skeleton className="h-5 w-48" />
+      <div className="grid gap-stack-xl lg:grid-cols-2">
+        <Skeleton className="aspect-square h-auto" />
+        <div className="flex flex-col gap-stack-md">
+          <Skeleton className="h-8 w-5/6" />
+          <Skeleton className="h-5 w-1/2" />
+          <Skeleton className="h-10 w-2/5" />
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Missing, or removed by moderation: either way the buyer gets a way on. */
+export function ListingNotFound() {
+  return (
+    <div className="mx-auto flex w-full max-w-page flex-col items-center gap-stack-sm px-gutter py-section text-center">
+      <Tag aria-hidden className="size-icon-md text-fg-muted" />
+      <h1 className="type-heading-2">This listing isn&apos;t available</h1>
+      <p className="type-body text-fg-muted">It may have been removed, or the link is wrong. Removed listings can&apos;t be bought or viewed.</p>
+      <div className="flex flex-wrap justify-center gap-stack-sm">
+        <Button asChild><Link to="/search">Search for something similar</Link></Button>
+        <Button asChild variant="ghost"><Link to="/categories">Browse categories</Link></Button>
+      </div>
+    </div>
+  );
+}

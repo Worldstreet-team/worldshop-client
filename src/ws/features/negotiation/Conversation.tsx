@@ -5,7 +5,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowLeftIcon, CheckCircleIcon, InfoCircleIcon, PaperAirplaneIcon, PaperclipIcon, XmarkCircleIcon } from "@ws/components/icons";
 import { Avatar, buttonClass } from "@ws/components/ui";
 import { rules } from "@ws/config/marketplace-rules";
-import { replyTime } from "@ws/features/listing-detail/SellerCard";
+import { replyTime } from "@/features/marketplace/replyTime";
 import { formatCurrency, kobo } from "@ws/lib/money";
 import { unsafeMessage, type Role, type Thread } from "./model";
 import { SafetyWarning, type Run } from "./OfferForm";

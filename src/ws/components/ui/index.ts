@@ -4,7 +4,7 @@
 export { Button, buttonClass, type ButtonProps } from "./Button";
 export { Chip, DeltaChip, Count, type ChipTone } from "./Chip";
 export { Avatar, Badge, Card, EmptyState, IconTile, Skeleton, initials } from "./Surfaces";
-export { ToastViewport, toast, dismissToast, type ToastInput } from "./Toast";
+export { toast, dismissToast, type ToastInput } from "./Toast";
 export { Menu, type MenuItem } from "./Menu";
 export { Tooltip } from "./Tooltip";
 export { Tabs, tabPanelProps, tabId, panelId, type TabItem } from "./Tabs";

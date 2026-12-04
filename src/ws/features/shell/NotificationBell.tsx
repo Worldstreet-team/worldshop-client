@@ -1,46 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useId } from "react";
-import { BellIcon } from "@ws/components/icons";
-import { buttonClass, Count } from "@ws/components/ui";
 import { unreadCount, useMarkAllRead, useNotices, type Notice } from "@ws/features/notifications/store";
 import { timeAgo } from "@ws/lib/format";
-
-/* NotificationBell + NotificationPanel (spec §3.1): a popover on desktop. The badge is
-   the number of unread items in this panel and nothing else (Part H guardrail). Phones
-   get the Notifications page from the drawer and the Account tab (spec §16.2). */
-export function NotificationBell() {
-  const id = useId();
-  const notices = useNotices();
-  const unread = unreadCount(notices);
-  const markAllRead = useMarkAllRead(notices);
-  return (
-    <>
-      <button
-        type="button"
-        className={buttonClass({ variant: "quiet", size: "sm", icon: true, className: "ws-bell" })}
-        popoverTarget={id}
-        aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
-        aria-haspopup="dialog"
-      >
-        <BellIcon />
-        <Count value={unread} className="ws-bell__count" />
-      </button>
-      <div id={id} popover="auto" role="dialog" aria-label="Notifications" className="cx-menu ws-notices">
-        <div className="ws-notices__head">
-          <h2 className="ws-notices__title">Notifications</h2>
-          {unread > 0 && (
-            <button type="button" className="cx-link ws-notices__read" onClick={markAllRead}>
-              Mark all read
-            </button>
-          )}
-        </div>
-        <NoticeList notices={notices} />
-      </div>
-    </>
-  );
-}
 
 /** The notices themselves: the bell's panel and the /notifications page share it. */
 export function NoticeList({ notices }: { notices: readonly Notice[] }) {

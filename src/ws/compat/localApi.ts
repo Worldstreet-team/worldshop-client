@@ -32,7 +32,7 @@ async function listings(sp: URLSearchParams) {
   const SHOWN: ListingStatus[] = ["live", "reserved", "sold", "ended", "paused"];
   const ids = (sp.get("ids") ?? "")
     .split(",")
-    .filter((id) => /^[A-Za-z0-9]{1,40}$/.test(id))
+    .filter((id) => /^[A-Za-z0-9_-]{1,40}$/.test(id))
     .slice(0, 500);
   if (ids.length === 0) return json({ items: [] });
   return json({ items: await repos.listings.list({ ids, status: SHOWN }) });

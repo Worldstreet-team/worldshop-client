@@ -21,18 +21,12 @@
   --cx-sheet-radius: var(--cx-r-card);
 
   /* Layout offsets. --cx-sticky-offset is set by the header once it exists. */
-  --cx-bottom-nav-h: 64px;
+  --cx-bottom-nav-h: 0px; /* the website experience has no bottom tabs */
   --cx-safe-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--cx-bottom-nav-h));
-  --cx-sticky-offset: 0px;
+  --cx-sticky-offset: var(--shop-header-h, 0px);
 
   /* Gap fix: the brand block leaves --cx-panel on the base theme's ember gradient. */
   --cx-panel: linear-gradient(129deg, #0c0a09 0%, #1f1703 100%);
-}
-
-/* No bottom nav for guests (BottomNav.tsx): nothing to clear. Set on the element the
-   offsets are declared on, so --cx-safe-bottom is computed from the zero. */
-:root[data-bottomnav="off"] [data-brand=worldstreet] {
-  --cx-bottom-nav-h: 0px;
 }
 
 [data-theme=light] [data-brand=worldstreet]:not([data-theme=dark], [data-theme=dark] *) {
@@ -82,22 +76,6 @@
    silently overrode any weight set on an icon. An icon's `weight` prop (inline) wins. */
 svg[data-atlas] {
   stroke-width: 1.5px;
-}
-
-:is(
-  .cx-btn--icon,
-  .cx-btn:not(.cx-btn--ghost, .cx-btn--quiet, .cx-btn--danger),
-  [aria-pressed="true"],
-  [aria-current="page"],
-  [aria-selected="true"],
-  [aria-checked="true"],
-  .cx-chip,
-  .cx-alert,
-  .ws-photos__arrow,
-  .ws-hero__controls,
-  .ws-logo__tile
-) svg[data-atlas] {
-  stroke-width: 2px;
 }
 
 /* Touch targets (spec §1.4 rule 3, WCAG 2.5.8): small buttons stay 36px to the eye but

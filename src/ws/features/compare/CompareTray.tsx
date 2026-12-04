@@ -1,30 +1,45 @@
-"use client";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { XmarkCircleIcon } from "@ws/components/icons";
-import { buttonClass } from "@ws/components/ui";
+import { CloseCircle } from "reicon-react";
+import { Link, useLocation } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { rules } from "@ws/config/marketplace-rules";
 import { useListings } from "@ws/features/saved/useListings";
 import { clearCompare, compareHref, toggleCompare, useCompare } from "./store";
 
-/** CompareTray (spec §270): sticky above the bottom nav while anything is picked. */
+/** Stays at the bottom of the screen while anything is picked. */
 export function CompareTray() {
   const ids = useCompare();
-  const path = usePathname();
+  const { pathname } = useLocation();
   const listings = useListings(ids);
-  if (!rules.flags.compare || ids.length === 0 || path === "/compare") return null;
-  return <aside className="ws-compare-tray" aria-label="Compare">
-    <ul>{ids.map((id) => {
-      const l = listings?.find((x) => x.id === id);
-      return <li key={id}>
-        
-        {l?.media[0] ? <img src={l.media[0].url} alt="" width={40} height={40} /> : <span className="ws-compare-tray__ph" />}
-        <span className="cx-sr-only">{l?.title ?? id}</span>
-        <button type="button" aria-label={`Remove ${l?.title ?? "item"} from compare`} onClick={() => toggleCompare(id)}><XmarkCircleIcon /></button>
-      </li>;
-    })}</ul>
-    <p>{ids.length} of {rules.compare.max}</p>
-    <Link className={buttonClass({ size: "sm" })} href={compareHref(ids)} aria-disabled={ids.length < 2 || undefined} onClick={(e) => { if (ids.length < 2) e.preventDefault(); }}>{ids.length < 2 ? "Pick one more" : "Compare"}</Link>
-    <button type="button" className={buttonClass({ variant: "quiet", size: "sm" })} onClick={clearCompare}>Clear</button>
-  </aside>;
+  if (!rules.flags.compare || ids.length === 0 || pathname === "/compare") return null;
+  return (
+    <aside aria-label="Compare" className="fixed inset-x-0 bottom-stack-md z-floating mx-auto flex w-fit max-w-[calc(100%-1rem)] flex-wrap items-center justify-center gap-stack-xs md:gap-stack-md rounded-panel bg-popover p-stack-sm text-fg shadow-overlay">
+      <ul className="flex gap-stack-xs">
+        {ids.map((id) => {
+          const listing = listings?.find((x) => x.id === id);
+          return (
+            <li key={id} className="relative">
+              {listing?.media[0] ? (
+                <img src={listing.media[0].url} alt="" className="size-12 rounded-control object-cover" />
+              ) : (
+                <span className="block size-12 rounded-control bg-surface-hover" />
+              )}
+              <span className="sr-only">{listing?.title ?? id}</span>
+              <button type="button" aria-label={`Remove ${listing?.title ?? "item"} from compare`} onClick={() => toggleCompare(id)} className="absolute -top-2 -right-2 grid size-6 place-items-center rounded-pill bg-canvas">
+                <CloseCircle className="size-icon-sm" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="type-body-sm tabular-nums">{ids.length} of {rules.compare.max}</p>
+      {ids.length < 2 ? (
+        <Button type="button" size="sm" disabled>Pick one more</Button>
+      ) : (
+        <Button asChild size="sm">
+          <Link to={compareHref(ids)}>Compare</Link>
+        </Button>
+      )}
+      <Button type="button" variant="ghost" size="sm" onClick={clearCompare}>Clear</Button>
+    </aside>
+  );
 }

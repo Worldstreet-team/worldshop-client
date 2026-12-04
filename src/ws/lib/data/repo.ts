@@ -52,11 +52,18 @@ export type Repos = {
   search: SearchRepo;
 };
 
-/** `/listing/:id-:slug` (R-011). Ids never contain "-", so the first one splits. */
+/** `/listing/:id-:slug` (R-011). */
 export function listingPath(listing: Pick<Listing, "id" | "slug">) {
   return `/listing/${listing.id}-${listing.slug}`;
 }
 
+/** Which of `listings` the param names. Ids can contain "-" (a UUID does), so splitting alone can't tell where one ends. */
+export function matchListingParam<L extends Pick<Listing, "id">>(param: string, listings: readonly L[]) {
+  const listing = listings.find((l) => param === l.id || param.startsWith(`${l.id}-`));
+  return listing ? { listing, slug: param.slice(listing.id.length + 1) } : null;
+}
+
+/** For a param no loaded listing claims: assumes an id with no "-" in it. */
 export function parseListingParam(param: string): { id: string; slug: string } | null {
   const match = /^([A-Za-z0-9]+)(?:-(.*))?$/.exec(param);
   return match ? { id: match[1], slug: match[2] ?? "" } : null;

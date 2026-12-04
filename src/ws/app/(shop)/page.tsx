@@ -1,16 +1,15 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRightIcon } from "@ws/components/icons";
-import { buttonClass } from "@ws/components/ui";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "reicon-react";
+import { Button } from "@/components/ui/button";
+import { CategoryGrid } from "@/features/home/CategoryGrid";
+import { Highlights } from "@/features/home/Highlights";
+import { ListingRail } from "@/features/home/ListingRail";
+import { LocationRow } from "@/features/home/LocationRow";
+import { SellBanner } from "@/features/home/SellBanner";
 import { rules } from "@ws/config/marketplace-rules";
 import { getHidden } from "@ws/features/hidden/server";
-import { CategoryTiles } from "@ws/features/home/CategoryTiles";
-import { HeroCarousel } from "@ws/features/home/HeroCarousel";
 import { getRecentlyViewed } from "@ws/features/recent/server";
-import { ProductRail } from "@ws/features/home/ProductRail";
-import { SellCta } from "@ws/features/home/SellCta";
 import { setLocation } from "@ws/features/location/actions";
-import { LocationBar } from "@ws/features/location/LocationBar";
 import { getAnchor } from "@ws/features/location/server";
 import { HERO_SLIDES } from "@ws/lib/copy/trust";
 import { repos } from "@ws/lib/data";
@@ -18,6 +17,7 @@ import { formatCount } from "@ws/lib/format";
 import { categoryTiles, homeRails, nearbyCount } from "@ws/lib/home";
 import { first } from "@ws/lib/search/params";
 import { parseRadius, radiusParam } from "@ws/lib/search/radius";
+import type { Metadata } from "next";
 
 /* SCR-001 Home (flows B1, spec §4): location first (search is in the header),
    categories with honest counts, Recently viewed and Near you, then the hero (moved
@@ -54,14 +54,14 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const returnTo = first(params.radius) ? `/?radius=${radiusParam(radius)}` : "/";
 
   return (
-    <div className="ws-home">
+    <div className="flex flex-col gap-stack-xl">
       {/* F11: one h1. The hero's slides are h2s because they rotate. */}
-      <h1 className="cx-sr-only">WorldStore Marketplace: buy and sell near you</h1>
-      <LocationBar anchor={anchor} inferred={inferred} radius={radius} returnTo={returnTo} action={setLocation} />
-      <CategoryTiles tiles={tiles} radius={radius} />
+      <h1 className="sr-only">WorldStore Marketplace: buy and sell near you</h1>
+      <LocationRow anchor={anchor} inferred={inferred} radius={radius} returnTo={returnTo} action={setLocation} />
+      <CategoryGrid tiles={tiles} radius={radius} />
       {/* B1: returning buyers see what they looked at first; other rails skip those (R-013). */}
       {rails.recent && (
-        <ProductRail
+        <ListingRail
           id="recent"
           eyebrow="Pick up where you left off"
           title="Recently viewed"
@@ -72,7 +72,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       )}
 
       {rails.near && (
-        <ProductRail
+        <ListingRail
           id="near"
           eyebrow={radius === null ? "Nationwide, nearest first" : `Within ${radius} km of ${place}`}
           title={radius === null ? "Across Nigeria" : "Near you"}
@@ -82,7 +82,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         />
       )}
       {rails.nationwide && (
-        <ProductRail
+        <ListingRail
           id="nationwide"
           eyebrow={`Nothing within ${radius} km of ${place} yet`}
           title="From sellers across Nigeria"
@@ -92,9 +92,9 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         />
       )}
       {/* The hero sits after the first rail (owner's direction, 7 Oct): listings first. */}
-      <HeroCarousel slides={HERO_SLIDES} />
+      <Highlights slides={HERO_SLIDES} />
       {rails.deals && (
-        <ProductRail
+        <ListingRail
           id="deals"
           eyebrow="Price drops"
           title={`Deals ${scope}`}
@@ -104,10 +104,10 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         />
       )}
 
-      <SellCta />
+      <SellBanner />
 
       {rails.new && (
-        <ProductRail
+        <ListingRail
           id="new"
           eyebrow="Newest first"
           title={`Just listed ${scope}`}
@@ -117,11 +117,13 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         />
       )}
       {total > 0 && (
-        <p className="ws-home__all">
-          <Link href={search()} className={buttonClass({ variant: "ghost", arrow: true })}>
-            Browse all {formatCount(total)} listings {scope}
-            <ArrowRightIcon />
-          </Link>
+        <p className="flex justify-center">
+          <Button asChild variant="secondary">
+            <Link to={search()}>
+              Browse all {formatCount(total)} listings {scope}
+              <ArrowRight />
+            </Link>
+          </Button>
         </p>
       )}
     </div>

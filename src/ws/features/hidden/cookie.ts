@@ -6,7 +6,7 @@ export const HIDDEN_COOKIE = "ws-hidden";
 
 export type HiddenIds = { listings: readonly string[]; sellers: readonly string[] };
 
-const ID = /^[A-Za-z0-9]{1,32}$/;
+const ID = /^[\w-]{1,40}$/;
 
 export function encodeHidden(h: HiddenIds) {
   return encodeURIComponent(JSON.stringify({ l: h.listings, s: h.sellers }));

@@ -1,24 +1,20 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { LocationRow } from "@/features/home/LocationRow";
+import { ResultItem } from "@/features/marketplace/ResultItem";
+import { FilterRail, FilterSheet, type FilterProps } from "@/features/search/Filters";
+import { Pending } from "@/features/search/Pending";
+import { ActiveFilters, EndOfResults, NoResults, ProhibitedResults, ResultsHeading } from "@/features/search/ResultsParts";
+import { SaveSearchButton, SortMenu, ViewToggle } from "@/features/search/Toolbar";
 import { rules } from "@ws/config/marketplace-rules";
-import { Morph } from "@ws/components/motion/Morph";
-import { RevealOnScroll } from "@ws/components/motion/RevealOnScroll";
-import { ListingCard } from "@ws/features/listing-card/ListingCard";
 import { setLocation } from "@ws/features/location/actions";
-import { LocationBar } from "@ws/features/location/LocationBar";
 import { getHidden } from "@ws/features/hidden/server";
 import { getAnchor } from "@ws/features/location/server";
-import { FilterPanel } from "@ws/features/search/FilterPanel";
-import { FilterSheet } from "@ws/features/search/FilterSheet";
-import { SaveSearchButton } from "@ws/features/saved/SaveSearchButton";
 import { MarkProhibited } from "@ws/features/search/MarkProhibited";
 import { VIEW_COOKIE, parseView } from "@ws/features/search/view";
-import { ViewToggle } from "@ws/features/search/ViewToggle";
-import { ActiveFilterChips, EndOfResults, ProhibitedResults, ResultsHeader, ZeroResults } from "@ws/features/search/Results";
-import { SearchTransitions, ShowMoreLink } from "@ws/features/search/SearchTransitions";
-import { SortMenu } from "@ws/features/search/SortMenu";
 import { listingPath, repos } from "@ws/lib/data";
 import { formatCount } from "@ws/lib/format";
 import { filterChips } from "@ws/lib/search/filter-labels";
@@ -71,13 +67,13 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   // An id that matches no listing is searched as text, so it simply finds nothing.
   const query: ParsedQuery = parsed.kind === "listing-id" ? { kind: "text", raw: parsed.raw, tokens: [parsed.id] } : parsed;
   const returnTo = hrefWith(PATH, params, "page", null);
-  const bar = <LocationBar anchor={anchor} inferred={inferred} radius={radius} returnTo={returnTo} action={setLocation} />;
+  const bar = <LocationRow anchor={anchor} inferred={inferred} radius={radius} returnTo={returnTo} action={setLocation} />;
 
   if (query.kind === "prohibited") {
     return (
-      <div className="ws-search-page">
+      <div className="flex flex-col gap-stack-lg">
         <MarkProhibited term={parsed.raw} />
-        <ResultsHeader query={parsed.raw} anchor={anchor} near={false} total={0} shown={0} sortMenu={null} />
+        <ResultsHeading query={parsed.raw} anchor={anchor} near={false} total={0} shown={0} />
         <ProhibitedResults />
       </div>
     );
@@ -108,126 +104,111 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           .map((x) => (x.kind === "category" ? { label: `${x.text} in ${x.name}`, href: `${PATH}?q=${encodeURIComponent(x.text)}&cat=${x.cat}` } : { label: x.text, href: `${PATH}?q=${encodeURIComponent(x.text)}` }))
       : [];
 
-  const panel = (variant: "rail" | "sheet", id: string) => (
-    <FilterPanel
-      id={id}
-      variant={variant}
-      filters={filters}
-      facets={result.facets}
-      radius={radius}
-      radiusCounts={result.radiusCounts}
-      total={result.total}
-      categories={categories}
-      params={params}
-    />
-  );
+  const filterProps: FilterProps = {
+    filters,
+    facets: result.facets,
+    radius,
+    radiusCounts: result.radiusCounts,
+    total: result.total,
+    categories,
+    params,
+  };
   const applied = filterChips(filters, categories).length + (radius === rules.location.defaultRadiusKm ? 0 : 1);
-  const sortMenu = <SortMenu current={sort} pathname={PATH} params={params} />;
   const thisPage = hrefWith(PATH, params, "page", null);
-  const headerSort = (
-    <div className="ws-results-head__sort">
-      {sortMenu}
-      <ViewToggle view={view} returnTo={thisPage} />
-    </div>
-  );
+  // the filter controls start again from the URL whenever it changes
+  const filterKey = thisPage;
 
   return (
-    <SearchTransitions pathname={PATH}>
+    <Pending>
       {bar}
-      <div className="ws-search-layout">
-        {/* FilterRail (spec §6): from 1024px, beside the results. */}
-        <aside className="ws-search-rail" aria-label="Filter results">
-          {panel("rail", "filters-rail")}
+      <div className="flex gap-stack-xl">
+        <aside aria-label="Filter results" className="hidden w-64 shrink-0 lg:block">
+          <FilterRail key={filterKey} {...filterProps} />
         </aside>
-        <div className="ws-search-main">
-      <ResultsHeader
-        query={parsed.raw}
-        anchor={anchor}
-        total={result.total}
-        shown={result.shown.length}
-        sortMenu={headerSort}
-      />
-      {result.total > 0 && (
-        <SaveSearchButton href={thisPage} label={`${parsed.raw ? `“${parsed.raw}”` : "Everything"}${filterChips(filters, categories).map((c) => ` · ${c.label}`).join("")} near ${anchor.label}`} />
-      )}
-      {/* Below 1024px: the sticky "Filters · Sort" bar (flows B2 step 4). */}
-      <div className="ws-filterbar">
-        <FilterSheet count={applied}>{panel("sheet", "filters-sheet")}</FilterSheet>
-        {result.total > 0 && sortMenu}
-        {result.total > 0 && <ViewToggle view={view} returnTo={thisPage} className="ws-filterbar__view" />}
-      </div>
-      {didYouMean && (
-        <p className="ws-didyoumean">
-          Did you mean{" "}
-          <Link href={hrefWith(PATH, params, "q", didYouMean.q)}>
-            “{didYouMean.q}”
-          </Link>
-          ? <span className="ws-didyoumean__n">({formatCount(didYouMean.total)} {didYouMean.total === 1 ? "result" : "results"})</span>
-        </p>
-      )}
-      <ActiveFilterChips filters={filters} categories={categories} pathname={PATH} params={params} />
+        <div className="flex min-w-0 flex-1 flex-col gap-stack-lg">
+          <div className="flex flex-wrap items-end justify-between gap-stack-md">
+            <ResultsHeading query={parsed.raw} anchor={anchor} total={result.total} shown={result.shown.length} />
+            <div className="flex flex-wrap items-center gap-stack-sm">
+              <div className="lg:hidden">
+                <FilterSheet key={filterKey} applied={applied} {...filterProps} />
+              </div>
+              {result.total > 0 && (
+                <>
+                  <SortMenu current={sort} params={params} />
+                  <ViewToggle view={view} returnTo={thisPage} />
+                </>
+              )}
+            </div>
+          </div>
+          {result.total > 0 && (
+            <div>
+              <SaveSearchButton href={thisPage} label={`${parsed.raw ? `“${parsed.raw}”` : "Everything"}${filterChips(filters, categories).map((c) => ` · ${c.label}`).join("")} near ${anchor.label}`} />
+            </div>
+          )}
+          {didYouMean && (
+            <p className="type-body">
+              Did you mean{" "}
+              <Link to={hrefWith(PATH, params, "q", didYouMean.q)} className="text-brand-text hover:underline">
+                “{didYouMean.q}”
+              </Link>
+              ? <span className="text-fg-muted">({formatCount(didYouMean.total)} {didYouMean.total === 1 ? "result" : "results"})</span>
+            </p>
+          )}
+          <ActiveFilters filters={filters} categories={categories} params={params} />
 
-      {result.total === 0 ? (
-        <ZeroResults
-          anchor={anchor}
-          radius={radius}
-          radiusCounts={result.radiusCounts}
-          filterCounts={result.filterCounts}
-          filters={filters}
-          categories={categories}
-          pathname={PATH}
-          params={params}
-        />
-      ) : (
-        <>
-          {/* Cards rise in on scroll (GSAP); a sort or filter change crossfades (View Transitions). */}
-          <Morph>
-            <RevealOnScroll count={result.shown.length}>
-              <ul className={`${view === "list" ? "ws-card-list" : "ws-card-grid"} ws-results`} aria-label="Listings">
-                {result.shown.map((l, i) => (
-                  <li key={l.id}>
-                    <ListingCard
-                      listing={l}
-                      variant={view}
-                      anchor={anchor}
-                      headingLevel="h2"
-                      load={i < rules.media.highPriorityCards ? "high" : i < rules.media.eagerCards ? "eager" : "lazy"}
-                    />
+          {result.total === 0 ? (
+            <NoResults
+              anchor={anchor}
+              radius={radius}
+              radiusCounts={result.radiusCounts}
+              filterCounts={result.filterCounts}
+              filters={filters}
+              categories={categories}
+              params={params}
+            />
+          ) : (
+            <>
+              <ul aria-label="Listings" className={view === "list" ? "flex flex-col gap-stack-lg" : "grid grid-cols-2 gap-x-stack-grid gap-y-stack-lg md:grid-cols-3 xl:grid-cols-4"}>
+                {result.shown.map((l) => (
+                  <li key={l.id} className="min-w-0">
+                    <ResultItem listing={l} anchor={anchor} layout={view === "list" ? "wide-row" : "medium"} />
                   </li>
                 ))}
               </ul>
-            </RevealOnScroll>
-          </Morph>
-          {result.shown.length < result.total ? (
-            <div className="ws-results-more">
-              <p className="ws-results-more__progress">
-                You&apos;ve viewed {formatCount(result.shown.length)} of {formatCount(result.total)} results
-              </p>
-              <ShowMoreLink href={hrefWith(PATH, params, "page", String(page + 1))} />
-            </div>
-          ) : (
-            <EndOfResults total={result.total} radius={radius} radiusCounts={result.radiusCounts} pathname={PATH} params={params} />
+              {result.shown.length < result.total ? (
+                <div className="flex flex-col items-center gap-stack-sm">
+                  <p className="type-body-sm text-fg-muted">
+                    You&apos;ve viewed {formatCount(result.shown.length)} of {formatCount(result.total)} results
+                  </p>
+                  <Button asChild variant="secondary">
+                    <Link to={hrefWith(PATH, params, "page", String(page + 1))} preventScrollReset>
+                      Show more results
+                    </Link>
+                  </Button>
+                </div>
+              ) : (
+                <EndOfResults total={result.total} radius={radius} radiusCounts={result.radiusCounts} params={params} />
+              )}
+            </>
           )}
-        </>
-      )}
-      {related.length > 0 && (
-        <nav className="ws-related" aria-labelledby="related-title">
-          <h2 id="related-title" className="ws-related__title">
-            Related searches
-          </h2>
-          <ul>
-            {related.map((r) => (
-              <li key={r.href}>
-                <Link href={r.href} className="ws-related__chip">
-                  {r.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+          {related.length > 0 && (
+            <nav aria-labelledby="related-title" className="flex flex-col gap-stack-sm">
+              <h2 id="related-title" className="type-heading-4">
+                Related searches
+              </h2>
+              <ul className="flex flex-wrap gap-stack-xs">
+                {related.map((r) => (
+                  <li key={r.href}>
+                    <Button asChild variant="secondary" size="sm">
+                      <Link to={r.href}>{r.label}</Link>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
       </div>
-    </SearchTransitions>
+    </Pending>
   );
 }

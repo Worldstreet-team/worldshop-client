@@ -29,7 +29,7 @@ export default defineConfig([
   },
   {
     // shadcn components export their variants beside the component
-    files: ['src/components/ui/**/*.tsx'],
+    files: ['src/components/patterns/**/*.{ts,tsx}', 'src/components/ui/**/*.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {

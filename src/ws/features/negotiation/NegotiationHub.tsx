@@ -6,7 +6,7 @@ import { ChatDotsIcon, CheckShieldIcon, MagnifyingGlassIcon } from "@ws/componen
 import { Avatar, buttonClass, Tabs } from "@ws/components/ui";
 import { requireAuth, useSession } from "@ws/features/auth/session";
 import { VerifiedTick } from "@ws/features/listing-card/atoms/Seller";
-import { replyTime } from "@ws/features/listing-detail/SellerCard";
+import { replyTime } from "@/features/marketplace/replyTime";
 import type { SellerProfile } from "@ws/lib/data/types";
 import type { Context, Role } from "./model";
 import { offersLeft, remainingStock } from "./model";

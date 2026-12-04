@@ -1,0 +1,24 @@
+import { Skeleton } from '@/components/app/skeleton';
+import { Button } from '@/components/ui/button';
+
+export function ResultsLoading() {
+  return (
+    <div role="status" aria-label="Loading results" className="flex flex-col gap-stack-lg">
+      <Skeleton className="h-5 w-64" />
+      <Skeleton className="h-8 w-80 max-w-full" />
+      <div className="grid grid-cols-2 gap-stack-grid md:grid-cols-3 xl:grid-cols-4">
+        {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="aspect-square h-auto" />)}
+      </div>
+    </div>
+  );
+}
+
+export function PageError({ what }: { what: string }) {
+  return (
+    <div role="alert" className="mx-auto flex w-full max-w-page flex-col items-start gap-stack-sm px-gutter py-section">
+      <h1 className="type-heading-2">Couldn&apos;t load {what}</h1>
+      <p className="type-body text-fg-muted">Check your connection and try again.</p>
+      <Button type="button" onClick={() => window.location.reload()}>Try again</Button>
+    </div>
+  );
+}

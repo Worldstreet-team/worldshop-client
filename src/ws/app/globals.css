@@ -14,3 +14,11 @@
 @import "../styles/marketplace/sell.css" layer(components);
 @import "../styles/marketplace/admin.css" layer(components);
 @import "../styles/marketplace/growth.css" layer(components);
+
+/* The design system sets a light default border colour on every element; the old
+   screens expect the text colour. */
+@layer components {
+  .cx-root *, .ws-legacy * {
+    border-color: currentColor;
+  }
+}

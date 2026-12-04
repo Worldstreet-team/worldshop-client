@@ -15,10 +15,6 @@
 .ws-admin-tiles { margin: 0; padding: 0; list-style: none; }
 .ws-admin-tiles .ws-balance { position: relative; }
 .ws-admin-tile-link { color: var(--cx-ember-text); font-size: var(--cx-small); text-decoration: underline; text-underline-offset: 3px; }
-.ws-review-evidence { display: grid; gap: var(--cx-s-3); }
-.ws-review-photos { display: flex; gap: var(--cx-s-2); overflow-x: auto; }
-.ws-review-photos img { flex: none; width: 96px; height: 96px; border-radius: var(--cx-r-sm); background: var(--cx-surface-2); object-fit: cover; }
-.ws-review-desc { max-height: 8lh; overflow: auto; color: var(--cx-text-2); white-space: pre-line; }
 .ws-ledger-filter { max-width: 320px; }
 .ws-table tr[data-hit] td:first-child { box-shadow: inset 3px 0 0 var(--cx-warning); }
 .ws-table__note { color: var(--cx-loss) !important; }
