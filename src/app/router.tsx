@@ -112,6 +112,10 @@ const router = createBrowserRouter([
           { path: 'stores', element: <SuspenseWrapper><StoresDirectoryPage /></SuspenseWrapper> },
           { path: 'malls', element: <SuspenseWrapper><MallsDirectoryPage /></SuspenseWrapper> },
           { path: 'malls/:slug', element: <SuspenseWrapper><MarketplaceMallPage /></SuspenseWrapper> },
+          { path: 'terms', element: <SuspenseWrapper><LegalPage doc="terms" /></SuspenseWrapper> },
+          { path: 'privacy', element: <SuspenseWrapper><LegalPage doc="privacy" /></SuspenseWrapper> },
+          { path: 'safety-tips', element: <SuspenseWrapper><LegalPage doc="safety" /></SuspenseWrapper> },
+          { path: 'cookies', element: <SuspenseWrapper><LegalPage doc="cookies" /></SuspenseWrapper> },
           {
             path: 'account',
             element: (
@@ -131,10 +135,6 @@ const router = createBrowserRouter([
       {
         element: <LegacyPage />,
         children: [
-          { path: 'terms', element: <SuspenseWrapper><LegalPage doc="terms" /></SuspenseWrapper> },
-          { path: 'privacy', element: <SuspenseWrapper><LegalPage doc="privacy" /></SuspenseWrapper> },
-          { path: 'safety-tips', element: <SuspenseWrapper><LegalPage doc="safety" /></SuspenseWrapper> },
-          { path: 'cookies', element: <SuspenseWrapper><LegalPage doc="cookies" /></SuspenseWrapper> },
           // Opening a store or a mall: signed in, but not yet a seller.
           { path: 'vendor/register', element: <ProtectedRoute><SuspenseWrapper><VendorRegistration /></SuspenseWrapper></ProtectedRoute> },
           { path: 'mall/register', element: <ProtectedRoute><SuspenseWrapper><MallRegistration /></SuspenseWrapper></ProtectedRoute> },

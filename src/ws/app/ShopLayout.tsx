@@ -1,13 +1,9 @@
 import { useEffect } from "react";
-import { Outlet, useLocation } from "react-router-dom";
-import { isMigrated } from "@/features/shell/migrated";
+import { Outlet } from "react-router-dom";
 
-/* The buyer pages' main area. The home page is on the WorldStreet design system; the
-   others keep their old page styles until they move. */
 export default function ShopLayout() {
-  const { pathname } = useLocation();
   return (
-    <main id="main" className={isMigrated(pathname) ? "mx-auto w-full max-w-page flex-1 px-gutter py-card-sm" : "cx-container ws-page"} tabIndex={-1}>
+    <main id="main" className="mx-auto w-full max-w-page flex-1 px-gutter py-card-sm" tabIndex={-1}>
       <Outlet />
     </main>
   );

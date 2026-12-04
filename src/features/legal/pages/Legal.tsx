@@ -136,24 +136,24 @@ export default function Legal({ doc }: { doc: keyof typeof DOCS }) {
   usePageTitle(title);
 
   return (
-    <div className="ws-wrap">
-      <article className="ws-legal">
-        <header>
-          <h1 className="ws-h1">{title}</h1>
-          <p className="ws-legal__intro">{intro}</p>
-        </header>
-        {sections.map((s) => (
-          <section key={s.heading}>
-            <h2 className="ws-title">{s.heading}</h2>
-            {s.body.map((p, i) => <p key={i}>{p}</p>)}
-          </section>
-        ))}
-        <footer className="ws-legal__foot">
-          <p className="ws-caption ws-muted">
-            Questions? Reach the team from your <a href="https://dashboard.worldstreetgold.com" target="_blank" rel="noopener noreferrer">WorldStreet dashboard</a>, or head back to the <Link to="/listings">marketplace</Link>.
-          </p>
-        </footer>
-      </article>
-    </div>
+    <article className="mx-auto flex w-full max-w-2xl flex-col gap-stack-xl">
+      <header className="flex flex-col gap-stack-xs">
+        <h1 className="type-heading-1">{title}</h1>
+        <p className="text-fg-secondary">{intro}</p>
+      </header>
+      {sections.map((s) => (
+        <section key={s.heading} className="flex flex-col gap-stack-sm">
+          <h2 className="type-heading-3">{s.heading}</h2>
+          {s.body.map((p, i) => <p key={i} className="text-fg-secondary">{p}</p>)}
+        </section>
+      ))}
+      <footer>
+        <p className="type-body-sm text-fg-muted">
+          Questions? Reach the team from your{' '}
+          <a href="https://dashboard.worldstreetgold.com" target="_blank" rel="noopener noreferrer" className="text-brand-text underline">WorldStreet dashboard</a>, or head back to the{' '}
+          <Link to="/search" className="text-brand-text underline">marketplace</Link>.
+        </p>
+      </footer>
+    </article>
   );
 }

@@ -19,8 +19,8 @@ loading, empty and error states, and works at 390px and 1280px.
 | 10 | Inbox and conversation | `/inbox`, `/inbox/:id`, `/account/messages` | Done |
 | 11 | Offers | `/offers` | Done |
 | 12 | Account | `/account`, `/account/profile` | Done |
-| 13 | Help and legal | `/help/*`, `/terms`, `/privacy`, `/cookies`, `/safety-tips` | |
-| 14 | Not found and error screens | `*` | |
+| 13 | Help and legal | `/help/*`, `/terms`, `/privacy`, `/cookies`, `/safety-tips` | Done |
+| 14 | Not found and error screens | `*` | Done |
 | 15 | Open a store or a mall | `/vendor/register`, `/mall/register` | |
 | 16 | Sell wizard | `/sell/:id` | |
 | 17 | Seller Hub | `/vendor`, `/vendor/listings` | |

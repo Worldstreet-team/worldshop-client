@@ -237,19 +237,3 @@
 }
 
 /* Placeholder pages and the 404: one centred empty state. */
-.ws-coming {
-  display: grid;
-  place-items: center;
-  min-height: 50vh;
-  padding-block: var(--cx-s-8);
-}
-
-.ws-coming .cx-empty {
-  max-width: 34rem;
-}
-
-.ws-coming__phase {
-  display: block;
-  margin-top: var(--cx-s-2);
-  color: var(--cx-text-muted);
-}

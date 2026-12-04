@@ -1,4 +1,5 @@
 import { useRouteError, isRouteErrorResponse } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 
 /**
  * Route-level error fallback. Replaces react-router's raw "Unexpected
@@ -23,27 +24,15 @@ export default function RouteError() {
     );
 
   return (
-    // Carries `ws` itself: an error boundary can render outside MainLayout, so
-    // it cannot rely on an ancestor to scope the token-driven typography.
-    <div className="ws ws-page" style={{ display: 'grid', placeItems: 'center', minHeight: '60vh' }}>
-      <div className="ws-empty">
-        <h1 className="ws-h2">
-          {isChunkError ? 'A new version is available' : 'Something went wrong'}
-        </h1>
-        <p className="ws-body ws-muted" style={{ maxWidth: '44ch' }}>
-          {isChunkError
-            ? 'The store was updated while this tab was open. Reload to get the latest version.'
-            : 'We hit an unexpected error. Reloading usually fixes it.'}
-        </p>
-        <button
-          type="button"
-          className="ws-btn ws-btn--primary ws-btn--sm"
-          onClick={() => window.location.reload()}
-        >
-          Reload page
-        </button>
-        {!isChunkError && <p className="ws-caption ws-subtle">{message}</p>}
-      </div>
+    <div role="alert" className="mx-auto flex min-h-[60dvh] w-full max-w-md flex-col items-center justify-center gap-stack-sm px-gutter py-section text-center">
+      <h1 className="type-heading-2">{isChunkError ? 'A new version is available' : 'Something went wrong'}</h1>
+      <p className="text-fg-muted">
+        {isChunkError
+          ? 'The store was updated while this tab was open. Reload to get the latest version.'
+          : 'We hit an unexpected error. Reloading usually fixes it.'}
+      </p>
+      <Button type="button" onClick={() => window.location.reload()}>Reload page</Button>
+      {!isChunkError && <p className="type-caption break-words text-fg-muted">{message}</p>}
     </div>
   );
 }

@@ -1,6 +1,4 @@
-/** Routes already on the WorldStreet design system; the rest keep the old page styles.
+/** What is left on the old page styles: opening a shop or a mall, the seller screens and
+ *  the sell wizard. Everything else is on the WorldStreet design system.
  *  See docs/redesign-order.md. */
-const MIGRATED = ['/', '/search', '/saved', '/compare', '/categories', '/stores', '/malls', '/inbox', '/offers', '/notifications', '/account'];
-const MIGRATED_UNDER = ['/listing/', '/seller/', '/malls/', '/inbox/', '/account/'];
-
-export const isMigrated = (pathname: string) => MIGRATED.includes(pathname) || MIGRATED_UNDER.some((p) => pathname.startsWith(p));
+export const isMigrated = (pathname: string) => !/^\/(vendor|mall|sell)(\/|$)/.test(pathname);

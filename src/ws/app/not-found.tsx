@@ -1,32 +1,21 @@
-import Link from "next/link";
-import { ArrowRightIcon, MagnifyingGlassIcon } from "@ws/components/icons";
-import { EmptyState, buttonClass } from "@ws/components/ui";
+import { Link } from "react-router-dom";
+import { SearchStatus } from "reicon-react";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/features/marketplace/EmptyState";
 
 /* SCR-029 404 (R-007): say what happened and give a way on, never a dead end. */
 export function NotFoundContent() {
   return (
-      <div className="ws-coming">
-        <EmptyState
-          icon={<MagnifyingGlassIcon />}
-          title="We can't find that page"
-          headingLevel="h1"
-          action={
-            <Link href="/" className={buttonClass({ variant: "ghost", arrow: true })}>
-              Back to shopping
-              <ArrowRightIcon />
-            </Link>
-          }
-        >
-          The link may be old or mistyped. Start again from the home page, where search is at the top.
-        </EmptyState>
-      </div>
+    <EmptyState level="h1" icon={<SearchStatus />} title="We can't find that page" action={<Button asChild variant="secondary"><Link to="/">Back to shopping</Link></Button>}>
+      The link may be old or mistyped. Start again from the home page, where search is at the top.
+    </EmptyState>
   );
 }
 
 /** The whole-page 404, for paths outside every layout's main. */
 export default function NotFound() {
   return (
-    <main id="main" className="cx-container ws-page" tabIndex={-1}>
+    <main id="main" className="mx-auto w-full max-w-page flex-1 px-gutter py-card-sm" tabIndex={-1}>
       <NotFoundContent />
     </main>
   );
