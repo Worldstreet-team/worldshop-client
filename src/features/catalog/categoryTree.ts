@@ -45,3 +45,17 @@ export function childrenWithStock(categories: Category[], parentId: string): Dep
 export function listingCount(n: number): string {
   return `${n.toLocaleString("en-NG")} ${n === 1 ? "listing" : "listings"}`;
 }
+
+/**
+ * The picture a department is shown by: the one an admin uploaded for it, else
+ * the newest listing photo anywhere under it, else nothing.
+ */
+export function categoryImage(categories: Category[], id: string, photos: Record<string, string>): string | undefined {
+  const own = categories.find((c) => c.id === id)?.image;
+  if (own) return own;
+  const under = (parent: string): string[] => [parent, ...categories.filter((c) => c.parentId === parent).flatMap((c) => under(c.id))];
+  const inside = new Set(under(id));
+  // `photos` was filled newest first, and its keys keep that order.
+  const newest = Object.keys(photos).find((c) => inside.has(c));
+  return newest ? photos[newest] : undefined;
+}

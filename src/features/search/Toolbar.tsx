@@ -65,6 +65,7 @@ export function SaveSearchButton({ href, label }: { href: string; label: string 
       type="button"
       variant="ghost"
       size="sm"
+      aria-label="Save this search"
       aria-pressed={saved}
       onClick={() => {
         const wanted = !saved;
@@ -81,7 +82,7 @@ export function SaveSearchButton({ href, label }: { href: string; label: string 
       }}
     >
       <Heart weight={saved ? 'Filled' : 'Outline'} />
-      Save this search
+      <span className="max-md:hidden">Save this search</span>
     </Button>
   );
 }

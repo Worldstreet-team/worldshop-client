@@ -48,6 +48,7 @@ export function ShopHeader({ categories, trending }: Props) {
       label: c.name,
       href,
       icon: <Icon aria-hidden className="size-icon-md" />,
+      image: c.photo ? { src: c.photo, alt: '' } : undefined,
       groups: c.listings.length
         ? [{ title: `New in ${c.name}`, href, links: c.listings.map((l) => ({ label: `${l.title} · ${l.price}`, href: l.href })) }]
         : undefined,
@@ -55,6 +56,7 @@ export function ShopHeader({ categories, trending }: Props) {
   });
   const menuLinks = [
     { label: 'Home', href: '/' },
+    { label: 'All categories', href: '/categories' },
     ...SERVICE_LINKS,
     { label: 'Notifications', href: '/notifications' },
     ...ACCOUNT_PLACES,

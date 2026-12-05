@@ -14,6 +14,8 @@ export type CategoryId = string;
 
 export type Category = {
   id: CategoryId;
+  /** The admin-uploaded picture, when there is one. */
+  image?: string;
   name: string;
   /** Escrow inspection window key in config (L4). */
   inspection: "fashion" | "home" | "electronics" | "phones" | "appliances" | "furniture" | "vehicles" | "property" | "default";

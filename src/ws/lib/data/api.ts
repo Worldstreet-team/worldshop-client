@@ -71,7 +71,7 @@ function inspectionFor(slug: string): Category["inspection"] {
 
 function toCategory(c: ApiCategory): Category {
   const kind = VEHICLE.test(c.slug) ? "vehicle" : PROPERTY.test(c.slug) ? "property" : "goods";
-  return { id: c.slug, name: c.name, inspection: inspectionFor(c.slug), kind };
+  return { id: c.slug, name: c.name, image: c.image || undefined, inspection: inspectionFor(c.slug), kind };
 }
 
 /**

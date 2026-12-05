@@ -136,15 +136,11 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
                 <>
                   <SortMenu current={sort} params={params} />
                   <ViewToggle view={view} returnTo={thisPage} />
+                  <SaveSearchButton href={thisPage} label={`${parsed.raw ? `“${parsed.raw}”` : "Everything"}${filterChips(filters, categories).map((c) => ` · ${c.label}`).join("")} near ${anchor.label}`} />
                 </>
               )}
             </div>
           </div>
-          {result.total > 0 && (
-            <div>
-              <SaveSearchButton href={thisPage} label={`${parsed.raw ? `“${parsed.raw}”` : "Everything"}${filterChips(filters, categories).map((c) => ` · ${c.label}`).join("")} near ${anchor.label}`} />
-            </div>
-          )}
           {didYouMean && (
             <p className="type-body">
               Did you mean{" "}

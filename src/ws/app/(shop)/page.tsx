@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "reicon-react";
 import { Button } from "@/components/ui/button";
-import { CategoryGrid } from "@/features/home/CategoryGrid";
 import { Highlights } from "@/features/home/Highlights";
 import { ListingRail } from "@/features/home/ListingRail";
 import { LocationRow } from "@/features/home/LocationRow";
@@ -14,13 +13,13 @@ import { getAnchor } from "@ws/features/location/server";
 import { HERO_SLIDES } from "@ws/lib/copy/trust";
 import { repos } from "@ws/lib/data";
 import { formatCount } from "@ws/lib/format";
-import { categoryTiles, homeRails, nearbyCount } from "@ws/lib/home";
+import { homeRails, nearbyCount } from "@ws/lib/home";
 import { first } from "@ws/lib/search/params";
 import { parseRadius, radiusParam } from "@ws/lib/search/radius";
 import type { Metadata } from "next";
 
 /* SCR-001 Home (flows B1, spec §4): location first (search is in the header),
-   categories with honest counts, Recently viewed and Near you, then the hero (moved
+   Recently viewed and Near you, then the hero (moved
    below Near you and the trust strip removed, owner's direction 7 Oct), then rails in B1 order with every listing shown once (R-013) and short rails left
    out (R-014). The radius is in the URL (R-011), as on /search. Header, category
    rail, Recently viewed and Because you saved arrive with Phases 1 and 2. */
@@ -30,15 +29,13 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
   const radius = parseRadius(params.radius);
-  const [{ anchor, inferred }, hidden, categories, listings, recent] = await Promise.all([
+  const [{ anchor, inferred }, hidden, listings, recent] = await Promise.all([
     getAnchor(),
     getHidden(),
-    repos.categories.list(),
     repos.listings.list(),
     getRecentlyViewed(),
   ]);
   const input = { listings, anchor, radius, hidden };
-  const tiles = categoryTiles({ ...input, categories });
   const rails = homeRails({ ...input, recent });
   const total = nearbyCount(input);
 
@@ -58,7 +55,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {/* F11: one h1. The hero's slides are h2s because they rotate. */}
       <h1 className="sr-only">WorldStore Marketplace: buy and sell near you</h1>
       <LocationRow anchor={anchor} inferred={inferred} radius={radius} returnTo={returnTo} action={setLocation} />
-      <CategoryGrid tiles={tiles} radius={radius} />
       {/* B1: returning buyers see what they looked at first; other rails skip those (R-013). */}
       {rails.recent && (
         <ListingRail
