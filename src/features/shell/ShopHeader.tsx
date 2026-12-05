@@ -79,7 +79,7 @@ export function ShopHeader({ categories, trending }: Props) {
           </div>
           <Logo />
           <div className="order-last w-full md:order-none md:flex-1">
-            <HeaderSearch trending={trending} scopes={categories} />
+            <HeaderSearch trending={trending} />
           </div>
           <div className="ml-auto flex items-center gap-1">
             <Button asChild variant="ghost" size="icon-lg">

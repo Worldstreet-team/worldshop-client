@@ -20,7 +20,7 @@ const VoiceButton = import.meta.env.DEV && import.meta.env.VITE_OPENAI_API_KEY ?
 
 /*
  * app/layout.tsx as a react-router layout. The reference awaited its header data on
- * the server; here the shell renders at once and the category menu and search scopes
+ * the server; here the shell renders at once and the category menu and search suggestions
  * fill in when the catalogue arrives. <html>/<body> attributes live in index.html.
  */
 

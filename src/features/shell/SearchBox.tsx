@@ -7,7 +7,6 @@ import {
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { SearchInput } from '@/components/ui/search-input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { localFetch } from '@ws/compat/localApi';
 import { rules } from '@ws/config/marketplace-rules';
@@ -20,7 +19,7 @@ import { suggestionMatch } from '@ws/lib/search/words';
 /* The header's search (a WAI-ARIA combobox):
    - Empty or one character: recent and trending searches.
    - Two or more: live suggestions after a pause. If they fail, recent searches still show.
-   - A category scope select beside the field on desktop.
+   - A new search covers every category; picking "… in <category>" narrows it.
    - On phones the suggestions fill the screen, with Cancel.
    - Up and down put a search suggestion in the field, Escape puts back what was typed,
      Shift+Delete removes a recent search. */
@@ -58,11 +57,11 @@ function Highlight({ text, typed }: { text: string; typed: string }) {
   return <>{parts.map((p, i) => (p.typed ? <span key={i}>{p.s}</span> : <b key={i} className="font-semibold">{p.s}</b>))}</>;
 }
 
-type Props = { trending: readonly string[]; scopes: readonly { id: string; name: string }[] };
+type Props = { trending: readonly string[] };
 
 /** On /search it shows the query being viewed; everywhere it keeps a non-default
  *  radius so a new search stays in the same area. */
-export function HeaderSearch({ trending, scopes }: Props) {
+export function HeaderSearch({ trending }: Props) {
   const { pathname } = useLocation();
   const [params] = useSearchParams();
   const prohibited = useProhibited();
@@ -72,20 +71,18 @@ export function HeaderSearch({ trending, scopes }: Props) {
   const blocked = prohibited !== null && prohibited === q;
   return (
     <SearchBox
+      // the category too, so the field starts over on each results page
       key={`${q}|${cat}`}
       defaultValue={q}
-      defaultScope={cat}
       radius={radius === rules.location.defaultRadiusKm ? undefined : radiusParam(radius)}
       trending={blocked ? [] : trending}
       suggestions={!blocked}
-      scopes={scopes}
     />
   );
 }
 
-function SearchBox({ defaultValue, defaultScope, radius, trending, suggestions, scopes }: Props & {
+function SearchBox({ defaultValue, radius, trending, suggestions }: Props & {
   defaultValue: string;
-  defaultScope: string;
   radius?: string;
   suggestions: boolean;
 }) {
@@ -97,7 +94,8 @@ function SearchBox({ defaultValue, defaultScope, radius, trending, suggestions, 
   /** What was typed (filters the list) and what the field shows (follows up and down). */
   const [typed, setTyped] = useState(defaultValue);
   const [value, setValue] = useState(defaultValue);
-  const [scope, setScope] = useState(defaultScope);
+  /** Set only while a category suggestion is being submitted. */
+  const pickedCat = useRef('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [live, setLive] = useState<{ for: string; items: Suggestion[] }>({ for: '', items: [] });
@@ -158,8 +156,8 @@ function SearchBox({ defaultValue, defaultScope, radius, trending, suggestions, 
     flushSync(() => {
       setTyped(o.term);
       setValue(o.term);
-      if (o.kind === 'category') setScope(o.cat);
     });
+    if (o.kind === 'category') pickedCat.current = o.cat;
     formRef.current?.requestSubmit();
   };
 
@@ -170,7 +168,8 @@ function SearchBox({ defaultValue, defaultScope, radius, trending, suggestions, 
     close();
     inputRef.current?.blur();
     const query = new URLSearchParams();
-    if (scope) query.set('cat', scope);
+    if (pickedCat.current) query.set('cat', pickedCat.current);
+    pickedCat.current = '';
     query.set('q', field);
     if (radius) query.set('radius', radius);
     navigate(`/search?${query}`);
@@ -217,17 +216,6 @@ function SearchBox({ defaultValue, defaultScope, radius, trending, suggestions, 
 
   return (
     <form ref={formRef} role="search" aria-label="Search WorldStore" onSubmit={submit} onBlur={onBlur} className="flex w-full items-center gap-stack-sm">
-      {scopes.length > 0 && (
-        <Select value={scope || 'all'} onValueChange={(v) => setScope(v === 'all' ? '' : v)}>
-          <SelectTrigger aria-label="Search in" className="hidden w-44 shrink-0 lg:flex">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All categories</SelectItem>
-            {scopes.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      )}
       <Popover.Root open={expanded}>
         <Popover.Anchor asChild>
           <div className="min-w-0 flex-1">
