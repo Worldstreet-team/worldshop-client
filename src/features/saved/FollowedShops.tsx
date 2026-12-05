@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Shop } from 'reicon-react';
+import { ShopIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { Skeleton } from '@/components/app/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -20,14 +20,14 @@ export function FollowedShops() {
   if (ids.length > 0 && isPending) return <Skeleton className="h-16 w-full" />;
   if (isError) {
     return (
-      <EmptyState icon={<Shop />} title="We couldn't load your shops" action={<Button type="button" onClick={() => refetch()}>Try again</Button>}>
+      <EmptyState icon={<ShopIcon />} title="We couldn't load your shops" action={<Button type="button" onClick={() => refetch()}>Try again</Button>}>
         Check your connection and try again.
       </EmptyState>
     );
   }
   if (!data?.length) {
     return (
-      <EmptyState icon={<Shop />} title="No shops followed yet" action={<Button asChild><Link to="/stores">Browse shops</Link></Button>}>
+      <EmptyState icon={<ShopIcon />} title="No shops followed yet" action={<Button asChild><Link to="/stores">Browse shops</Link></Button>}>
         Follow a shop from its page to find it here.
       </EmptyState>
     );

@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Check, CheckRead, Send } from 'reicon-react';
+import { ArrowLeftIcon, CheckIcon, CheckCheckIcon, SendIcon } from '@worldstreet/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
@@ -67,7 +67,7 @@ export function Thread({ listing, messages, role, who, backHref, loading, closed
     <section aria-label={`Conversation with ${who.name}`} className="flex min-h-0 min-w-0 flex-col gap-stack-sm">
       <header className="flex items-center gap-stack-sm">
         <Button asChild variant="ghost" size="icon" className="md:hidden">
-          <Link to={backHref} aria-label="All conversations"><ArrowLeft /></Link>
+          <Link to={backHref} aria-label="All conversations"><ArrowLeftIcon /></Link>
         </Button>
         <Avatar>
           {who.logo && <AvatarImage src={who.logo} alt="" />}
@@ -113,8 +113,8 @@ export function Thread({ listing, messages, role, who, backHref, loading, closed
                 <span className="flex items-center gap-1 type-caption text-fg-muted">
                   <time dateTime={new Date(m.at).toISOString()}>{clock.format(m.at)}</time>
                   {own && (m.read
-                    ? <CheckRead aria-label="Read" className="size-glyph-xs" />
-                    : <Check aria-label="Sent" className="size-glyph-xs" />)}
+                    ? <CheckCheckIcon label="Read" className="size-glyph-xs" />
+                    : <CheckIcon label="Sent" className="size-glyph-xs" />)}
                 </span>
               </article>
             </Fragment>
@@ -144,7 +144,7 @@ export function Thread({ listing, messages, role, who, backHref, loading, closed
               onChange={(e) => { setDraft(e.target.value); setAcknowledge(false); }}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) submit(e); }}
             />
-            <Button type="submit" size="icon" aria-label="Send message" disabled={sending || !draft.trim() || (risky && !acknowledge)}><Send /></Button>
+            <Button type="submit" size="icon" aria-label="Send message" disabled={sending || !draft.trim() || (risky && !acknowledge)}><SendIcon /></Button>
           </div>
         </form>
       )}

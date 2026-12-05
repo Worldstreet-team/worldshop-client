@@ -1,8 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import {
-  Plus as PlusIcon, HierarchySquare as TreeIcon, Trash as TrashIcon, X as XIcon,
-  ChevronDown as ChevronDownIcon, ChevronRight as ChevronRightIcon,
-} from 'reicon-react';
+import { PlusIcon, FolderTreeIcon, TrashIcon, XIcon, ChevronDownIcon, ChevronRightIcon } from '@worldstreet/icons';
 import { adminService, type AdminCategory, type CreateCategoryData, type UpdateCategoryData } from '@/features/admin/api';
 import { useUIStore } from '@/shared/store/uiStore';
 import { toApiError } from '@/shared/lib/api';
@@ -235,7 +232,7 @@ export default function AdminCategories() {
             </div>
           ) : categories.length === 0 ? (
             <div className="grid justify-items-center gap-stack-sm py-section text-center">
-              <TreeIcon aria-hidden className="size-icon-2xl text-fg-muted" />
+              <FolderTreeIcon aria-hidden className="size-icon-2xl text-fg-muted" />
               <h2 className="type-heading-4">No categories yet</h2>
               <p className="type-caption text-fg-muted">Create your first category to organize listings.</p>
             </div>

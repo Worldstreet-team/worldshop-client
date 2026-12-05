@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Copy } from 'reicon-react';
+import { CopyIcon } from '@worldstreet/icons';
 import { Alert } from '@/components/app/alert';
 import { Skeleton } from '@/components/app/skeleton';
 import { Button } from '@/components/ui/button';
@@ -90,7 +90,7 @@ export default function MallSettings() {
           <code className="type-body-sm break-all">{publicUrl}</code>
           <div className="flex flex-wrap items-center gap-stack-sm">
             <Button type="button" variant="secondary" size="sm" onClick={copyUrl}>
-              <Copy aria-hidden />
+              <CopyIcon aria-hidden />
               {copied ? 'Copied' : 'Copy'}
             </Button>
             {mall.isPubliclyVisible ? (

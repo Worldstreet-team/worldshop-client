@@ -1,4 +1,4 @@
-import { Verify } from 'reicon-react';
+import { BadgeCheckIcon } from '@worldstreet/icons';
 import { Badge } from '@/components/ui/badge';
 import type { PublicStore } from '@/features/stores/api';
 import { isVerifiedTier, replyTime, sinceLabel, VERIFICATION_LABEL } from '@/features/stores/model';
@@ -18,7 +18,7 @@ export function StoreCard({ store }: { store: PublicStore }) {
       logo={store.logo}
       banner={store.banner}
       badge={isVerifiedTier(store.verificationTier) && (
-        <Badge variant="secondary"><Verify weight="Filled" aria-hidden />{VERIFICATION_LABEL[store.verificationTier]}</Badge>
+        <Badge variant="secondary"><BadgeCheckIcon aria-hidden />{VERIFICATION_LABEL[store.verificationTier]}</Badge>
       )}
       lines={[
         [formatLocation([store.city, store.state], store.country), store.mall && `Part of ${store.mall.name}`].filter(Boolean).join(' · '),

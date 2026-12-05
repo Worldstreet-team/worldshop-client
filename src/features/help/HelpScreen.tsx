@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Card, Comment, InfoCircle, Package, ShieldTick } from 'reicon-react';
+import { CardIcon, CommentIcon, InfoIcon, PackageIcon, ShieldCheckIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/features/marketplace/EmptyState';
 import { rules } from '@ws/config/marketplace-rules';
@@ -8,17 +8,17 @@ import { ESCROW } from '@ws/lib/copy/escrow';
 /** A help topic that is linked to but not written yet. */
 export function HelpPlaceholder({ title }: { title: string }) {
   return (
-    <EmptyState level="h1" icon={<InfoCircle />} title={title} action={<Button asChild variant="secondary"><Link to="/">Back to shopping</Link></Button>}>
+    <EmptyState level="h1" icon={<InfoIcon />} title={title} action={<Button asChild variant="secondary"><Link to="/">Back to shopping</Link></Button>}>
       This help page is being written. Coming in Phase 6 of the build, with orders and escrow.
     </EmptyState>
   );
 }
 
 const STEPS = [
-  { Icon: Card, title: 'Pay', body: "Review the seller's payment request, including item price, quantity and delivery, then pay through WorldStore." },
-  { Icon: ShieldTick, title: 'We hold it', body: ESCROW.orderHeld },
-  { Icon: Package, title: 'Receive and check it', body: 'Use the delivery PIN only when the item is in your hands. Your order shows the time left to inspect it and report a problem.' },
-  { Icon: Comment, title: 'We pay the seller', body: 'Confirm everything is fine, or wait for the inspection window to end. Reporting a problem first freezes the affected payment.' },
+  { Icon: CardIcon, title: 'Pay', body: "Review the seller's payment request, including item price, quantity and delivery, then pay through WorldStore." },
+  { Icon: ShieldCheckIcon, title: 'We hold it', body: ESCROW.orderHeld },
+  { Icon: PackageIcon, title: 'Receive and check it', body: 'Use the delivery PIN only when the item is in your hands. Your order shows the time left to inspect it and report a problem.' },
+  { Icon: CommentIcon, title: 'We pay the seller', body: 'Confirm everything is fine, or wait for the inspection window to end. Reporting a problem first freezes the affected payment.' },
 ];
 
 const WINDOWS = [

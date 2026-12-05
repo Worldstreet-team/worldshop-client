@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Buildings, LinkSquare } from 'reicon-react';
+import { Building2Icon, ExternalLinkIcon } from '@worldstreet/icons';
 import { Alert } from '@/components/app/alert';
 import { Skeleton } from '@/components/app/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -141,7 +141,7 @@ export default function MallDashboard() {
 
   if (!mall) {
     return (
-      <EmptyState level="h1" icon={<Buildings />} title="Could not load your mall" action={<Button onClick={() => { setLoading(true); load(); }}>Try again</Button>} />
+      <EmptyState level="h1" icon={<Building2Icon />} title="Could not load your mall" action={<Button onClick={() => { setLoading(true); load(); }}>Try again</Button>} />
     );
   }
 
@@ -173,7 +173,7 @@ export default function MallDashboard() {
           </div>
           {mall.isPubliclyVisible && (
             <Button asChild variant="secondary" size="sm">
-              <Link to={`/malls/${mall.slug}`}><LinkSquare aria-hidden />View Mall Page</Link>
+              <Link to={`/malls/${mall.slug}`}><ExternalLinkIcon aria-hidden />View Mall Page</Link>
             </Button>
           )}
         </header>

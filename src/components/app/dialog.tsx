@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import { X as XIcon } from 'reicon-react';
+import { XIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 
 // worldstreet ships a side sheet but no centred dialog

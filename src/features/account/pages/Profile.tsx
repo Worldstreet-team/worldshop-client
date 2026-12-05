@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Export } from 'reicon-react';
+import { ExternalLinkIcon } from '@worldstreet/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { Button } from '@/components/ui/button';
@@ -252,7 +252,7 @@ export default function ProfilePage() {
           <p className="type-body-sm text-fg-muted">Your password lives with your WorldStreet account.</p>
         </div>
         <Button asChild variant="secondary">
-          <a href={securityUrl} target="_blank" rel="noopener noreferrer">Change password<Export aria-hidden /></a>
+          <a href={securityUrl} target="_blank" rel="noopener noreferrer">Change password<ExternalLinkIcon aria-hidden /></a>
         </Button>
       </section>
     </div>

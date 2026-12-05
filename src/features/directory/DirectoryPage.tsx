@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { SearchNormal } from 'reicon-react';
+import { SearchIcon } from '@worldstreet/icons';
 import { Skeleton } from '@/components/app/skeleton';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/features/marketplace/EmptyState';
@@ -40,7 +40,7 @@ export function DirectoryPage<T extends { id: string }>({ title, noun: [one, man
           {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-56" />)}
         </div>
       ) : failed ? (
-        <EmptyState icon={<SearchNormal />} title={`Couldn't load ${many}`} action={<Button type="button" onClick={onRetry}>Try again</Button>}>
+        <EmptyState icon={<SearchIcon />} title={`Couldn't load ${many}`} action={<Button type="button" onClick={onRetry}>Try again</Button>}>
           Check your connection and try again{filtered ? '. Your location is still set' : ''}.
         </EmptyState>
       ) : items.length === 0 ? (

@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { Eye as EyeIcon, EyeOff as EyeOffIcon } from 'reicon-react';
+import { EyeIcon, EyeOffIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 

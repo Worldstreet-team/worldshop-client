@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Minus as MinusIcon, Plus as PlusIcon } from "reicon-react";
+import { MinusIcon, PlusIcon } from "@worldstreet/icons";
 import { cn } from "@/lib/utils";
 
 const numberFieldVariants = cva(

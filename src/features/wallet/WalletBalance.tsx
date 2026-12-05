@@ -1,5 +1,5 @@
 import { DropdownMenu } from 'radix-ui';
-import { Eye, EyeSlash } from 'reicon-react';
+import { EyeIcon, EyeSlashIcon } from '@worldstreet/icons';
 import { useWalletBalance } from '@/features/wallet/hooks/useWalletBalance';
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
@@ -20,7 +20,7 @@ export function WalletBalance({ className }: { className: string }) {
       aria-label={balanceHidden ? 'Wallet balance hidden. Show it' : `Wallet ${money.format(balance.availableMinor / 100)}. Hide it`}
     >
       <span className="flex-1">Wallet {balanceHidden ? '••••' : money.format(balance.availableMinor / 100)}</span>
-      {balanceHidden ? <EyeSlash weight="Filled" className="size-glyph-sm" /> : <Eye className="size-glyph-sm" />}
+      {balanceHidden ? <EyeSlashIcon className="size-glyph-sm" /> : <EyeIcon className="size-glyph-sm" />}
     </DropdownMenu.CheckboxItem>
   );
 }

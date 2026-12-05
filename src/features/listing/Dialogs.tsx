@@ -1,5 +1,5 @@
 import { useActionState, useState } from 'react';
-import { Link2 } from 'reicon-react';
+import { Link2Icon } from '@worldstreet/icons';
 import { Dialog } from '@/components/app/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -39,7 +39,7 @@ export function ShareDialog({ share, onClose }: { share: ShareData; onClose: () 
             }
           }}
         >
-          <Link2 />
+          <Link2Icon />
           {copied ? 'Link copied' : 'Copy link'}
         </Button>
         {targets.map((t) => (

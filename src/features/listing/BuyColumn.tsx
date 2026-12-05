@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Comment, Eye, InfoCircle, Shield } from 'reicon-react';
+import { CommentIcon, EyeIcon, InfoIcon, ShieldIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { Alert } from '@/components/app/alert';
 import { Badge } from '@/components/ui/badge';
@@ -76,7 +76,7 @@ export function BuyColumn({ listing, state, now, similarHref, messageHref, moreF
         <>
           <Actions listing={listing} />
           <p className="flex items-start gap-icon-gap type-body-sm">
-            {goods ? <Shield aria-hidden className="mt-0.5 size-icon-sm shrink-0 text-fg-muted" /> : <InfoCircle aria-hidden className="mt-0.5 size-icon-sm shrink-0 text-fg-muted" />}
+            {goods ? <ShieldIcon aria-hidden className="mt-0.5 size-icon-sm shrink-0 text-fg-muted" /> : <InfoIcon aria-hidden className="mt-0.5 size-icon-sm shrink-0 text-fg-muted" />}
             <span>
               {goods ? ESCROW.strip : escrowLine(listing.category)}{' '}
               {goods && <Link to={ESCROW.learnMoreHref} className="text-brand-text hover:underline">How escrow works</Link>}
@@ -114,7 +114,7 @@ function Actions({ listing }: { listing: ListingWithSeller }) {
       ) : (
         <>
           <Button asChild size="lg">
-            <Link to={`/inbox?listing=${listing.id}`}><Comment />Contact seller</Link>
+            <Link to={`/inbox?listing=${listing.id}`}><CommentIcon />Contact seller</Link>
           </Button>
           {/* the lesser ways in are links, so only one thing looks like the button */}
           {(listing.category.kind === 'property' || listing.offers_enabled) && (
@@ -139,7 +139,7 @@ function Demand({ listing }: { listing: ListingWithSeller }) {
   if (!parts.length) return null;
   return (
     <p className="flex items-center gap-icon-gap type-body-sm">
-      <Eye aria-hidden className="size-icon-sm shrink-0 text-fg-muted" />
+      <EyeIcon aria-hidden className="size-icon-sm shrink-0 text-fg-muted" />
       <span><strong>People want this.</strong> {parts.join(' · ').replace(/^./, (c) => c.toUpperCase())}.</span>
     </p>
   );

@@ -1,15 +1,15 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { AddCircle, Category, Comment, Shop, Star, Tag } from 'reicon-react';
+import { PlusCircleIcon, DashboardIcon, CommentIcon, ShopIcon, StarIcon, TagIcon } from '@worldstreet/icons';
 import { cn } from '@/lib/utils';
 
 const NAV = [
-  { href: '/vendor', label: 'Overview', Icon: Category },
-  { href: '/vendor/listings', label: 'Listings', Icon: Tag },
-  { href: '/inbox?as=seller', label: 'Messages', Icon: Comment },
-  { href: '/vendor/reviews', label: 'Reviews', Icon: Star },
-  { href: '/sell/new', label: 'Create listing', Icon: AddCircle },
-  { href: '/vendor/settings', label: 'Shop settings', Icon: Shop },
+  { href: '/vendor', label: 'Overview', Icon: DashboardIcon },
+  { href: '/vendor/listings', label: 'Listings', Icon: TagIcon },
+  { href: '/inbox?as=seller', label: 'Messages', Icon: CommentIcon },
+  { href: '/vendor/reviews', label: 'Reviews', Icon: StarIcon },
+  { href: '/sell/new', label: 'Create listing', Icon: PlusCircleIcon },
+  { href: '/vendor/settings', label: 'Shop settings', Icon: ShopIcon },
 ];
 
 /** The Seller Hub's sidebar on desktop, a scrolling row on phones. */
@@ -38,7 +38,7 @@ export function SellerShell({ children }: { children: ReactNode }) {
                     current ? 'bg-surface-hover text-fg' : 'text-fg-secondary',
                   )}
                 >
-                  <Icon aria-hidden weight={current ? 'Filled' : 'Outline'} className="size-icon-sm" />
+                  <Icon aria-hidden data-filled={current} className="size-icon-sm" />
                   {label}
                 </Link>
               </li>

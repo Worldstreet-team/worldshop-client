@@ -1,7 +1,7 @@
 import { useState, useEffect, useId, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Check, Copy, GalleryAdd, LinkSquare } from 'reicon-react';
+import { CheckIcon, CopyIcon, ImagePlusIcon, ExternalLinkIcon } from '@worldstreet/icons';
 import { Alert } from '@/components/app/alert';
 import { Field } from '@/components/app/field';
 import { CountryField, StateField } from '@/components/app/place-selects';
@@ -355,7 +355,7 @@ export default function VendorSettings() {
                   </>
                 ) : (
                   <label className="flex h-24 w-full cursor-pointer flex-col items-center justify-center gap-stack-xs rounded-panel bg-surface-hover type-body-sm text-fg-muted hover:bg-surface-strong has-focus-visible:ring-2 has-focus-visible:ring-ring">
-                    <GalleryAdd aria-hidden className="size-icon-sm" />
+                    <ImagePlusIcon aria-hidden className="size-icon-sm" />
                     <span>{uploading === kind ? 'Uploading…' : `Choose a ${kind} image`}</span>
                     <input type="file" accept="image/*" className="sr-only" disabled={uploading === kind} onChange={(e) => uploadImage(kind, e.target.files)} />
                   </label>
@@ -373,14 +373,14 @@ export default function VendorSettings() {
           <code className="type-body-sm break-all">{publicUrl}</code>
           <div className="flex flex-wrap items-center gap-stack-sm">
             <Button type="button" variant="secondary" size="sm" onClick={copyUrl}>
-              {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+              {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
               {copied ? 'Copied' : 'Copy'}
             </Button>
             {store.isPubliclyVisible ? (
               <Button asChild variant="ghost" size="sm">
                 <Link to={`/stores/${store.slug}`}>
                   View public page
-                  <LinkSquare aria-hidden />
+                  <ExternalLinkIcon aria-hidden />
                 </Link>
               </Button>
             ) : (

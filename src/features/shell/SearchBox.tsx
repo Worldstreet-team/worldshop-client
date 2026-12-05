@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { Popover } from 'radix-ui';
-import { Category, Clock, CloseCircle, Image, Search, Store, TrendUp } from 'reicon-react';
+import {
+  CategoriesIcon, ClockIcon, XCircleIcon, ImageIcon, SearchIcon, StoreIcon, TrendingUpIcon,
+} from '@worldstreet/icons';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { SearchInput } from '@/components/ui/search-input';
@@ -36,7 +38,7 @@ const GROUPS: { label: string; kinds: Option['kind'][] }[] = [
   { label: 'Listings', kinds: ['listing'] },
 ];
 
-const ICONS = { recent: Clock, trending: TrendUp, query: Search, category: Category, seller: Store, listing: Image };
+const ICONS = { recent: ClockIcon, trending: TrendingUpIcon, query: SearchIcon, category: CategoriesIcon, seller: StoreIcon, listing: ImageIcon };
 
 const isPhone = () => window.matchMedia('(max-width: 767px)').matches;
 const isLink = (o: Option): o is Extract<Option, { href: string }> => 'href' in o;
@@ -298,7 +300,7 @@ function SearchBox({ defaultValue, defaultScope, radius, trending, suggestions, 
                               setActive(-1);
                             }}
                           >
-                            <CloseCircle className="size-icon-sm" />
+                            <XCircleIcon className="size-icon-sm" />
                           </span>
                         )}
                       </div>

@@ -1,4 +1,4 @@
-import { ArrowRight } from 'reicon-react';
+import { ArrowRightIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ESCROW } from '@ws/lib/copy/escrow';
@@ -13,7 +13,7 @@ export function SellBanner() {
       <Button asChild variant="inverse">
         <Link to="/vendor">
           Start selling
-          <ArrowRight />
+          <ArrowRightIcon />
         </Link>
       </Button>
     </section>

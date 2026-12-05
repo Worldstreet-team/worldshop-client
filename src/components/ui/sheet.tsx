@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { X as XIcon } from "reicon-react";
+import { XIcon } from "@worldstreet/icons";
 import { Dialog as SheetPrimitive } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

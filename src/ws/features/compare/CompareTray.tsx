@@ -1,4 +1,4 @@
-import { CloseCircle } from "reicon-react";
+import { XCircleIcon } from "@worldstreet/icons";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { rules } from "@ws/config/marketplace-rules";
@@ -25,7 +25,7 @@ export function CompareTray() {
               )}
               <span className="sr-only">{listing?.title ?? id}</span>
               <button type="button" aria-label={`Remove ${listing?.title ?? "item"} from compare`} onClick={() => toggleCompare(id)} className="absolute -top-2 -right-2 grid size-6 place-items-center rounded-pill bg-canvas">
-                <CloseCircle className="size-icon-sm" />
+                <XCircleIcon className="size-icon-sm" />
               </button>
             </li>
           );

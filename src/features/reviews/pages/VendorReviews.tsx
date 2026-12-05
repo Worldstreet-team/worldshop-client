@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, Star } from 'reicon-react';
+import { ChevronLeftIcon, StarIcon } from '@worldstreet/icons';
 import { Skeleton } from '@/components/app/skeleton';
 import { Stat, Stats } from '@/components/app/stat';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -171,7 +171,7 @@ export default function VendorReviews() {
         </div>
       ) : reviews.length === 0 ? (
         <EmptyState
-          icon={<Star />}
+          icon={<StarIcon />}
           title={unrepliedOnly ? 'Nothing waiting' : 'No reviews yet'}
           action={!unrepliedOnly && <Button asChild><Link to="/inbox?as=seller">Go to messages</Link></Button>}
         >
@@ -252,13 +252,13 @@ export default function VendorReviews() {
       {totalPages > 1 && (
         <nav aria-label="Review pages" className="flex items-center justify-center gap-stack-md">
           <Button type="button" variant="secondary" size="icon-sm" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-            <ChevronLeft aria-hidden />
+            <ChevronLeftIcon aria-hidden />
           </Button>
           <span className="type-body-sm text-fg-muted tabular-nums">
             Page {page} of {totalPages} · {total} review{total === 1 ? '' : 's'}
           </span>
           <Button type="button" variant="secondary" size="icon-sm" aria-label="Next page" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
-            <ChevronLeft aria-hidden className="rotate-180" />
+            <ChevronLeftIcon aria-hidden className="rotate-180" />
           </Button>
         </nav>
       )}

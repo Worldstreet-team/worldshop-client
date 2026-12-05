@@ -1,4 +1,4 @@
-import { AddCircle, Trash } from 'reicon-react';
+import { PlusCircleIcon, TrashIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Field } from '@/components/app/field';
@@ -67,7 +67,7 @@ function Variants({ ed, error }: { ed: Editor; error?: string }) {
         <div key={i} className="flex flex-col gap-stack-sm rounded-panel bg-surface-elevated p-card-sm">
           <div className="flex items-center justify-between gap-stack-md">
             <h3 className="type-label">Variant {i + 1}</h3>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove variant ${i + 1}`} onClick={() => ed.setVariants((all) => all.filter((_, j) => j !== i))}><Trash /></Button>
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove variant ${i + 1}`} onClick={() => ed.setVariants((all) => all.filter((_, j) => j !== i))}><TrashIcon /></Button>
           </div>
           <div className="grid gap-stack-md sm:grid-cols-2">
             {ed.variantAttrs.map((attr, a) => (
@@ -88,7 +88,7 @@ function Variants({ ed, error }: { ed: Editor; error?: string }) {
         </div>
       ))}
       <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => ed.setVariants((all) => [...all, { name: '', attributes: {}, isAvailable: true }])}>
-        <AddCircle />Add a variant
+        <PlusCircleIcon />Add a variant
       </Button>
     </Group>
   );

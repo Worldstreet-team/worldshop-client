@@ -1,4 +1,4 @@
-import { Microphone } from 'reicon-react';
+import { MicIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useVoiceAgent } from '@/features/voice/hooks/useVoiceAgent';
@@ -25,7 +25,7 @@ export default function VoiceButton() {
         {error ?? (agentState === 'idle' ? '' : STATE_LABELS[agentState])}
       </p>
       <Button type="button" size="icon" variant={agentState === 'idle' ? 'secondary' : 'default'} aria-label={STATE_LABELS[agentState]} onClick={toggleSession}>
-        <Microphone weight={agentState === 'idle' ? 'Outline' : 'Filled'} />
+        <MicIcon data-filled={agentState !== 'idle'} />
       </Button>
     </div>
   );

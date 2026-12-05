@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ShieldAlert } from 'reicon-react';
+import { ShieldAlertIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/app/spinner';
 import { cn } from '@/lib/utils';
@@ -31,7 +31,7 @@ interface GateBlockedProps {
 export function GateBlocked({ title, message, actionTo, actionLabel, tone = 'neutral' }: GateBlockedProps) {
   return (
     <div className="mx-auto flex min-h-[60dvh] w-full max-w-md flex-col items-center justify-center gap-stack-sm px-gutter py-section text-center">
-      <ShieldAlert aria-hidden className={cn('size-icon-md', tone === 'danger' ? 'text-error-text' : 'text-fg-muted')} />
+      <ShieldAlertIcon aria-hidden className={cn('size-icon-md', tone === 'danger' ? 'text-error-text' : 'text-fg-muted')} />
       <h1 className="type-heading-3">{title}</h1>
       <p className="text-fg-muted">{message}</p>
       {actionTo && actionLabel && (

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle, InfoCircle, Warning } from 'reicon-react';
+import { CheckCircleIcon, InfoIcon, WarningIcon } from '@worldstreet/icons';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -63,14 +63,14 @@ export function ReviewStep({ ed, store, anchor, confirmed, setConfirmed, error }
           {checks.map((c) => (
             <li key={c.text} className="flex gap-icon-gap">
               {c.ok
-                ? <CheckCircle weight="Filled" aria-label="Done" className="size-icon-sm shrink-0 text-success-text" />
-                : <Warning aria-label="Needs attention" className="size-icon-sm shrink-0 text-error-text" />}
+                ? <CheckCircleIcon label="Done" className="size-icon-sm shrink-0 text-success-text" />
+                : <WarningIcon label="Needs attention" className="size-icon-sm shrink-0 text-error-text" />}
               {c.text}
             </li>
           ))}
           {tips.map((t) => (
             <li key={t} className="flex gap-icon-gap text-fg-muted">
-              <InfoCircle aria-hidden className="size-icon-sm shrink-0" />
+              <InfoIcon aria-hidden className="size-icon-sm shrink-0" />
               {t}
             </li>
           ))}

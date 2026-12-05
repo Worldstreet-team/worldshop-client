@@ -8,12 +8,12 @@ Read `worldstreet/DESIGN.md` before building or changing any UI. Content first, 
 - Look for an existing template, pattern or component first: `npx shadcn@latest search @worldstreet`.
 - Components come from `@worldstreet/<name>`. Never `add <name>` alone: that installs the stock shadcn one.
 - Token classes only: no hex values, Tailwind palette colors or arbitrary sizes.
-- Icons: `reicon-react`, Outline by default and Filled for selected or on.
+- Icons: `@worldstreet/icons`, Duotone by default and `data-filled` for selected or on (never on an icon with a mark inside, such as `BadgeCheckIcon`). Never set `tone`, `weight` or `strokeWidth`.
 - Any project that ships part of the design system needs a visible credit link to https://worldstreet-ds.vercel.app and keeps the notices in copied source (see `LICENSE` in the design system repo).
 
 ## Migration status
 
-Installed from millercreator/worldstreet-ds at `fb202638af99cec18474508c7558cfdf50f7363c`.
+Synced with millercreator/worldstreet-ds at `894c093` (changelog entry 2026-12-05): the foundation and `components/ui`. The patterns in `components/patterns` are our own edited copies from `fb20263` — only their icons were migrated. Don't overwrite them from the registry. Platform switcher and rail are not installed. `worldstreet/CHANGELOG.md` records what was last synced.
 
 - **On WorldStreet:** the admin console (`/admin/*`), `/admin/login`, the `/auth/*` pages, the marketplace home (`/`), search results (`/search`), the listing page (`/listing/:slug`), seller stores (`/seller/:handle`), saved and compare, the categories, stores and malls pages, notifications, inbox and offers, the account pages, help and legal, the not-found and error screens, opening a shop or a mall, the mall console (`/mall/*`), the sign-in gates, the sell wizard (`/sell/:id`), the Seller Hub (`/vendor/*`: overview, listings, shop settings, reviews), and the marketplace shell (header, category navigation, footer) around every buyer and seller page.
 - **The old design system is gone.** `src/styles/`, `src/ws/styles/`, the Atlas icons, lucide and Sass were removed. Don't bring back `ws-*` or `cx-*` classes. `src/ws/` is still the code of several screens (data, rules, page loaders), not a style layer.

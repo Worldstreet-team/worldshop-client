@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Star as StarIcon } from "reicon-react";
+import { StarIcon } from "@worldstreet/icons";
 import { cn } from "@/lib/utils";
 
 const ratingVariants = cva("inline-flex shrink-0 items-center", {
@@ -49,14 +49,14 @@ type RatingSize = VariantProps<typeof ratingVariants>["size"];
 function Star({ fill, size }: { fill: number; size: RatingSize }) {
   return (
     <span className="relative inline-flex shrink-0">
-      <StarIcon weight="Filled" aria-hidden className={cn(starVariants({ size }), "text-line")} />
+      <StarIcon data-filled aria-hidden className={cn(starVariants({ size }), "text-line")} />
       {fill > 0 && (
         <span
           className="absolute inset-y-0 left-0 overflow-hidden"
           style={{ width: `${fill * 100}%` }}
         >
           <StarIcon
-            weight="Filled"
+            data-filled
             aria-hidden
             className={cn(starVariants({ size }), "text-brand-solid")}
           />

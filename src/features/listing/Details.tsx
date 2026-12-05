@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Copy, InfoCircle, Location, Shield, Verify } from 'reicon-react';
+import { CopyIcon, InfoIcon, MapPinIcon, ShieldIcon, BadgeCheckIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { Dialog } from '@/components/app/dialog';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -67,7 +67,7 @@ function Terms({ listing, anchor, total, now, returnTo }: Props) {
     <>
         <Part value="delivery" title="Delivery" summary={arranged ? 'Arranged with the seller' : door.length === 0 ? 'Pickup only' : `Arrives ${formatDateRange(arrivalRange(door[0], now))}`}>
             <p className="flex items-center gap-icon-gap text-fg">
-              <Location aria-hidden className="size-icon-sm shrink-0" />
+              <MapPinIcon aria-hidden className="size-icon-sm shrink-0" />
               <span>To <strong>{anchor.label}</strong></span>
               <Button type="button" variant="link" size="sm" aria-haspopup="dialog" onClick={() => setChanging(true)}>
                 Change<span className="sr-only"> delivery location</span>
@@ -119,9 +119,9 @@ function Terms({ listing, anchor, total, now, returnTo }: Props) {
 function Protection({ listing }: { listing: ListingWithSeller }) {
   const goods = listing.category.kind === 'goods';
   const rows = [
-    { icon: <Shield />, text: <>{escrowLine(listing.category)}{goods && <> {ESCROW.afterRelease}</>}</> },
-    ...(listing.seller.verified ? [{ icon: <Verify />, text: <>{listing.seller.shop_name} has verified their ID with WorldStore.</> }] : []),
-    { icon: <InfoCircle />, text: <>{ESCROW.offPlatform}</> },
+    { icon: <ShieldIcon />, text: <>{escrowLine(listing.category)}{goods && <> {ESCROW.afterRelease}</>}</> },
+    ...(listing.seller.verified ? [{ icon: <BadgeCheckIcon />, text: <>{listing.seller.shop_name} has verified their ID with WorldStore.</> }] : []),
+    { icon: <InfoIcon />, text: <>{ESCROW.offPlatform}</> },
   ];
   return (
     <>
@@ -162,7 +162,7 @@ function About({ listing, now }: { listing: ListingWithSeller; now: number }) {
             <span className="inline-flex items-center gap-1">
               {CONDITION_LABELS[condition]}
               <Button type="button" variant="ghost" size="icon-sm" aria-haspopup="dialog" aria-label={`What ${CONDITION_LABELS[condition]} means`} onClick={() => setGrades(true)}>
-                <InfoCircle />
+                <InfoIcon />
               </Button>
             </span>
           ),
@@ -277,7 +277,7 @@ function CopyNumber({ value }: { value: string }) {
           }
         }}
       >
-        <Copy />
+        <CopyIcon />
       </Button>
       <span role="status" className="type-caption text-fg-muted">{copied ? 'Copied' : ''}</span>
     </span>

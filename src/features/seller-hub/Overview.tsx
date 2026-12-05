@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { AddCircle, CheckCircle, Edit2, Record } from 'reicon-react';
+import { PlusCircleIcon, CheckCircleIcon, PencilIcon, CircleIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/app/skeleton';
 import { Stat, Stats } from '@/components/app/stat';
@@ -64,7 +64,7 @@ export function Overview() {
               {live && <> · <Link to={`/seller/${data.store.slug}`} className="text-brand-text underline">View your shop</Link></>}
             </p>
           </div>
-          <Button asChild><Link to="/sell/new"><AddCircle />Create listing</Link></Button>
+          <Button asChild><Link to="/sell/new"><PlusCircleIcon />Create listing</Link></Button>
         </header>
 
         <Alerts data={data} />
@@ -85,8 +85,8 @@ export function Overview() {
             {tasks.map((t) => (
               <li key={t.label} className="flex gap-icon-gap">
                 {t.done
-                  ? <CheckCircle aria-hidden weight="Filled" className="size-icon-sm shrink-0 text-success-text" />
-                  : <Record aria-hidden className="size-icon-sm shrink-0 text-fg-muted" />}
+                  ? <CheckCircleIcon aria-hidden className="size-icon-sm shrink-0 text-success-text" />
+                  : <CircleIcon aria-hidden className="size-icon-sm shrink-0 text-fg-muted" />}
                 {t.done ? (
                   <span className="text-fg-muted">{t.label}<span className="sr-only"> (done)</span></span>
                 ) : t.href.startsWith('#') ? (
@@ -127,7 +127,7 @@ export function Overview() {
                   photo={photoOf(l)}
                   title={l.name}
                   detail={`${priceOf(l)} · ${plural(l.viewCount, 'view')} · ${plural(l.inquiryCount, 'inquiry', 'inquiries')}`}
-                  action={<Button asChild variant="ghost" size="icon-sm"><Link to={`/sell/${l.id}`} aria-label={`Edit ${l.name}`}><Edit2 /></Link></Button>}
+                  action={<Button asChild variant="ghost" size="icon-sm"><Link to={`/sell/${l.id}`} aria-label={`Edit ${l.name}`}><PencilIcon /></Link></Button>}
                 />
               ))}
             </ul>

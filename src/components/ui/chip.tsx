@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Check as CheckIcon, X as XIcon } from "reicon-react";
+import { CheckIcon, XIcon } from "@worldstreet/icons";
 import { cn } from "@/lib/utils";
 
 const chipBase =

@@ -1,4 +1,4 @@
-import { Tag } from 'reicon-react';
+import { TagIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { Skeleton } from '@/components/app/skeleton';
 import { Button } from '@/components/ui/button';
@@ -25,7 +25,7 @@ export function ListingLoading() {
 export function ListingNotFound() {
   return (
     <div className="mx-auto flex w-full max-w-page flex-col items-center gap-stack-sm px-gutter py-section text-center">
-      <Tag aria-hidden className="size-icon-md text-fg-muted" />
+      <TagIcon aria-hidden className="size-icon-md text-fg-muted" />
       <h1 className="type-heading-2">This listing isn&apos;t available</h1>
       <p className="type-body text-fg-muted">It may have been removed, or the link is wrong. Removed listings can&apos;t be bought or viewed.</p>
       <div className="flex flex-wrap justify-center gap-stack-sm">

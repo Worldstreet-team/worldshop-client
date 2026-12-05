@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Check as CheckIcon, ChevronDown as ChevronDownIcon, ChevronUp as ChevronUpIcon } from "reicon-react";
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "@worldstreet/icons";
 import { Select as SelectPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 

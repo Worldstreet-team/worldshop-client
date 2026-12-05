@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ShieldTick, Verify } from 'reicon-react';
+import { ShieldCheckIcon, BadgeCheckIcon } from '@worldstreet/icons';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import type { DealListing } from '@ws/features/negotiation/data';
@@ -29,7 +29,7 @@ export function DealDetails({ listing, role, mode, pending, closed, busy, onOffe
         <Avatar size="xl"><AvatarFallback>{listing.shop_name.slice(0, 1).toUpperCase()}</AvatarFallback></Avatar>
         <h2 className="flex items-center gap-1 type-heading-4">
           {listing.shop_name}
-          {seller?.verified && <Verify weight="Filled" aria-label="Verified" className="size-icon-sm text-brand-text" />}
+          {seller?.verified && <BadgeCheckIcon label="Verified" className="size-icon-sm text-brand-text" />}
         </h2>
         {seller && seller.feedback.count > 0 && (
           <p className="type-body-sm text-fg-muted">{seller.feedback.positive_percent}% positive · {seller.feedback.count.toLocaleString('en-NG')} ratings</p>
@@ -42,7 +42,7 @@ export function DealDetails({ listing, role, mode, pending, closed, busy, onOffe
       {mode === 'inbox' && offerable && <Button asChild><Link to={`/offers?listing=${listing.id}`}>Make offer</Link></Button>}
       {physical && (
         <p className="flex gap-icon-gap type-caption text-fg-muted">
-          <ShieldTick aria-hidden className="size-icon-sm shrink-0" />
+          <ShieldCheckIcon aria-hidden className="size-icon-sm shrink-0" />
           Meet somewhere public and see the item before you pay. Never send money to hold an item.
         </p>
       )}

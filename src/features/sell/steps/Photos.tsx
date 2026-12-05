@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Camera, Trash } from 'reicon-react';
+import { ArrowLeftIcon, ArrowRightIcon, CameraIcon, TrashIcon } from '@worldstreet/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -39,7 +39,7 @@ export function PhotosStep({ ed, error }: { ed: Editor; error?: string }) {
           error && 'bg-error-bg-subtle',
         )}
       >
-        <Camera aria-hidden className="size-icon-md" />
+        <CameraIcon aria-hidden className="size-icon-md" />
         <span className="type-label">{ed.images.length ? 'Add more photos' : 'Add photos'}</span>
         <span className="type-caption text-fg-muted">Take photos or choose from your device · JPEG, PNG or WebP</span>
         <input
@@ -62,9 +62,9 @@ export function PhotosStep({ ed, error }: { ed: Editor; error?: string }) {
                 {i === 0 && <Badge className="absolute top-stack-xs left-stack-xs">Cover</Badge>}
               </div>
               <div className="flex justify-center gap-1">
-                <Button type="button" variant="ghost" size="icon-sm" disabled={i === 0} onClick={() => move(i, i - 1)} aria-label={`Move photo ${i + 1} earlier`}><ArrowLeft /></Button>
-                <Button type="button" variant="ghost" size="icon-sm" disabled={i === ed.images.length - 1} onClick={() => move(i, i + 1)} aria-label={`Move photo ${i + 1} later`}><ArrowRight /></Button>
-                <Button type="button" variant="ghost" size="icon-sm" onClick={() => ed.setImages((all) => all.filter((_, n) => n !== i))} aria-label={`Remove photo ${i + 1}`}><Trash /></Button>
+                <Button type="button" variant="ghost" size="icon-sm" disabled={i === 0} onClick={() => move(i, i - 1)} aria-label={`Move photo ${i + 1} earlier`}><ArrowLeftIcon /></Button>
+                <Button type="button" variant="ghost" size="icon-sm" disabled={i === ed.images.length - 1} onClick={() => move(i, i + 1)} aria-label={`Move photo ${i + 1} later`}><ArrowRightIcon /></Button>
+                <Button type="button" variant="ghost" size="icon-sm" onClick={() => ed.setImages((all) => all.filter((_, n) => n !== i))} aria-label={`Remove photo ${i + 1}`}><TrashIcon /></Button>
               </div>
             </li>
           ))}

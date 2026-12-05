@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 import { Dialog } from 'radix-ui';
-import { Flag, Heart, Share, X } from 'reicon-react';
+import { FlagIcon, HeartIcon, ShareIcon, XIcon } from '@worldstreet/icons';
 import { ProductGallery } from '@/components/patterns/product-gallery-01/product-gallery';
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
@@ -31,17 +31,17 @@ export function Photos({ title, media, onShare, onReport, save }: Props) {
     <>
       {save && (
         <Button type="button" variant="secondary" size="icon" aria-label={`Save ${title}`} aria-pressed={save.saved} onClick={save.toggle} className={ON_PHOTO}>
-          <Heart weight={save.saved ? 'Filled' : 'Outline'} />
+          <HeartIcon data-filled={save.saved} />
         </Button>
       )}
       <Button type="button" variant="secondary" size="icon" aria-label="Share" onClick={onShare} className={ON_PHOTO}>
-        <Share />
+        <ShareIcon />
       </Button>
     </>
   );
   const report = (
     <Button type="button" variant="ghost" size="sm" aria-haspopup="dialog" className="ml-auto" onClick={onReport}>
-      <Flag />
+      <FlagIcon />
       Report this listing
     </Button>
   );
@@ -71,7 +71,7 @@ export function Photos({ title, media, onShare, onReport, save }: Props) {
               <Dialog.Title className="truncate type-label">{title}</Dialog.Title>
               <Dialog.Close asChild>
                 <Button type="button" variant="ghost" size="icon" aria-label="Close photos">
-                  <X />
+                  <XIcon />
                 </Button>
               </Dialog.Close>
             </div>

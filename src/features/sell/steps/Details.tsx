@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AddCircle, Trash } from 'reicon-react';
+import { PlusCircleIcon, TrashIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SearchInput } from '@/components/ui/search-input';
@@ -82,12 +82,12 @@ function CustomFields({ ed }: { ed: Editor }) {
           <Field label="Value" htmlFor={`value-${i}`} className="min-w-0 flex-1">
             <Input id={`value-${i}`} placeholder="e.g. 6 months" value={f.value} maxLength={120} onChange={(e) => set(i, { value: e.target.value })} />
           </Field>
-          <Button type="button" variant="ghost" size="icon" aria-label={`Remove detail ${i + 1}`} onClick={() => ed.setCustomFields((all) => all.filter((_, j) => j !== i))}><Trash /></Button>
+          <Button type="button" variant="ghost" size="icon" aria-label={`Remove detail ${i + 1}`} onClick={() => ed.setCustomFields((all) => all.filter((_, j) => j !== i))}><TrashIcon /></Button>
         </div>
       ))}
       {ed.customFields.length < CUSTOM_MAX && (
         <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => ed.setCustomFields((all) => [...all, { label: '', value: '' }])}>
-          <AddCircle />Add a detail
+          <PlusCircleIcon />Add a detail
         </Button>
       )}
     </Group>

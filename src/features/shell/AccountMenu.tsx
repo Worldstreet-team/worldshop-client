@@ -1,5 +1,5 @@
 import { DropdownMenu } from 'radix-ui';
-import { ChevronDown, User } from 'reicon-react';
+import { ChevronDownIcon, UserIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { WalletBalance } from '@/features/wallet/WalletBalance';
@@ -14,9 +14,9 @@ export function AccountMenu() {
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <Button type="button" variant="ghost" aria-label="Your account">
-          <User />
+          <UserIcon />
           <span className="max-md:hidden">{signedIn ? `Hi ${firstName ?? 'there'}` : 'Account'}</span>
-          <ChevronDown className="size-glyph-sm max-md:hidden" />
+          <ChevronDownIcon className="size-glyph-sm max-md:hidden" />
         </Button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

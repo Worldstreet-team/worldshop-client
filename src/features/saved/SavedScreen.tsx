@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, SearchNormal, Trash } from 'reicon-react';
+import { HeartIcon, SearchIcon, TrashIcon } from '@worldstreet/icons';
 import { Link, useNavigate } from 'react-router-dom';
 import { Skeleton } from '@/components/app/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -54,7 +54,7 @@ function Listings({ anchor }: { anchor: Anchor }) {
 
   if (entries.length === 0) {
     return (
-      <EmptyState icon={<Heart />} title="Nothing saved yet" action={<Button asChild><Link to="/">Start browsing</Link></Button>}>
+      <EmptyState icon={<HeartIcon />} title="Nothing saved yet" action={<Button asChild><Link to="/">Start browsing</Link></Button>}>
         Tap the heart on any listing to keep it here and see when its price drops.
       </EmptyState>
     );
@@ -78,7 +78,7 @@ function Listings({ anchor }: { anchor: Anchor }) {
               <li key={e.id} className="flex flex-col items-start gap-stack-sm rounded-card bg-surface-default p-card-sm">
                 <p>This listing was removed by the seller.</p>
                 <Button type="button" variant="ghost" size="sm" onClick={() => unsaveListing(e.id)}>
-                  <Trash />
+                  <TrashIcon />
                   Remove from Saved
                 </Button>
               </li>
@@ -121,7 +121,7 @@ function Searches() {
   const searches = useSavedSearches();
   if (searches.length === 0) {
     return (
-      <EmptyState icon={<SearchNormal />} title="No saved searches" action={<Button asChild><Link to="/search">Search</Link></Button>}>
+      <EmptyState icon={<SearchIcon />} title="No saved searches" action={<Button asChild><Link to="/search">Search</Link></Button>}>
         Use “Save this search” on any results page to come back to it in one tap.
       </EmptyState>
     );
@@ -133,7 +133,7 @@ function Searches() {
         {searches.map((s) => (
           <li key={s.href} className="flex flex-wrap items-center gap-stack-md">
             <Link to={s.href} className="group flex min-w-0 flex-1 items-center gap-stack-sm">
-              <SearchNormal aria-hidden className="size-icon-sm shrink-0 text-fg-muted" />
+              <SearchIcon aria-hidden className="size-icon-sm shrink-0 text-fg-muted" />
               <span className="flex min-w-0 flex-col">
                 <span className="type-label group-hover:underline">{s.label}</span>
                 <span className="type-caption text-fg-muted">Saved {timeAgo(s.at).long}</span>
@@ -150,7 +150,7 @@ function Searches() {
                 updateAlerts((a) => setSearchAlert(a, s.href, s.label, false, 0));
               }}
             >
-              <Trash />
+              <TrashIcon />
             </Button>
           </li>
         ))}

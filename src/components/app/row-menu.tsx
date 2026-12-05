@@ -1,6 +1,6 @@
 import { DropdownMenu } from 'radix-ui';
 import { Link } from 'react-router-dom';
-import { MoreVCircle as MoreIcon } from 'reicon-react';
+import { MoreVerticalIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -20,7 +20,7 @@ export function RowMenu({ items, label, disabled }: { items: RowMenuItem[]; labe
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <Button type="button" variant="ghost" size="icon-sm" aria-label={label} disabled={disabled}>
-          <MoreIcon aria-hidden />
+          <MoreVerticalIcon aria-hidden />
         </Button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

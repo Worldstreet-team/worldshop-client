@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '@clerk/clerk-react';
-import { Flag } from 'reicon-react';
+import { FlagIcon } from '@worldstreet/icons';
 import { useNavigate } from 'react-router-dom';
 import { Dialog } from '@/components/app/dialog';
 import { Button } from '@/components/ui/button';
@@ -54,7 +54,7 @@ export function ReportTarget({ targetType, targetId, targetName, label }: { targ
   return (
     <>
       <Button type="button" variant="ghost" size="sm" aria-haspopup="dialog" onClick={start}>
-        <Flag />
+        <FlagIcon />
         {label}
       </Button>
       {open && (

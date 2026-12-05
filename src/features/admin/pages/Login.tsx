@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Sms as MailIcon } from 'reicon-react';
+import { SmsIcon } from '@worldstreet/icons';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -66,7 +66,7 @@ export default function AdminLoginPage() {
   if (setupNotice) {
     return (
       <AuthStatus
-        icon={<MailIcon aria-hidden />}
+        icon={<SmsIcon aria-hidden />}
         title="Check your email"
         message={setupNotice}
       >

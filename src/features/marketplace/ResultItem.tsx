@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { DropdownMenu } from 'radix-ui';
-import { MoreH, Verify } from 'reicon-react';
+import { MoreHorizontalIcon, BadgeCheckIcon } from '@worldstreet/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
@@ -25,7 +25,7 @@ function SellerLine({ listing }: { listing: ListingWithSeller }) {
     <p className="flex flex-wrap items-center gap-x-stack-xs gap-y-1">
       <span className="flex items-center gap-1 text-fg-secondary">
         {seller.shop_name}
-        {seller.verified && <Verify weight="Filled" aria-label="Verified ID" className="size-glyph-sm" />}
+        {seller.verified && <BadgeCheckIcon label="Verified ID" className="size-glyph-sm" />}
       </span>
       {seller.top_rated && <Badge variant="secondary">Top rated</Badge>}
       {!seller.top_rated && count < rules.trust.newSellerFeedbackCount && <Badge variant="secondary">New seller</Badge>}
@@ -46,7 +46,7 @@ function CardMenu({ listing }: { listing: ListingWithSeller }) {
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <Button type="button" variant="ghost" size="icon-sm" aria-label={`More actions for ${listing.title}`} className="relative z-1 shrink-0">
-          <MoreH />
+          <MoreHorizontalIcon />
         </Button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

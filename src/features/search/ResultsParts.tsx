@@ -1,4 +1,4 @@
-import { CloseCircle, Search, Warning } from 'reicon-react';
+import { XCircleIcon, SearchIcon, WarningIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { rules } from '@ws/config/marketplace-rules';
@@ -44,7 +44,7 @@ export function ActiveFilters({ filters, categories, params }: { filters: Filter
             <Link to={hrefSet(PATH, params, c.remove)}>
               <span className="sr-only">Remove filter: </span>
               {c.label}
-              <CloseCircle />
+              <XCircleIcon />
             </Link>
           </Button>
         </li>
@@ -78,7 +78,7 @@ export function NoResults({ anchor, radius, radiusCounts, filterCounts, filters,
   const title = wider !== undefined ? 'Try a wider area' : drops.length > 0 ? 'Try removing a filter' : 'Try a different word, or browse a category';
   return (
     <div className="flex flex-col items-center gap-stack-md py-section text-center">
-      <Search aria-hidden className="size-icon-lg text-fg-muted" />
+      <SearchIcon aria-hidden className="size-icon-lg text-fg-muted" />
       <h2 className="type-heading-4">{title}</h2>
       <div className="flex flex-wrap justify-center gap-stack-sm">
         {wider !== undefined && (
@@ -137,7 +137,7 @@ export function EndOfResults({ total, radius, radiusCounts, params }: { total: n
 export function ProhibitedResults() {
   return (
     <p className="flex items-center gap-stack-sm type-body">
-      <Warning aria-hidden className="size-icon-md shrink-0" />
+      <WarningIcon aria-hidden className="size-icon-md shrink-0" />
       <span>
         Some items can&apos;t be sold on WorldStore. <Link to="/help/prohibited-items" className={LINK}>See what isn&apos;t allowed</Link>.
       </span>

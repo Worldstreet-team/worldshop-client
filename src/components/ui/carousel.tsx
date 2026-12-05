@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react";
-import { ArrowLeft as ArrowLeftIcon, ArrowRight as ArrowRightIcon } from "reicon-react";
+import { ArrowLeftIcon, ArrowRightIcon } from "@worldstreet/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

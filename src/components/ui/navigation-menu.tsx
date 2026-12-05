@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { ChevronDown as ChevronDownIcon } from "reicon-react";
+import { ChevronDownIcon } from "@worldstreet/icons";
 import { NavigationMenu as NavigationMenuPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 

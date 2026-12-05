@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Shop } from 'reicon-react';
+import { ShopIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { MINUTE } from '@/app/providers/QueryProvider';
 import { Button } from '@/components/ui/button';
@@ -43,7 +43,7 @@ export default function StoresDirectory() {
       failed={query.isError}
       renderItem={(s) => <StoreCard store={s} />}
       empty={{
-        icon: <Shop />,
+        icon: <ShopIcon />,
         title: 'No stores yet',
         copy: 'Be the first: open a store and start listing today.',
         action: <Button asChild><Link to="/vendor/register">Open a store</Link></Button>,

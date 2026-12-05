@@ -103,6 +103,16 @@
   --color-orange-900: oklch(0.3409 0.1049 41.20); /* #621F00 */
   --color-orange-950: oklch(0.2550 0.0814 39.60); /* #411000 */
 
+  /* platform identity: the same in both themes */
+  --color-platform-forex: #33BFFF;
+  --color-platform-crypto: #EAB308;
+  --color-platform-vsion: #FF2E63;
+  --color-platform-worldhealth: #2EE59D;
+  --color-platform-worldwork: #FF7058;
+  --color-platform-worldmeet: #0891B2;
+  --color-platform-studio: #E5009A;
+  --color-platform-arcade: #DFA21E;
+
   /* legacy: neutral and gray point at zinc until components migrate */
   --color-neutral-50: var(--color-zinc-50);
   --color-neutral-100: var(--color-zinc-100);

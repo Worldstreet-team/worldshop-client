@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Building, Global, Shield, Comment } from 'reicon-react';
+import { BuildingIcon, GlobeIcon, ShieldIcon, CommentIcon } from '@worldstreet/icons';
 import { Link, useParams } from 'react-router-dom';
 import { MINUTE } from '@/app/providers/QueryProvider';
 import { Skeleton } from '@/components/app/skeleton';
@@ -66,7 +66,7 @@ export default function MallPage() {
   }
   if (query.isError || !mall) {
     return (
-      <EmptyState level="h1" icon={<Building />} title="Mall not found" action={<Button asChild><Link to="/malls">Browse malls</Link></Button>}>
+      <EmptyState level="h1" icon={<BuildingIcon />} title="Mall not found" action={<Button asChild><Link to="/malls">Browse malls</Link></Button>}>
         It may have closed, or the link is wrong.
       </EmptyState>
     );
@@ -99,12 +99,12 @@ export default function MallPage() {
           <div className="flex flex-wrap gap-stack-sm max-sm:w-full">
             {mall.whatsapp && (
               <Button asChild>
-                <a href={waLink(mall.whatsapp, `Hi, I found ${mall.name} on WorldStore.`)} target="_blank" rel="noopener noreferrer"><Comment />WhatsApp</a>
+                <a href={waLink(mall.whatsapp, `Hi, I found ${mall.name} on WorldStore.`)} target="_blank" rel="noopener noreferrer"><CommentIcon />WhatsApp</a>
               </Button>
             )}
             {mall.website && (
               <Button asChild variant="secondary">
-                <a href={mall.website} target="_blank" rel="noopener noreferrer"><Global />Website</a>
+                <a href={mall.website} target="_blank" rel="noopener noreferrer"><GlobeIcon />Website</a>
               </Button>
             )}
           </div>
@@ -124,7 +124,7 @@ export default function MallPage() {
       <section aria-labelledby="mall-stores" className="flex flex-col gap-stack-md">
         <h2 id="mall-stores" className="type-section">Stores in {mall.name}</h2>
         {mall.substores.length === 0 ? (
-          <EmptyState icon={<Building />} title="No stores are open here yet" action={<Button asChild variant="secondary"><Link to="/stores">Browse all stores</Link></Button>}>
+          <EmptyState icon={<BuildingIcon />} title="No stores are open here yet" action={<Button asChild variant="secondary"><Link to="/stores">Browse all stores</Link></Button>}>
             This mall has not opened its storefronts. Browse the rest of the marketplace in the meantime.
           </EmptyState>
         ) : (
@@ -137,7 +137,7 @@ export default function MallPage() {
 
       <footer className="flex flex-wrap items-center justify-between gap-stack-md">
         <p className="flex items-center gap-icon-gap type-body-sm text-fg-muted">
-          <Shield aria-hidden className="size-icon-sm shrink-0" />
+          <ShieldIcon aria-hidden className="size-icon-sm shrink-0" />
           WorldStore does not handle payment or delivery. Check items before paying.
         </p>
         <ReportTarget targetType="MALL" targetId={mall.id} targetName={mall.name} label="Report this mall" />

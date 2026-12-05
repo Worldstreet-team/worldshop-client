@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown as ChevronDownIcon } from "reicon-react";
+import { ChevronDownIcon } from "@worldstreet/icons";
 import { Accordion as AccordionPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 

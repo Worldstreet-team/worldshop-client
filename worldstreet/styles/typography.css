@@ -54,8 +54,8 @@
 :root,
 [data-surface="app"] {
   --ws-font-body: var(--ws-font-family-ui);
-  --ws-font-heading: var(--ws-font-family-ui);
-  --ws-type-display-family: var(--ws-font-family-ui);
+  --ws-font-heading: var(--ws-font-family-brand);
+  --ws-type-display-family: var(--ws-font-family-brand);
   --ws-type-display-size: var(--text-40);
   --ws-type-display-weight: var(--font-weight-semibold);
   --ws-type-display-leading: calc(48 / 40);
@@ -75,12 +75,12 @@
   --ws-type-section-weight: var(--font-weight-semibold);
   --ws-type-section-leading: calc(40 / 32);
   --ws-type-section-tracking: var(--tracking-tight);
-  --ws-type-heading-1-family: var(--ws-font-family-ui);
+  --ws-type-heading-1-family: var(--ws-font-family-brand);
   --ws-type-heading-1-size: var(--text-32);
   --ws-type-heading-1-weight: var(--font-weight-semibold);
   --ws-type-heading-1-leading: calc(40 / 32);
   --ws-type-heading-1-tracking: var(--tracking-tight);
-  --ws-type-heading-2-family: var(--ws-font-family-ui);
+  --ws-type-heading-2-family: var(--ws-font-family-brand);
   --ws-type-heading-2-size: var(--text-24);
   --ws-type-heading-2-weight: var(--font-weight-semibold);
   --ws-type-heading-2-leading: calc(32 / 24);

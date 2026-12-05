@@ -81,7 +81,7 @@ if (css !== original) {
 // tell every agent that works here where the rules are
 const agents = join(root, "AGENTS.md");
 const marker = "<!-- worldstreet-design-system -->";
-const note = `${marker}\n## UI: WorldStreet design system\n\nRead \`worldstreet/DESIGN.md\` before building or changing any UI. Content first, borderless, app-like by default. Use \`@worldstreet\` components and token classes only.\n`;
+const note = `${marker}\n## UI: WorldStreet design system\n\nRead \`worldstreet/DESIGN.md\` before building or changing any UI. Content first, borderless, app-like by default. Use \`@worldstreet\` components and token classes only.\n\nFor what changed since this project last synced, compare \`worldstreet/CHANGELOG.md\` with https://raw.githubusercontent.com/millercreator/worldstreet-ds/main/CHANGELOG.md\n`;
 const current = existsSync(agents) ? readFileSync(agents, "utf8") : "";
 if (!current.includes(marker)) {
   writeFileSync(agents, current ? `${current.trimEnd()}\n\n${note}` : note);

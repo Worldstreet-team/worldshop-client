@@ -1,4 +1,4 @@
-import { Comment, Verify } from 'reicon-react';
+import { CommentIcon, BadgeCheckIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -20,7 +20,7 @@ export function SellerLine({ seller }: { seller: SellerProfile }) {
     <p className="flex flex-wrap items-center gap-x-stack-sm gap-y-1 type-body-sm text-fg-muted">
       <Link to={`/seller/${seller.handle}`} className="inline-flex items-center gap-1 type-label text-fg hover:underline">
         {seller.shop_name}
-        {seller.verified && <Verify weight="Filled" aria-label="Verified ID" className="size-icon-sm" />}
+        {seller.verified && <BadgeCheckIcon label="Verified ID" className="size-icon-sm" />}
       </Link>
       <SellerBadges seller={seller} />
       {feedbackText(seller) && <span>{feedbackText(seller)}</span>}
@@ -54,13 +54,13 @@ export function AboutSeller({ seller, messageHref, dimensions, ratingCount }: Pr
         <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
           <h2 id="seller-title" className="flex items-center gap-1 type-heading-4">
             Sold by <Link to={`/seller/${seller.handle}`} className="hover:underline">{seller.shop_name}</Link>
-            {seller.verified && <Verify weight="Filled" aria-label="Verified ID" className="size-icon-sm shrink-0 text-brand-text" />}
+            {seller.verified && <BadgeCheckIcon label="Verified ID" className="size-icon-sm shrink-0 text-brand-text" />}
           </h2>
           <p className="type-body-sm text-fg-muted">{facts.join(' · ')}</p>
           <div className="flex"><SellerBadges seller={seller} /></div>
         </div>
         <div className="flex gap-stack-sm max-sm:w-full">
-          <Button asChild variant="secondary" className="max-sm:flex-1"><Link to={messageHref}><Comment />Message</Link></Button>
+          <Button asChild variant="secondary" className="max-sm:flex-1"><Link to={messageHref}><CommentIcon />Message</Link></Button>
           <Button asChild variant="ghost" className="max-sm:flex-1"><Link to={`/seller/${seller.handle}`}>Visit shop</Link></Button>
         </div>
       </div>

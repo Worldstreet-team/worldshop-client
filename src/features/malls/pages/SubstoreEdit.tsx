@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Copy } from 'reicon-react';
+import { ArrowLeftIcon, CopyIcon } from '@worldstreet/icons';
 import { Alert } from '@/components/app/alert';
 import { Skeleton } from '@/components/app/skeleton';
 import { Button } from '@/components/ui/button';
@@ -61,7 +61,7 @@ export default function SubstoreEdit() {
 
   const backLink = (
     <Button asChild variant="ghost" size="sm" className="self-start">
-      <Link to="/mall/stores"><ArrowLeft aria-hidden />Stores</Link>
+      <Link to="/mall/stores"><ArrowLeftIcon aria-hidden />Stores</Link>
     </Button>
   );
 
@@ -95,7 +95,7 @@ export default function SubstoreEdit() {
           <code className="type-body-sm break-all">{publicUrl}</code>
           <div className="flex flex-wrap items-center gap-stack-sm">
             <Button type="button" variant="secondary" size="sm" onClick={copyUrl}>
-              <Copy aria-hidden />
+              <CopyIcon aria-hidden />
               {copied ? 'Copied' : 'Copy'}
             </Button>
             <Button asChild variant="ghost" size="sm"><Link to={`/stores/${substore.slug}`}>View public page</Link></Button>

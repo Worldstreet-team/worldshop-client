@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Popover } from 'radix-ui';
-import { Bell } from 'reicon-react';
+import { BellIcon } from '@worldstreet/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { unreadCount, useMarkAllRead, useNotices } from '@ws/features/notifications/store';
@@ -18,7 +18,7 @@ export function Notifications({ className }: { className?: string }) {
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
         <Button type="button" variant="ghost" size="icon" className={cn('relative', className)} aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
-          <Bell weight={open ? 'Filled' : 'Outline'} />
+          <BellIcon data-filled={open} />
           {unread > 0 && <Badge aria-hidden className="absolute -top-1 -right-1 tabular-nums">{unread}</Badge>}
         </Button>
       </Popover.Trigger>

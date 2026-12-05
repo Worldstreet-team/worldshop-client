@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { ArrowRight, Pause, Play } from 'reicon-react';
+import { ArrowRightIcon, PauseIcon, PlayIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from '@/components/ui/carousel';
@@ -64,7 +64,7 @@ export function Highlights({ slides }: { slides: readonly HeroSlide[] }) {
       {count > 1 && (
         <div className="flex items-center justify-end gap-stack-xs">
           <Button type="button" variant="ghost" size="icon-sm" aria-label={playing ? 'Pause slides' : 'Play slides'} onClick={() => setChoice(!playing)}>
-            {playing ? <Pause /> : <Play />}
+            {playing ? <PauseIcon /> : <PlayIcon />}
           </Button>
           <CarouselPrevious variant="ghost" size="icon-sm" onClickCapture={() => setChoice(false)} />
           <span aria-hidden className="type-body-sm text-fg-muted tabular-nums">{index + 1} / {count}</span>
@@ -82,7 +82,7 @@ export function Highlights({ slides }: { slides: readonly HeroSlide[] }) {
                 <Button asChild variant="inverse" className="mt-auto">
                   <Link to={slide.cta.href} draggable={false}>
                     {slide.cta.label}
-                    <ArrowRight />
+                    <ArrowRightIcon />
                   </Link>
                 </Button>
               </div>

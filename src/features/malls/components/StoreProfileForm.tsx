@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { GalleryAdd } from 'reicon-react';
+import { ImagePlusIcon } from '@worldstreet/icons';
 import { Alert } from '@/components/app/alert';
 import { Field } from '@/components/app/field';
 import { CountryField, StateField } from '@/components/app/place-selects';
@@ -224,7 +224,7 @@ export default function StoreProfileForm({
               </>
             ) : (
               <label className="flex h-24 w-full cursor-pointer flex-col items-center justify-center gap-stack-xs rounded-panel bg-surface-hover type-body-sm text-fg-muted hover:bg-surface-strong has-focus-visible:ring-2 has-focus-visible:ring-ring">
-                <GalleryAdd aria-hidden className="size-icon-sm" />
+                <ImagePlusIcon aria-hidden className="size-icon-sm" />
                 <span>{uploading === image.kind ? 'Uploading…' : `Choose a ${image.kind} image`}</span>
                 <input type="file" accept="image/*" className="sr-only" disabled={uploading === image.kind} onChange={(e) => handleUpload(image.kind, e.target.files)} />
               </label>

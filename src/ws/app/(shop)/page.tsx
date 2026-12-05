@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "reicon-react";
+import { ArrowRightIcon } from "@worldstreet/icons";
 import { Button } from "@/components/ui/button";
 import { Highlights } from "@/features/home/Highlights";
 import { ListingRail } from "@/features/home/ListingRail";
@@ -117,7 +117,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           <Button asChild variant="secondary">
             <Link to={search()}>
               Browse all {formatCount(total)} listings {scope}
-              <ArrowRight />
+              <ArrowRightIcon />
             </Link>
           </Button>
         </p>

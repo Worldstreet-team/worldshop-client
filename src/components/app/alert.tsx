@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { AlertCircle as AlertIcon, InfoCircle as InfoIcon } from 'reicon-react';
+import { AlertCircleIcon, InfoIcon } from '@worldstreet/icons';
 import { cn } from '@/lib/utils';
 
 // worldstreet ships no alert
 export function Alert({ tone = 'error', children }: { tone?: 'error' | 'info'; children: ReactNode }) {
-  const Icon = tone === 'error' ? AlertIcon : InfoIcon;
+  const Icon = tone === 'error' ? AlertCircleIcon : InfoIcon;
   return (
     <div
       // a note about what will happen is announced politely, a failure at once

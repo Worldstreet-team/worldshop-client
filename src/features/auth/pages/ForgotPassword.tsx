@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Sms as MailIcon } from 'reicon-react';
+import { SmsIcon } from '@worldstreet/icons';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -46,7 +46,7 @@ export default function ForgotPasswordPage() {
   if (isSuccess) {
     return (
       <AuthStatus
-        icon={<MailIcon aria-hidden />}
+        icon={<SmsIcon aria-hidden />}
         title="Check your email"
         message="If an admin account exists for that address, we've sent it a link. Please check your inbox."
       >

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Heart, Menu } from 'reicon-react';
+import { HeartIcon, MenuIcon } from '@worldstreet/icons';
 import { Link, useLocation } from 'react-router-dom';
 import { CategoryDrawer } from '@/components/patterns/category-nav-01/category-drawer';
 import { CategoryNav, type CategoryNavItem } from '@/components/patterns/category-nav-01/category-nav';
@@ -74,7 +74,7 @@ export function ShopHeader({ categories, trending }: Props) {
               key={key}
               items={items}
               accountLinks={menuLinks}
-              trigger={<Button type="button" variant="ghost" size="icon-lg" aria-label="Menu"><Menu /></Button>}
+              trigger={<Button type="button" variant="ghost" size="icon-lg" aria-label="Menu"><MenuIcon /></Button>}
             />
           </div>
           <Logo />
@@ -83,7 +83,7 @@ export function ShopHeader({ categories, trending }: Props) {
           </div>
           <div className="ml-auto flex items-center gap-1">
             <Button asChild variant="ghost" size="icon-lg">
-              <Link to="/saved" aria-label="Watchlist"><Heart weight={pathname === '/saved' ? 'Filled' : 'Outline'} /></Link>
+              <Link to="/saved" aria-label="Watchlist"><HeartIcon data-filled={pathname === '/saved'} /></Link>
             </Button>
             <Notifications className="max-md:hidden" />
             <AccountMenu />

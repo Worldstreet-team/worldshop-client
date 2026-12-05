@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Comment, Verify } from 'reicon-react';
+import { CommentIcon, BadgeCheckIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { Skeleton } from '@/components/app/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -58,7 +58,7 @@ export function StoreScreen({ seller, initial, items, anchor, reviews, titles, d
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h1 className="flex items-center gap-stack-xs type-heading-2">
             {seller.shop_name}
-            {seller.verified && <Verify weight="Filled" aria-label="Verified ID" className="size-icon-md shrink-0 text-brand-text" />}
+            {seller.verified && <BadgeCheckIcon label="Verified ID" className="size-icon-md shrink-0 text-brand-text" />}
           </h1>
           <div className="flex"><SellerBadges seller={seller} /></div>
           <p className="type-body-sm text-fg-muted">
@@ -73,7 +73,7 @@ export function StoreScreen({ seller, initial, items, anchor, reviews, titles, d
         <div className="flex gap-stack-sm max-sm:w-full">
           <FollowButton storeId={seller.id} storeName={seller.shop_name} className="max-sm:flex-1" />
           <Button asChild variant="secondary" className="max-sm:flex-1">
-            <Link to={`/inbox?seller=${seller.handle}`}><Comment />Message seller</Link>
+            <Link to={`/inbox?seller=${seller.handle}`}><CommentIcon />Message seller</Link>
           </Button>
         </div>
       </header>

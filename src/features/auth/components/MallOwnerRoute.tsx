@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@clerk/clerk-react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { SearchStatus, Warning } from 'reicon-react';
+import { SearchXIcon, WarningIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/features/marketplace/EmptyState';
 import { useAuthStore } from '@/features/auth/store/authStore';
@@ -74,7 +74,7 @@ export default function MallOwnerRoute({ children }: MallOwnerRouteProps) {
   if (mall.errored) {
     return (
       <div role="alert" className="mx-auto flex min-h-[60dvh] max-w-md flex-col justify-center px-gutter">
-        <EmptyState level="h1" icon={<SearchStatus />} title="Could not confirm your mall" action={<Button onClick={() => setRetryTick((t) => t + 1)}>Try again</Button>}>
+        <EmptyState level="h1" icon={<SearchXIcon />} title="Could not confirm your mall" action={<Button onClick={() => setRetryTick((t) => t + 1)}>Try again</Button>}>
           Check your connection and try again — this isn't the same as not having a mall.
         </EmptyState>
       </div>
@@ -101,7 +101,7 @@ export default function MallOwnerRoute({ children }: MallOwnerRouteProps) {
     return (
       <>
         <div role="status" className="flex items-center justify-center gap-icon-gap bg-warning-bg-subtle p-card-sm type-body-sm text-warning-text">
-          <Warning aria-hidden className="size-icon-sm shrink-0" />
+          <WarningIcon aria-hidden className="size-icon-sm shrink-0" />
           Your mall is suspended and hidden from buyers. You have read-only access. Please contact support.
         </div>
         {children}

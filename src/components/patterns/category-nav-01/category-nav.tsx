@@ -1,12 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  ArrowRight as ArrowRightIcon,
-  ChevronDown as ChevronDownIcon,
-  ChevronRight as ChevronRightIcon,
-  Menu as MenuIcon,
-} from "reicon-react";
+import { ArrowRightIcon, ChevronDownIcon, ChevronRightIcon, MenuIcon } from "@worldstreet/icons";
 import {
   NavigationMenu,
   NavigationMenuContent,

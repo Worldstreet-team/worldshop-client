@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronRight as ChevronRightIcon, MoreH as MoreHIcon } from "reicon-react";
+import { ChevronRightIcon, MoreIcon } from "@worldstreet/icons";
 import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
 
@@ -94,7 +94,7 @@ function BreadcrumbEllipsis({
       className={cn("flex size-control-xs items-center justify-center", className)}
       {...props}
     >
-      <MoreHIcon className="size-glyph-sm" />
+      <MoreIcon className="size-glyph-sm" />
       <span className="sr-only">More</span>
     </span>
   );

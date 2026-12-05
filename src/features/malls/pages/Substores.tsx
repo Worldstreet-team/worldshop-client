@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Add, Box, Edit2, Shop, Trash, Xmark } from 'reicon-react';
+import { PlusIcon, PackageIcon, PencilIcon, ShopIcon, TrashIcon, XIcon } from '@worldstreet/icons';
 import { Alert } from '@/components/app/alert';
 import { Field } from '@/components/app/field';
 import { CountryField, StateField } from '@/components/app/place-selects';
@@ -172,7 +172,7 @@ export default function MallSubstores() {
           disabled={atCap && !showCreate}
           title={atCap ? `Your plan allows up to ${limit} stores` : undefined}
         >
-          {showCreate ? <Xmark aria-hidden /> : <Add aria-hidden />}
+          {showCreate ? <XIcon aria-hidden /> : <PlusIcon aria-hidden />}
           {showCreate ? 'Close' : 'Add Store'}
         </Button>
       </header>
@@ -212,7 +212,7 @@ export default function MallSubstores() {
       {loading ? (
         <div role="status" aria-label="Loading stores"><Skeleton className="h-60" /></div>
       ) : substores.length === 0 ? (
-        <EmptyState icon={<Shop />} title="No stores yet" action={<Button size="sm" onClick={() => setShowCreate(true)}><Add aria-hidden />Add Store</Button>}>
+        <EmptyState icon={<ShopIcon />} title="No stores yet" action={<Button size="sm" onClick={() => setShowCreate(true)}><PlusIcon aria-hidden />Add Store</Button>}>
           A store is a full storefront — its own page, catalogue, reviews and messages. Create your first one to start filling your mall.
         </EmptyState>
       ) : (
@@ -241,10 +241,10 @@ export default function MallSubstores() {
                     <Button variant="secondary" size="sm" onClick={() => handleRestore(s)} disabled={busy}>Restore</Button>
                   ) : (
                     <>
-                      <Button asChild variant="secondary" size="sm"><Link to={`/mall/stores/${s.id}/products`}><Box aria-hidden />Listings</Link></Button>
-                      <Button asChild variant="secondary" size="sm"><Link to={`/mall/stores/${s.id}/edit`}><Edit2 aria-hidden />Edit</Link></Button>
+                      <Button asChild variant="secondary" size="sm"><Link to={`/mall/stores/${s.id}/products`}><PackageIcon aria-hidden />Listings</Link></Button>
+                      <Button asChild variant="secondary" size="sm"><Link to={`/mall/stores/${s.id}/edit`}><PencilIcon aria-hidden />Edit</Link></Button>
                       <Button asChild variant="ghost" size="sm"><Link to={`/stores/${s.slug}`}>View</Link></Button>
-                      <Button variant="ghost" size="icon-sm" onClick={() => handleArchive(s)} disabled={busy} aria-label={`Remove ${s.name}`}><Trash aria-hidden /></Button>
+                      <Button variant="ghost" size="icon-sm" onClick={() => handleArchive(s)} disabled={busy} aria-label={`Remove ${s.name}`}><TrashIcon aria-hidden /></Button>
                     </>
                   )}
                 </div>

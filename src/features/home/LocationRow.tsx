@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Location } from 'reicon-react';
+import { MapPinIcon } from '@worldstreet/icons';
 import { Dialog } from '@/components/app/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -25,7 +25,7 @@ export function LocationRow(props: Props) {
   return (
     <div className="flex flex-wrap items-center gap-x-stack-sm gap-y-1">
       <p className="flex items-center gap-icon-gap type-body-sm text-fg-secondary">
-        <Location aria-hidden className="size-icon-sm shrink-0" />
+        <MapPinIcon aria-hidden className="size-icon-sm shrink-0" />
         <span>
           Showing items near <strong className="font-semibold text-fg">{anchor.label}</strong>
           {radius === null ? ' · nationwide' : ` · within ${radius} km`}
@@ -106,7 +106,7 @@ export function LocationDialog({ anchor, radius, returnTo, action, onClose }: Di
           </Select>
           {'geolocation' in navigator && (
             <Button type="button" variant="ghost" size="sm" onClick={locate} aria-busy={locating || undefined}>
-              <Location />
+              <MapPinIcon />
               Use my location
             </Button>
           )}

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AddCircle, Bookmark, ChevronRight, Comment, Shop, User } from 'reicon-react';
+import { PlusCircleIcon, BookmarkIcon, ChevronRightIcon, CommentIcon, ShopIcon, UserIcon } from '@worldstreet/icons';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { storeService, type MyStore } from '@/features/stores/api';
 import { useSavedIds } from '@ws/features/saved/store';
 import { useUnreadCount } from '@/features/chat/hooks/useUnreadCount';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 
-type Row = { to: string; Icon: typeof User; title: string; detail: string };
+type Row = { to: string; Icon: typeof UserIcon; title: string; detail: string };
 
 export default function AccountPage() {
   usePageTitle('My account');
@@ -34,12 +34,12 @@ export default function AccountPage() {
   }, []);
 
   const rows: Row[] = [
-    { to: '/inbox', Icon: Comment, title: 'Messages', detail: unread > 0 ? `${unread} unread` : 'Your conversations with sellers' },
-    { to: '/saved', Icon: Bookmark, title: 'Saved listings', detail: saved > 0 ? `${saved} saved on this device` : 'Nothing saved yet' },
-    { to: '/account/profile', Icon: User, title: 'Profile', detail: 'Your name, phone and details' },
+    { to: '/inbox', Icon: CommentIcon, title: 'Messages', detail: unread > 0 ? `${unread} unread` : 'Your conversations with sellers' },
+    { to: '/saved', Icon: BookmarkIcon, title: 'Saved listings', detail: saved > 0 ? `${saved} saved on this device` : 'Nothing saved yet' },
+    { to: '/account/profile', Icon: UserIcon, title: 'Profile', detail: 'Your name, phone and details' },
     store
-      ? { to: '/vendor', Icon: Shop, title: store.name, detail: store.isPubliclyVisible ? 'Manage your shop' : 'Not visible to buyers yet' }
-      : { to: '/vendor/register', Icon: AddCircle, title: 'Open a shop', detail: 'List what you sell and reach buyers' },
+      ? { to: '/vendor', Icon: ShopIcon, title: store.name, detail: store.isPubliclyVisible ? 'Manage your shop' : 'Not visible to buyers yet' }
+      : { to: '/vendor/register', Icon: PlusCircleIcon, title: 'Open a shop', detail: 'List what you sell and reach buyers' },
   ];
 
   return (
@@ -59,7 +59,7 @@ export default function AccountPage() {
                 <span className="block truncate type-label">{title}</span>
                 <span className="block type-body-sm text-fg-muted">{detail}</span>
               </span>
-              <ChevronRight aria-hidden className="size-icon-sm shrink-0 text-fg-muted" />
+              <ChevronRightIcon aria-hidden className="size-icon-sm shrink-0 text-fg-muted" />
             </Link>
           </li>
         ))}

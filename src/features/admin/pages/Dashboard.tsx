@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { HierarchySquare as TreeIcon, Users as UsersIcon, Shop as ShopIcon } from 'reicon-react';
+import { FolderTreeIcon, UsersIcon, ShopIcon } from '@worldstreet/icons';
 import {
   adminReportService,
   ACTIONS_BY_TARGET,
@@ -197,7 +197,7 @@ export default function AdminDashboard() {
           <h2 className="mb-stack-md type-heading-3">Manage</h2>
           <div className="grid gap-stack-grid sm:grid-cols-3">
             <Link to="/admin/categories" className="flex items-center gap-stack-sm rounded-card bg-surface-default p-card-sm hover:bg-surface-hover">
-              <TreeIcon aria-hidden className="size-icon-sm" />
+              <FolderTreeIcon aria-hidden className="size-icon-sm" />
               <span className="type-label">Categories &amp; Attributes</span>
             </Link>
             <Link to="/admin/users" className="flex items-center gap-stack-sm rounded-card bg-surface-default p-card-sm hover:bg-surface-hover">

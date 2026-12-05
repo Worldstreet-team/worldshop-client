@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Search as SearchIcon, X as XIcon } from "reicon-react";
+import { SearchIcon, XIcon } from "@worldstreet/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MagicStar } from 'reicon-react';
+import { FeaturedIcon } from '@worldstreet/icons';
 import { Skeleton } from '@/components/app/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -187,7 +187,7 @@ export default function MallFeatured() {
       {loading ? (
         <div role="status" aria-label="Loading listings"><Skeleton className="h-72" /></div>
       ) : pool.length === 0 ? (
-        <EmptyState icon={<MagicStar />} title="Nothing to feature yet">
+        <EmptyState icon={<FeaturedIcon />} title="Nothing to feature yet">
           Featured products are chosen from your stores' published listings. Publish some listings first, then come back here.
         </EmptyState>
       ) : (

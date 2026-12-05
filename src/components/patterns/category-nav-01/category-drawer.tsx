@@ -1,13 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  ChevronDown as ChevronDownIcon,
-  ChevronLeft as ChevronLeftIcon,
-  ChevronRight as ChevronRightIcon,
-  Menu as MenuIcon,
-  X as XIcon,
-} from "reicon-react";
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, MenuIcon, XIcon } from "@worldstreet/icons";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";

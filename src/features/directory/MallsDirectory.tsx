@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Building } from 'reicon-react';
+import { BuildingIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { MINUTE } from '@/app/providers/QueryProvider';
 import { Badge } from '@/components/ui/badge';
@@ -50,7 +50,7 @@ export default function MallsDirectory() {
         />
       )}
       empty={{
-        icon: <Building />,
+        icon: <BuildingIcon />,
         title: 'No malls yet',
         copy: 'Be the first: a mall gives your storefronts a shared home here.',
         action: <Button asChild><Link to="/mall/register">Create your mall</Link></Button>,

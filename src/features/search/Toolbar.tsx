@@ -1,5 +1,5 @@
 import { DropdownMenu } from 'radix-ui';
-import { ArrowSwapHorizontal, Check, Grid, Heart, Menu } from 'reicon-react';
+import { ArrowLeftRightIcon, CheckIcon, GridIcon, HeartIcon, MenuIcon } from '@worldstreet/icons';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
@@ -18,7 +18,7 @@ export function SortMenu({ current, params }: { current: SortKey; params: Search
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <Button type="button" variant="secondary" size="sm" aria-label={`Sort: ${sortLabel(current)}`}>
-          <ArrowSwapHorizontal />
+          <ArrowLeftRightIcon />
           <span>Sort<span className="max-md:hidden">: {sortLabel(current)}</span></span>
         </Button>
       </DropdownMenu.Trigger>
@@ -29,7 +29,7 @@ export function SortMenu({ current, params }: { current: SortKey; params: Search
               <DropdownMenu.RadioItem key={key} value={key} asChild className="flex min-h-control-md cursor-pointer items-center justify-between gap-stack-md rounded-control px-stack-sm type-body-sm data-[highlighted]:bg-surface-strong">
                 <Link to={hrefWith('/search', params, 'sort', key === 'best' ? null : key)}>
                   {label}
-                  <DropdownMenu.ItemIndicator><Check aria-hidden className="size-icon-sm" /></DropdownMenu.ItemIndicator>
+                  <DropdownMenu.ItemIndicator><CheckIcon aria-hidden className="size-icon-sm" /></DropdownMenu.ItemIndicator>
                 </Link>
               </DropdownMenu.RadioItem>
             ))}
@@ -51,8 +51,8 @@ export function ViewToggle({ view, returnTo }: { view: ResultsView; returnTo: st
   };
   return (
     <ToggleGroup type="single" value={view} onValueChange={choose} aria-label="View">
-      <ToggleGroupItem value="grid" aria-label="Grid view"><Grid className="size-icon-sm" /></ToggleGroupItem>
-      <ToggleGroupItem value="list" aria-label="List view"><Menu className="size-icon-sm" /></ToggleGroupItem>
+      <ToggleGroupItem value="grid" aria-label="Grid view"><GridIcon className="size-icon-sm" /></ToggleGroupItem>
+      <ToggleGroupItem value="list" aria-label="List view"><MenuIcon className="size-icon-sm" /></ToggleGroupItem>
     </ToggleGroup>
   );
 }
@@ -81,7 +81,7 @@ export function SaveSearchButton({ href, label }: { href: string; label: string 
         });
       }}
     >
-      <Heart weight={saved ? 'Filled' : 'Outline'} />
+      <HeartIcon data-filled={saved} />
       <span className="max-md:hidden">Save this search</span>
     </Button>
   );

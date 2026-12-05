@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Box, Warning } from 'reicon-react';
+import { PackageIcon, WarningIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/features/marketplace/EmptyState';
 import { cn } from '@/lib/utils';
@@ -10,7 +10,7 @@ export function Thumb({ src }: { src: string }) {
     <img src={src} alt="" className="size-control-lg shrink-0 rounded-sm object-cover" />
   ) : (
     <span aria-hidden className="grid size-control-lg shrink-0 place-items-center rounded-sm bg-surface-hover">
-      <Box className="size-icon-sm text-fg-muted" />
+      <PackageIcon className="size-icon-sm text-fg-muted" />
     </span>
   );
 }
@@ -18,7 +18,7 @@ export function Thumb({ src }: { src: string }) {
 export function Failed({ title, error, retry }: { title: string; error: unknown; retry: () => void }) {
   return (
     <div role="alert">
-      <EmptyState level="h1" icon={<Warning />} title={title} action={<Button type="button" onClick={retry}>Try again</Button>}>
+      <EmptyState level="h1" icon={<WarningIcon />} title={title} action={<Button type="button" onClick={retry}>Try again</Button>}>
         {errorText(error, 'Check your connection and try again.')}
       </EmptyState>
     </div>

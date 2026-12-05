@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
-import { Building } from 'reicon-react';
+import { BuildingIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { mallService } from '@/features/malls/api';
 import { toApiError } from '@/shared/lib/api';
@@ -75,7 +75,7 @@ export default function MallCallout() {
 
   return (
     <div className="flex flex-wrap items-center gap-stack-md rounded-card bg-surface-default p-card-sm">
-      <Building aria-hidden className="size-icon-md shrink-0 text-fg-muted" />
+      <BuildingIcon aria-hidden className="size-icon-md shrink-0 text-fg-muted" />
       <div className="flex min-w-48 flex-1 flex-col gap-1">
         <h2 className="type-label">{showOwnerCta ? 'Your mall' : 'Own a mall'}</h2>
         <p className="type-body-sm text-fg-muted">

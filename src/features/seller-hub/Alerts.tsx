@@ -1,4 +1,4 @@
-import { InfoCircle, Warning } from 'reicon-react';
+import { InfoIcon, WarningIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import type { VendorDashboard } from '@/features/stores/api';
 import { cn } from '@/lib/utils';
@@ -17,7 +17,7 @@ export function Alerts({ data }: { data: VendorDashboard }) {
   return (
     <ul className="flex flex-col gap-stack-xs">
       {data.alerts.map((alert) => {
-        const Icon = alert.severity === 'info' ? InfoCircle : Warning;
+        const Icon = alert.severity === 'info' ? InfoIcon : WarningIcon;
         return (
           <li key={alert.type} role={alert.severity === 'critical' ? 'alert' : 'status'} className={cn('flex flex-wrap items-center justify-between gap-stack-sm rounded-control p-card-sm type-body-sm', TONE[alert.severity])}>
             <span className="flex gap-icon-gap">

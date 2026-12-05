@@ -20,6 +20,14 @@ Read `worldstreet/DESIGN.md` before writing or changing UI. It is the source of 
 }
 ```
 
+## Check for updates
+
+When asked what is new, to update or upgrade the design system, or before building something it may now provide:
+
+1. Read the newest date in `worldstreet/CHANGELOG.md`: that is what this project last synced.
+2. Fetch the latest changelog: https://raw.githubusercontent.com/millercreator/worldstreet-ds/main/CHANGELOG.md
+3. Follow its "How to update a platform" steps. Tell the person what is new and which of it affects this project before changing files.
+
 ## Build
 
 1. Name the flow and each screen's one purpose.

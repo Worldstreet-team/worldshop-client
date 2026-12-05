@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Comment, InfoCircle } from 'reicon-react';
+import { CommentIcon, InfoIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/app/skeleton';
@@ -102,7 +102,7 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
 
   if (loaded && !signedIn) {
     return (
-      <EmptyState level="h1" icon={<Comment />} title="Sign in to see your messages" action={<Button type="button" onClick={signIn}>Sign in</Button>}>
+      <EmptyState level="h1" icon={<CommentIcon />} title="Sign in to see your messages" action={<Button type="button" onClick={signIn}>Sign in</Button>}>
         Conversations with sellers and buyers are kept with your WorldStreet account.
       </EmptyState>
     );
@@ -166,7 +166,7 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
                 <Sheet open={detailsOpen} onOpenChange={setDetailsOpen}>
                   <SheetTrigger asChild>
                     <Button type="button" variant="ghost" size="sm" className="xl:hidden">
-                      <InfoCircle />{mode === 'offers' && role === 'buyer' ? 'Make offer' : 'Details'}
+                      <InfoIcon />{mode === 'offers' && role === 'buyer' ? 'Make offer' : 'Details'}
                     </Button>
                   </SheetTrigger>
                   <SheetContent aria-describedby={undefined} className="overflow-y-auto">
@@ -184,7 +184,7 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
               <Skeleton className="h-full w-full" />
             ) : (
               <EmptyState
-                icon={<Comment />}
+                icon={<CommentIcon />}
                 title={openId ? "This conversation isn't available" : 'A good deal starts with a conversation'}
                 action={<Button asChild variant="secondary"><Link to="/search">Browse listings</Link></Button>}
               >

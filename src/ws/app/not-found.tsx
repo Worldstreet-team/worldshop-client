@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
-import { SearchStatus } from "reicon-react";
+import { SearchXIcon } from "@worldstreet/icons";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/features/marketplace/EmptyState";
 
 /* SCR-029 404 (R-007): say what happened and give a way on, never a dead end. */
 export function NotFoundContent() {
   return (
-    <EmptyState level="h1" icon={<SearchStatus />} title="We can't find that page" action={<Button asChild variant="secondary"><Link to="/">Back to shopping</Link></Button>}>
+    <EmptyState level="h1" icon={<SearchXIcon />} title="We can't find that page" action={<Button asChild variant="secondary"><Link to="/">Back to shopping</Link></Button>}>
       The link may be old or mistyped. Start again from the home page, where search is at the top.
     </EmptyState>
   );

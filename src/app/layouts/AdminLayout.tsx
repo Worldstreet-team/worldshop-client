@@ -1,10 +1,8 @@
 import { Suspense, useState, type ComponentType } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import {
-  Category as DashboardIcon, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon,
-  HierarchySquare as TreeIcon, Logout as LogoutIcon, Menu as MenuIcon, Shop as ShopIcon,
-  Tags as TagsIcon, TrendUp as TrendIcon, Users as UsersIcon,
-} from 'reicon-react';
+  DashboardIcon, ChevronLeftIcon, ChevronRightIcon, FolderTreeIcon, LogoutIcon, MenuIcon, ShopIcon, TagIcon, TrendingUpIcon, UsersIcon,
+} from '@worldstreet/icons';
 import { useAdminAuthStore } from '@/features/auth/store/adminAuthStore';
 import { Toasts } from '@/components/app/toasts';
 import { Spinner } from '@/components/app/spinner';
@@ -20,10 +18,10 @@ const navItems: NavItem[] = [
   // the report queue. What the platform does charge is the vendor
   // subscription: Pricing sets it, Revenue shows what it brings in.
   { path: '/admin', label: 'Dashboard', Icon: DashboardIcon },
-  { path: '/admin/categories', label: 'Categories', Icon: TreeIcon },
+  { path: '/admin/categories', label: 'Categories', Icon: FolderTreeIcon },
   { path: '/admin/users', label: 'Users', Icon: UsersIcon },
-  { path: '/admin/pricing', label: 'Pricing', Icon: TagsIcon },
-  { path: '/admin/revenue', label: 'Revenue', Icon: TrendIcon },
+  { path: '/admin/pricing', label: 'Pricing', Icon: TagIcon },
+  { path: '/admin/revenue', label: 'Revenue', Icon: TrendingUpIcon },
 ];
 
 function NavItems({ items, collapsed, onNavigate }: { items: NavItem[]; collapsed?: boolean; onNavigate?: () => void }) {
@@ -44,7 +42,7 @@ function NavItems({ items, collapsed, onNavigate }: { items: NavItem[]; collapse
         >
           {({ isActive }) => (
             <>
-              <Icon aria-hidden weight={isActive ? 'Filled' : 'Outline'} className="size-icon-sm shrink-0" />
+              <Icon aria-hidden data-filled={isActive} className="size-icon-sm shrink-0" />
               {/* hidden from sight only, so a collapsed link keeps its name */}
               <span className={collapsed ? 'sr-only' : undefined}>{label}</span>
             </>

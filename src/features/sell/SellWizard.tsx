@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, SearchStatus } from 'reicon-react';
+import { ArrowLeftIcon, SearchXIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/app/skeleton';
@@ -48,7 +48,7 @@ export function SellWizard({ anchor }: { anchor: Anchor }) {
   }
   if (!ed.isNew && !ed.listing) {
     return (
-      <EmptyState level="h1" icon={<SearchStatus />} title="Listing not found" action={<Button asChild><Link to="/sell/new">Start a new listing</Link></Button>}>
+      <EmptyState level="h1" icon={<SearchXIcon />} title="Listing not found" action={<Button asChild><Link to="/sell/new">Start a new listing</Link></Button>}>
         It may have been deleted, or it belongs to another shop.
       </EmptyState>
     );
@@ -200,7 +200,7 @@ function Wizard({ ed, store, anchor }: { ed: Editor; store?: VendorDashboard['st
         {step === 5 && <LocationStep ed={ed} errors={errors} />}
         {step === 6 && <ReviewStep ed={ed} store={store} anchor={anchor} confirmed={confirmed} setConfirmed={setConfirmed} error={errors.confirm} />}
         <div className="flex flex-wrap items-center gap-stack-sm">
-          {step > 1 && <Button type="button" variant="secondary" onClick={() => go(step - 1)}><ArrowLeft />Back</Button>}
+          {step > 1 && <Button type="button" variant="secondary" onClick={() => go(step - 1)}><ArrowLeftIcon />Back</Button>}
           {!live && <Button type="button" variant="ghost" disabled={ed.saving} onClick={() => void ed.save(false)}>Save draft</Button>}
           <Button type="submit" className="ml-auto" disabled={ed.saving || ed.uploading}>
             {step < STEPS.length ? 'Continue' : ed.saving ? 'Publishing…' : live ? 'Save changes' : 'Publish listing'}

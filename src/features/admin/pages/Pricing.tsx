@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Pen as PenIcon, Plus as PlusIcon } from 'reicon-react';
+import { PenIcon, PlusIcon } from '@worldstreet/icons';
 import {
   adminBillingService,
   intervalLabel,

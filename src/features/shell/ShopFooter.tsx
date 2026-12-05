@@ -1,4 +1,4 @@
-import { ChevronDown } from 'reicon-react';
+import { ChevronDownIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { ESCROW } from '@ws/lib/copy/escrow';
 import { Logo } from './Logo';
@@ -79,7 +79,7 @@ export function ShopFooter() {
             <details key={col.title} name="footer" className="group">
               <summary className="flex min-h-control-lg cursor-pointer list-none items-center justify-between type-label font-semibold">
                 {col.title}
-                <ChevronDown aria-hidden className="size-icon-sm group-open:rotate-180" />
+                <ChevronDownIcon aria-hidden className="size-icon-sm group-open:rotate-180" />
               </summary>
               <div className="pb-stack-md"><Links links={col.links} /></div>
             </details>

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
-import { Filter } from 'reicon-react';
+import { FilterIcon } from '@worldstreet/icons';
 import { Link, useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -257,7 +257,7 @@ export function FilterSheet({ applied, ...props }: FilterProps & { applied: numb
     >
       <SheetTrigger asChild>
         <Button type="button" variant="secondary" size="sm">
-          <Filter />
+          <FilterIcon />
           Filters
           {applied > 0 && (
             <Badge>

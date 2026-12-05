@@ -211,7 +211,7 @@ On a 401 the interceptor retries **once** with a fresh Clerk token before reject
 - Comments explain **why**, not what — see `services/api.ts` and `router/index.tsx`. Match
   that bar: document the non-obvious constraint, skip the narration.
 - Conventional Commits (`feat:`, `fix:`, `refactor:`, `style:`, `chore:`).
-- Icons are `reicon-react`.
+- Icons are `@worldstreet/icons` (named imports ending in `Icon`; `data-filled` for selected).
 
 ## Styling
 

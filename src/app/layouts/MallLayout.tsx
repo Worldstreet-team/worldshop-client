@@ -2,9 +2,8 @@ import { Suspense, useState, type ComponentType } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useClerk } from '@clerk/clerk-react';
 import {
-  Buildings, Category, ChevronLeft, ChevronRight, Compass, Flash, Logout, MagicStar, Menu,
-  Setting2, Shop, Teacher, TrendUp, Users,
-} from 'reicon-react';
+  Building2Icon, DashboardIcon, ChevronLeftIcon, ChevronRightIcon, CompassIcon, ZapIcon, LogoutIcon, FeaturedIcon, MenuIcon, SettingsIcon, ShopIcon, TeacherIcon, TrendingUpIcon, UsersIcon,
+} from '@worldstreet/icons';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { Spinner } from '@/components/app/spinner';
 import { Toasts } from '@/components/app/toasts';
@@ -15,18 +14,18 @@ import { cn } from '@/lib/utils';
 type NavItem = { path: string; label: string; Icon: ComponentType<{ weight?: 'Outline' | 'Filled'; className?: string }> };
 
 const navItems: NavItem[] = [
-  { path: '/mall', label: 'Dashboard', Icon: Category },
-  { path: '/mall/stores', label: 'Stores', Icon: Shop },
-  { path: '/mall/featured', label: 'Featured', Icon: MagicStar },
-  { path: '/mall/settings', label: 'Settings', Icon: Setting2 },
+  { path: '/mall', label: 'Dashboard', Icon: DashboardIcon },
+  { path: '/mall/stores', label: 'Stores', Icon: ShopIcon },
+  { path: '/mall/featured', label: 'Featured', Icon: FeaturedIcon },
+  { path: '/mall/settings', label: 'Settings', Icon: SettingsIcon },
 ];
 
 const ecosystemLinks: NavItem[] = [
-  { path: 'https://dashboard.worldstreetgold.com', label: 'Dashboard', Icon: Compass },
-  { path: 'https://academy.worldstreetgold.com', label: 'Academy', Icon: Teacher },
-  { path: 'https://social.worldstreetgold.com', label: 'Social', Icon: Users },
-  { path: 'https://xtreme.worldstreetgold.com', label: 'Xstream', Icon: Flash },
-  { path: 'https://trader.worldstreetgold.com', label: 'Trader', Icon: TrendUp },
+  { path: 'https://dashboard.worldstreetgold.com', label: 'Dashboard', Icon: CompassIcon },
+  { path: 'https://academy.worldstreetgold.com', label: 'Academy', Icon: TeacherIcon },
+  { path: 'https://social.worldstreetgold.com', label: 'Social', Icon: UsersIcon },
+  { path: 'https://xtreme.worldstreetgold.com', label: 'Xstream', Icon: ZapIcon },
+  { path: 'https://trader.worldstreetgold.com', label: 'Trader', Icon: TrendingUpIcon },
 ];
 
 const ITEM = 'flex h-control-md items-center gap-stack-sm rounded-control px-3 type-label whitespace-nowrap';
@@ -52,7 +51,7 @@ function Nav({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate: () =>
     >
       {({ isActive }) => (
         <>
-          <Icon weight={isActive ? 'Filled' : 'Outline'} className="size-icon-sm shrink-0" />
+          <Icon data-filled={isActive} className="size-icon-sm shrink-0" />
           <span className={text}>{label}</span>
         </>
       )}
@@ -65,7 +64,7 @@ function Nav({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate: () =>
         <p className={cn('px-3 type-label-sm text-fg-muted', text)}>WorldStreet Ecosystem</p>
         {ecosystemLinks.map(external)}
       </nav>
-      <nav aria-label="Marketplace" className="mt-auto flex flex-col gap-1">{internal({ path: '/malls', label: 'View Malls', Icon: Buildings })}</nav>
+      <nav aria-label="Marketplace" className="mt-auto flex flex-col gap-1">{internal({ path: '/malls', label: 'View Malls', Icon: Building2Icon })}</nav>
     </div>
   );
 }
@@ -95,7 +94,7 @@ export default function MallLayout() {
         <div className={cn('flex items-center gap-stack-sm px-4', collapsed ? 'justify-center' : 'justify-between')}>
           {!collapsed && <span className="type-heading-4">Mall Portal</span>}
           <Button variant="ghost" size="icon-sm" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
-            {collapsed ? <ChevronRight aria-hidden /> : <ChevronLeft aria-hidden />}
+            {collapsed ? <ChevronRightIcon aria-hidden /> : <ChevronLeftIcon aria-hidden />}
           </Button>
         </div>
         <Nav collapsed={collapsed} onNavigate={close} />
@@ -114,14 +113,14 @@ export default function MallLayout() {
         <header className="sticky top-0 z-header flex h-header items-center justify-between gap-stack-md bg-canvas px-gutter">
           <div className="flex min-w-0 items-center gap-stack-sm">
             <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open mall navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
-              <Menu aria-hidden />
+              <MenuIcon aria-hidden />
             </Button>
             <p className="truncate type-heading-4">Mall Portal</p>
           </div>
           <div className="flex shrink-0 items-center gap-stack-sm">
             <span className="hidden type-caption text-fg-muted sm:inline">{user?.firstName} {user?.lastName}</span>
             <Button variant="secondary" size="sm" onClick={handleLogout}>
-              <Logout aria-hidden />
+              <LogoutIcon aria-hidden />
               Log out
             </Button>
           </div>

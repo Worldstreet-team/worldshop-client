@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
-import { AlertCircle as AlertIcon } from 'reicon-react';
+import { AlertCircleIcon } from '@worldstreet/icons';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -46,7 +46,7 @@ export default function SetupPasswordPage() {
   if (!token) {
     return (
       <AuthStatus
-        icon={<AlertIcon aria-hidden />}
+        icon={<AlertCircleIcon aria-hidden />}
         title="Invalid link"
         message="This password setup link is invalid or has expired."
         danger

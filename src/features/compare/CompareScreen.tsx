@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowSwapHorizontal } from 'reicon-react';
+import { ArrowLeftRightIcon } from '@worldstreet/icons';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -19,7 +19,7 @@ export function CompareScreen({ listings }: { listings: readonly ListingWithSell
 
   if (listings.length < 2) {
     return (
-      <EmptyState level="h1" icon={<ArrowSwapHorizontal />} title="Compare listings" action={<Button asChild><Link to="/search">Browse listings</Link></Button>}>
+      <EmptyState level="h1" icon={<ArrowLeftRightIcon />} title="Compare listings" action={<Button asChild><Link to="/search">Browse listings</Link></Button>}>
         Pick 2 to 4 listings with “Add to compare” in a card’s menu.
       </EmptyState>
     );

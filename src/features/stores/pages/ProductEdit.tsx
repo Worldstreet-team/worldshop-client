@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Add, Box, Xmark } from 'reicon-react';
+import { ArrowLeftIcon, ArrowRightIcon, PlusIcon, PackageIcon, XIcon } from '@worldstreet/icons';
 import type { PriceType } from '@/features/stores/api';
 import { Alert } from '@/components/app/alert';
 import { Dialog } from '@/components/app/dialog';
@@ -301,13 +301,13 @@ export default function ListingEdit() {
             <Input placeholder="Label, e.g. Warranty" aria-label={`Detail ${i + 1} label`} value={field.label} onChange={(e) => setDetail(i, { label: e.target.value })} />
             <Input placeholder="Value, e.g. 6 months" aria-label={`Detail ${i + 1} value`} value={field.value} onChange={(e) => setDetail(i, { value: e.target.value })} />
             <Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove detail ${i + 1}`} onClick={() => setCustomFields((f) => f.filter((_, idx) => idx !== i))}>
-              <Xmark aria-hidden />
+              <XIcon aria-hidden />
             </Button>
           </div>
         ))}
         {customFields.length < MAX_CUSTOM_FIELDS && (
           <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => setCustomFields((f) => [...f, { label: '', value: '' }])}>
-            <Add aria-hidden />
+            <PlusIcon aria-hidden />
             Add detail
           </Button>
         )}
@@ -415,7 +415,7 @@ export default function ListingEdit() {
             </div>
           ))}
           <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => setVariants((v) => [...v, { name: '', attributes: {}, isAvailable: true }])}>
-            <Add aria-hidden />
+            <PlusIcon aria-hidden />
             Add variant
           </Button>
         </Group>
@@ -467,7 +467,7 @@ export default function ListingEdit() {
         {cover ? (
           <img src={cover} alt="Cover photo" className="size-32 shrink-0 rounded-panel object-cover" />
         ) : (
-          <span aria-hidden className="grid size-32 shrink-0 place-items-center rounded-panel bg-surface-hover"><Box className="size-icon-md text-fg-muted" /></span>
+          <span aria-hidden className="grid size-32 shrink-0 place-items-center rounded-panel bg-surface-hover"><PackageIcon className="size-icon-md text-fg-muted" /></span>
         )}
         <div className="min-w-0">
           <p className="type-label break-words">{name || 'Untitled listing'}</p>
@@ -526,7 +526,7 @@ export default function ListingEdit() {
   return (
     <div className="flex max-w-2xl flex-col gap-stack-lg">
       <Button type="button" variant="ghost" size="sm" className="self-start" onClick={cancel}>
-        <ArrowLeft aria-hidden />
+        <ArrowLeftIcon aria-hidden />
         Back to listings
       </Button>
 
@@ -569,7 +569,7 @@ export default function ListingEdit() {
 
         <div className="flex flex-wrap items-center gap-stack-sm">
           {step > 0 ? (
-            <Button type="button" variant="secondary" onClick={() => go(step - 1)} disabled={saving}><ArrowLeft aria-hidden />Back</Button>
+            <Button type="button" variant="secondary" onClick={() => go(step - 1)} disabled={saving}><ArrowLeftIcon aria-hidden />Back</Button>
           ) : (
             <Button type="button" variant="ghost" onClick={cancel}>Cancel</Button>
           )}
@@ -578,7 +578,7 @@ export default function ListingEdit() {
           {step === STEPS.length - 1 ? (
             <Button key="publish" type="submit" disabled={saving || readOnly}>{saving ? 'Publishing…' : isNew ? 'Publish listing' : 'Update and publish'}</Button>
           ) : (
-            <Button key="next" type="submit" disabled={uploading}>Next<ArrowRight aria-hidden /></Button>
+            <Button key="next" type="submit" disabled={uploading}>Next<ArrowRightIcon aria-hidden /></Button>
           )}
         </div>
       </form>

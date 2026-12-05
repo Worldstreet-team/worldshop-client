@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDown, ArrowLeft, ArrowUp, Box, ChevronLeft, ChevronRight, DocumentDownload, Add, Sort } from 'reicon-react';
+import {
+  ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, PackageIcon, ChevronLeftIcon, ChevronRightIcon, FileDownIcon, PlusIcon, SortIcon,
+} from '@worldstreet/icons';
 import { Alert } from '@/components/app/alert';
 import { RowMenu, type RowMenuItem } from '@/components/app/row-menu';
 import { Skeleton } from '@/components/app/skeleton';
@@ -342,7 +344,7 @@ export default function VendorListings() {
 
   const sortHeader = (key: SortKey, label: string, className?: string) => {
     const on = sort?.key === key;
-    const Icon = !on ? Sort : sort.dir === 'asc' ? ArrowUp : ArrowDown;
+    const Icon = !on ? SortIcon : sort.dir === 'asc' ? ArrowUpIcon : ArrowDownIcon;
     return (
       <TableHead className={className} aria-sort={on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}>
         <button
@@ -390,7 +392,7 @@ export default function VendorListings() {
           substore list, and nothing in the sidebar leads back there. */}
       {parent && (
         <Button asChild variant="ghost" size="sm" className="self-start">
-          <Link to={parent.to}><ArrowLeft aria-hidden />{parent.label}</Link>
+          <Link to={parent.to}><ArrowLeftIcon aria-hidden />{parent.label}</Link>
         </Button>
       )}
 
@@ -401,9 +403,9 @@ export default function VendorListings() {
         </div>
         <div className="flex items-center gap-stack-sm">
           <Button type="button" variant="ghost" size="icon" aria-label="Export listings" title="Export this page as CSV" disabled={rows.length === 0} onClick={exportCsv}>
-            <DocumentDownload aria-hidden />
+            <FileDownIcon aria-hidden />
           </Button>
-          <Button asChild><Link to={`${productsBasePath}/new`}><Add aria-hidden />Create listing</Link></Button>
+          <Button asChild><Link to={`${productsBasePath}/new`}><PlusIcon aria-hidden />Create listing</Link></Button>
         </div>
       </header>
 
@@ -477,13 +479,13 @@ export default function VendorListings() {
         </div>
       ) : rows.length === 0 ? (
         <EmptyState
-          icon={<Box />}
+          icon={<PackageIcon />}
           title={filtered ? 'No listings match' : 'No listings yet'}
           action={
             filtered ? (
               <Button type="button" variant="secondary" onClick={() => { setSearch(''); setAppliedSearch(''); setTab('ALL'); setPage(1); }}>Clear filters</Button>
             ) : (
-              <Button asChild><Link to={`${productsBasePath}/new`}><Add aria-hidden />Create your first listing</Link></Button>
+              <Button asChild><Link to={`${productsBasePath}/new`}><PlusIcon aria-hidden />Create your first listing</Link></Button>
             )
           }
         >
@@ -601,7 +603,7 @@ export default function VendorListings() {
           <span className="type-body-sm text-fg-muted tabular-nums">{from}–{to} of {total.toLocaleString('en-NG')}</span>
           <nav aria-label="Table pages" className="flex items-center gap-1">
             <Button type="button" variant="ghost" size="icon-sm" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-              <ChevronLeft aria-hidden />
+              <ChevronLeftIcon aria-hidden />
             </Button>
             {pageList(page, totalPages).map((p, i) =>
               p === 'gap' ? (
@@ -613,7 +615,7 @@ export default function VendorListings() {
               ),
             )}
             <Button type="button" variant="ghost" size="icon-sm" aria-label="Next page" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
-              <ChevronRight aria-hidden />
+              <ChevronRightIcon aria-hidden />
             </Button>
           </nav>
           <div className="flex items-center gap-stack-sm type-body-sm text-fg-muted">

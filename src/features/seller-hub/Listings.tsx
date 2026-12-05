@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AddCircle, Box } from 'reicon-react';
+import { PlusCircleIcon, PackageIcon } from '@worldstreet/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SearchInput } from '@/components/ui/search-input';
@@ -61,7 +61,7 @@ export function Listings() {
     <div className="flex flex-col gap-stack-lg">
       <header className="flex flex-wrap items-center justify-between gap-stack-md">
         <h1 className="type-heading-1">Listings</h1>
-        <Button asChild><Link to="/sell/new"><AddCircle />Create listing</Link></Button>
+        <Button asChild><Link to="/sell/new"><PlusCircleIcon />Create listing</Link></Button>
       </header>
 
       <Tabs value={tab} onValueChange={(next) => setParams(next === 'PUBLISHED' ? {} : { tab: next }, { replace: true })}>
@@ -116,7 +116,7 @@ export function Listings() {
             </Table>
           ) : (
             <EmptyState
-              icon={<Box />}
+              icon={<PackageIcon />}
               title={q ? 'No listings match' : `No ${TABS.find((t) => t.value === tab)!.label.toLowerCase()} listings`}
               action={tab !== 'REMOVED' && !q && <Button asChild variant="secondary"><Link to="/sell/new">Create a listing</Link></Button>}
             />

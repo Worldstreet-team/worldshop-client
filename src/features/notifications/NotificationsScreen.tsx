@@ -1,4 +1,4 @@
-import { Bell } from 'reicon-react';
+import { BellIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/features/marketplace/EmptyState';
 import { unreadCount, useMarkAllRead, useNotices } from '@ws/features/notifications/store';
@@ -19,7 +19,7 @@ export function NotificationsScreen() {
         {unread > 0 && <Button type="button" variant="link" onClick={markAllRead}>Mark all as read</Button>}
       </header>
       {notices.length === 0
-        ? <EmptyState icon={<Bell />} title="No notifications">{NO_NOTICES}</EmptyState>
+        ? <EmptyState icon={<BellIcon />} title="No notifications">{NO_NOTICES}</EmptyState>
         : <NoticeList notices={notices} />}
     </div>
   );

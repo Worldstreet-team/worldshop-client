@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Popover } from "radix-ui";
-import { ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon, Heart as HeartIcon, Plus as PlusIcon, Star as StarIcon } from "reicon-react";
+import { ChevronLeftIcon, ChevronRightIcon, HeartIcon, PlusIcon, StarIcon } from "@worldstreet/icons";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -323,7 +323,7 @@ function ProductCard({
             onClick={toggleWishlist}
             className={cn(ON_PHOTO, "top-2 right-2 bg-canvas text-fg hover:bg-surface-hover aria-pressed:text-error-solid")}
           >
-            <HeartIcon weight={saved ? "Filled" : "Outline"} className={cn("size-icon-sm", saved && "animate-pop")} />
+            <HeartIcon data-filled={saved} className={cn("size-icon-sm", saved && "animate-pop")} />
           </Button>
           {images.length > 1 && (
             <>
@@ -368,7 +368,7 @@ function ProductCard({
               {condition && <span>{condition}</span>}
               {rating !== undefined && (
                 <span className="flex items-center gap-1 tabular-nums">
-                  <StarIcon aria-hidden weight="Filled" className="size-glyph-sm text-brand-solid" />
+                  <StarIcon aria-hidden data-filled className="size-glyph-sm text-brand-solid" />
                   <span className="sr-only">Rated </span>
                   <span className="text-fg">{rating.toFixed(1)}</span>
                   <span className="sr-only"> out of 5</span>

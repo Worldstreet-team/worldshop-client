@@ -122,3 +122,20 @@
   background-color: color-mix(in oklab, var(--ws-brand-solid) 25%, transparent);
   color: var(--brand-text);
 }
+
+/* @worldstreet/icons paint a gold gradient unless told otherwise; here an icon takes its text color */
+:root {
+  --ws-icon-from: currentColor;
+  --ws-icon-to: currentColor;
+}
+
+/* the brand gradient, for a feature icon that is not on a gold surface */
+.icon-gold {
+  --ws-icon-from: var(--color-gold-500);
+  --ws-icon-to: var(--color-gold-700);
+}
+
+/* selected or on: the soft shape behind the line goes solid */
+svg[data-filled="true"] > path:first-of-type {
+  opacity: 1;
+}
