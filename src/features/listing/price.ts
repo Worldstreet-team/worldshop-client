@@ -11,6 +11,16 @@ export function priceText(listing: ListingWithSeller) {
   ].filter(Boolean).join(' ');
 }
 
+/** The price a buyer reads first, and the quieter words after it: "₦720,000" then "to ₦890,000 per month". */
+export function priceParts(listing: ListingWithSeller) {
+  if (listing.price_kind === 'on_request') return { lead: 'Contact for price', note: '' };
+  const range = listing.price_kind === 'range' && listing.max_price_minor !== undefined ? `to ${formatCurrency(listing.max_price_minor)}` : '';
+  return {
+    lead: formatCurrency(listing.price_minor),
+    note: [range, listing.price_period ? `per ${listing.price_period}` : ''].filter(Boolean).join(' '),
+  };
+}
+
 const DAY = 86_400_000;
 
 /** Step points [time, price] from the window start to now. */

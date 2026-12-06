@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ShieldCheckIcon, BadgeCheckIcon } from '@worldstreet/icons';
+import { ShieldCheckIcon } from '@worldstreet/icons';
+import { VerifiedBadge } from '@/components/app/verified-badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import type { DealListing } from '@ws/features/negotiation/data';
@@ -29,7 +30,7 @@ export function DealDetails({ listing, role, mode, pending, closed, busy, onOffe
         <Avatar size="xl"><AvatarFallback>{listing.shop_name.slice(0, 1).toUpperCase()}</AvatarFallback></Avatar>
         <h2 className="flex items-center gap-1 type-heading-4">
           {listing.shop_name}
-          {seller?.verified && <BadgeCheckIcon label="Verified" className="size-icon-sm text-brand-text" />}
+          {seller?.verified && <VerifiedBadge label="Verified" size="md" />}
         </h2>
         {seller && seller.feedback.count > 0 && (
           <p className="type-body-sm text-fg-muted">{seller.feedback.positive_percent}% positive · {seller.feedback.count.toLocaleString('en-NG')} ratings</p>

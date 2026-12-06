@@ -532,12 +532,15 @@ const makeReview = (storeId, listingId, i) => {
   reviewSeq += 1;
   const [title, comment] = REVIEW_BODIES[i % REVIEW_BODIES.length];
   const replied = i % 3 !== 0;
+  // A "Top rated" store has the ratings to match: the client shows its share of good
+  // ratings next to the label, and 90% or more reads green.
+  const topRated = stores.find((s) => s.id === storeId)?.badges?.includes('TOP_RATED') ?? false;
   const l = [...listings, ...vendorOnlyListings].find((x) => x.id === listingId);
   return {
     id: `rev-${String(reviewSeq).padStart(3, '0')}`,
     storeId,
     listingId,
-    rating: [5, 4, 5, 3, 4, 5, 2][i % 7],
+    rating: (topRated ? [5, 5, 4, 5, 5, 4, 5] : [5, 4, 5, 3, 4, 5, 2])[i % 7],
     title,
     comment,
     userName: REVIEWERS[i % REVIEWERS.length],

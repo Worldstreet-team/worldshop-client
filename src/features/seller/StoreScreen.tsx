@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { CommentIcon, BadgeCheckIcon } from '@worldstreet/icons';
+import { CommentIcon } from '@worldstreet/icons';
+import { VerifiedBadge } from '@/components/app/verified-badge';
 import { Link } from 'react-router-dom';
 import { Skeleton } from '@/components/app/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -58,7 +59,7 @@ export function StoreScreen({ seller, initial, items, anchor, reviews, titles, d
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h1 className="flex items-center gap-stack-xs type-heading-2">
             {seller.shop_name}
-            {seller.verified && <BadgeCheckIcon label="Verified ID" className="size-icon-md shrink-0 text-brand-text" />}
+            {seller.verified && <VerifiedBadge size="lg" />}
           </h1>
           <div className="flex"><SellerBadges seller={seller} /></div>
           <p className="type-body-sm text-fg-muted">

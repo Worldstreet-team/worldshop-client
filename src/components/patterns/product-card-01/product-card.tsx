@@ -4,7 +4,6 @@ import * as React from "react";
 import { Popover } from "radix-ui";
 import { ChevronLeftIcon, ChevronRightIcon, HeartIcon, PlusIcon, StarIcon } from "@worldstreet/icons";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -206,6 +205,14 @@ type ProductCardProps = Omit<React.ComponentProps<"article">, "title"> & {
   price: number;
   // replaces the formatted price, for ranges, rent periods and "contact for price"
   priceText?: string;
+  // quieter words after the price, for example "to ₦890,000" or "per month"
+  priceNote?: string;
+  // marks on the photo's top left, for example "Top rated" and the verified tick
+  // a line above the title, for example the condition and offer chips
+  eyebrow?: React.ReactNode;
+  photoBadge?: React.ReactNode;
+  // replaces the heart on the photo's top right, for a menu that holds Save among other actions
+  photoAction?: React.ReactNode;
   originalPriceText?: string;
   wishlistLabel?: string;
   // more than one photo can be stepped through without leaving the card
@@ -236,6 +243,10 @@ function ProductCard({
   images = [],
   price,
   priceText,
+  priceNote,
+  photoBadge,
+  eyebrow,
+  photoAction,
   originalPriceText,
   wishlistLabel = "Save to wishlist",
   href,
@@ -308,13 +319,12 @@ function ProductCard({
             loading="lazy"
             className="transition-transform duration-considered group-hover/product:scale-105 motion-reduce:transition-none motion-reduce:group-hover/product:scale-100"
           />
-          {discount > 0 && (
-            <Badge variant="success" className="absolute top-2 left-2">
-              <span aria-hidden>−{discount}%</span>
-              <span className="sr-only">{discount}% off</span>
-            </Badge>
+          {photoBadge && (
+            <div className="absolute top-2 left-2 flex items-center gap-1">
+              {photoBadge}
+            </div>
           )}
-          <Button
+          {photoAction ?? <Button
             type="button"
             variant="secondary"
             size="icon-sm"
@@ -324,7 +334,7 @@ function ProductCard({
             className={cn(ON_PHOTO, "top-2 right-2 bg-canvas text-fg hover:bg-surface-hover aria-pressed:text-error-solid")}
           >
             <HeartIcon data-filled={saved} className={cn("size-icon-sm", saved && "animate-pop")} />
-          </Button>
+          </Button>}
           {images.length > 1 && (
             <>
               <Button type="button" variant="secondary" size="icon-xs" aria-label={`Previous photo of ${title}`} onClick={() => step(-1)} className={cn(ON_PHOTO, "bottom-2 left-2 bg-canvas text-fg hover:bg-surface-hover")}>
@@ -343,6 +353,7 @@ function ProductCard({
         </AspectRatio>
 
         <div className={cn("flex min-w-0 flex-1 flex-col gap-2", slots.details, surface && "p-card-sm")}>
+          {eyebrow}
           <h3 className={"line-clamp-2 type-body text-fg"}>
             {href ? (
               <a href={href} className="after:absolute after:inset-0">
@@ -354,7 +365,8 @@ function ProductCard({
           </h3>
 
           <p className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-16 font-semibold text-fg tabular-nums">{priceText ?? money.format(price)}</span>
+            <span className="text-16 font-semibold text-brand-text tabular-nums">{priceText ?? money.format(price)}</span>
+            {priceNote && <span className="type-body-sm text-fg-secondary">{priceNote}</span>}
             {discount > 0 && (
               <s className={cn("type-caption text-fg-muted tabular-nums", slots.extras)}>
                 <span className="sr-only">Original price </span>
@@ -364,7 +376,7 @@ function ProductCard({
           </p>
 
           {(condition || rating !== undefined || distance) && (
-            <p className="flex flex-wrap items-center gap-x-stack-sm gap-y-1 type-body-sm text-fg-muted">
+            <p className="flex flex-wrap items-center gap-x-stack-sm gap-y-1 type-body-sm text-fg-secondary">
               {condition && <span>{condition}</span>}
               {rating !== undefined && (
                 <span className="flex items-center gap-1 tabular-nums">

@@ -15,7 +15,7 @@ import type { ListingWithSeller } from '@ws/lib/data/types';
 import { cardFacts } from '@ws/lib/facts';
 import { formatCount, plural } from '@ws/lib/format';
 import { discountPercent, formatCurrency, kobo } from '@ws/lib/money';
-import { priceSeries, priceText } from './price';
+import { priceParts, priceSeries } from './price';
 import { PriceHistory } from './PriceHistory';
 import { SellerLine } from './Seller';
 
@@ -50,7 +50,10 @@ export function BuyColumn({ listing, state, now, similarHref, messageHref, moreF
       <div className="flex flex-col gap-1">
         {state === 'available' && <Demand listing={listing} />}
         {(state === 'sold' || state === 'ended') && <p className="type-label-sm text-fg-muted">{state === 'sold' ? 'Sold for' : 'Last price'}</p>}
-        <p className="type-heading-1 tabular-nums">{priceText(listing)}</p>
+        <p className="flex flex-wrap items-baseline gap-x-stack-xs tabular-nums">
+          <span className="type-heading-1">{priceParts(listing).lead}</span>
+          {priceParts(listing).note && <span className="type-body text-fg-secondary">{priceParts(listing).note}</span>}
+        </p>
         {percent !== null && listing.was_minor !== undefined && (
           <p className="flex flex-wrap items-center gap-stack-xs type-body-sm text-fg-muted">
             <span>Was <s className="tabular-nums">{formatCurrency(listing.was_minor)}</s></span>
