@@ -53,7 +53,7 @@ const changesOf = (draft: Draft) =>
   Object.fromEntries(
     Object.entries(draft).map(([key, value]) => [
       key,
-      value === '' || (key === 'within' && value === 'any') || (key === 'radius' && value === String(rules.location.defaultRadiusKm)) ? null : value,
+      value === '' || (key === 'within' && value === 'any') || (key === 'radius' && value === radiusParam(rules.location.defaultRadius)) ? null : value,
     ]),
   );
 
@@ -147,7 +147,7 @@ function FilterForm({ draft, onChange, onSubmit, categoryHref, footer, onNavigat
           {RADII.map((r) => {
             const value = radiusParam(r);
             return (
-              <Option key={value} id={`${id}-radius-${value}`} label={r === null ? 'Nationwide' : `Within ${radiusLabel(r)}`} count={radiusCounts.get(r) ?? 0}>
+              <Option key={value} id={`${id}-radius-${value}`} label={r === null ? 'Everywhere' : `Within ${radiusLabel(r)}`} count={radiusCounts.get(r) ?? 0}>
                 <RadioGroupItem id={`${id}-radius-${value}`} value={value} />
               </Option>
             );

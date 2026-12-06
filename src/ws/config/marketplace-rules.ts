@@ -17,8 +17,9 @@ export const rules = {
     minorPerMajor: NAIRA,
   },
   location: {
-    radiiKm: [5, 10, 25] as const, // R-001; "nationwide" is null
-    defaultRadiusKm: 25,
+    radiiKm: [5, 10, 25] as const, // R-001; "everywhere" is null
+    // Everywhere until the buyer asks for nearby only: a default of 25 km hid most of the catalogue.
+    defaultRadius: null,
   },
   search: {
     debounceMs: 150, // B2
@@ -88,6 +89,8 @@ export const rules = {
     typicalHandlingDays: 1, // research 6 Oct: lower end of the delivery-time range on cards
   },
   trust: {
+    goodFeedbackPercent: 90, // feedback share shown green; below fairFeedbackPercent it shows red
+    fairFeedbackPercent: 75, // amber from here
     newSellerFeedbackCount: 10, // spec §440: "New seller" under this many ratings; best match weights feedback fully from here
   },
   media: {

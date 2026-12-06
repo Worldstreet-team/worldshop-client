@@ -18,7 +18,7 @@ type Props = {
   action: (formData: FormData) => void | Promise<void>;
 };
 
-/** "Showing items near Lekki · within 25 km · Change". Never a blocking prompt. */
+/** "Showing items from everywhere · Change", or "near Lekki · within 25 km". Never a blocking prompt. */
 export function LocationRow(props: Props) {
   const { anchor, inferred, radius } = props;
   const [open, setOpen] = useState(false);
@@ -26,12 +26,15 @@ export function LocationRow(props: Props) {
     <div className="flex flex-wrap items-center gap-x-stack-sm gap-y-1">
       <p className="flex items-center gap-icon-gap type-body-sm text-fg-secondary">
         <MapPinIcon aria-hidden className="size-icon-sm shrink-0" />
-        <span>
-          Showing items near <strong className="font-semibold text-fg">{anchor.label}</strong>
-          {radius === null ? ' · nationwide' : ` · within ${radius} km`}
-          {/* IP location is often far off on mobile networks, so say it's a guess. */}
-          {inferred && <span className="text-fg-muted"> · Based on your connection. Not right?</span>}
-        </span>
+        {radius === null ? (
+          <span>Showing items from everywhere</span>
+        ) : (
+          <span>
+            Showing items near <strong className="font-semibold text-fg">{anchor.label}</strong> · within {radius} km
+            {/* IP location is often far off on mobile networks, so say it's a guess. */}
+            {inferred && <span className="text-fg-muted"> · Based on your connection. Not right?</span>}
+          </span>
+        )}
       </p>
       <Button type="button" variant="link" size="sm" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         Change<span className="sr-only"> location</span>
@@ -85,7 +88,7 @@ export function LocationDialog({ anchor, radius, returnTo, action, onClose }: Di
   return (
     <Dialog title="Choose your location" onClose={onClose}>
       <form action={submit} className="flex flex-col gap-stack-lg">
-        <p className="type-body-sm text-fg-muted">We show items near this area and work out delivery to it.</p>
+        <p className="type-body-sm text-fg-muted">We work out delivery to this area, and show items near it when you pick a distance.</p>
         <input type="hidden" name="return" value={returnTo} />
         <input type="hidden" name="area" value={area} />
         {distance && <input type="hidden" name="radius" value={distance} />}

@@ -40,11 +40,11 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const total = nearbyCount(input);
 
   const place = anchor.label;
-  const scope = radius === null ? "across Nigeria" : `near ${place}`;
+  const scope = radius === null ? "from everywhere" : `near ${place}`;
   // Links keep the buyer's radius, so the next page shows what this one promised.
   const search = (query = "") => {
     const qs = new URLSearchParams(query);
-    if (radius !== rules.location.defaultRadiusKm) qs.set("radius", radiusParam(radius));
+    if (radius !== rules.location.defaultRadius) qs.set("radius", radiusParam(radius));
     const s = qs.toString();
     return s ? `/search?${s}` : "/search";
   };
@@ -70,8 +70,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {rails.near && (
         <ListingRail
           id="near"
-          eyebrow={radius === null ? "Nationwide, nearest first" : `Within ${radius} km of ${place}`}
-          title={radius === null ? "Across Nigeria" : "Near you"}
+          eyebrow={radius === null ? `Nearest to ${place} first` : `Within ${radius} km of ${place}`}
+          title={radius === null ? "All listings" : "Near you"}
           seeAll={{ href: search("sort=nearest"), srLabel: `listings ${scope}, nearest first` }}
           listings={rails.near.listings}
           anchor={anchor}
@@ -82,7 +82,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           id="nationwide"
           eyebrow={`Nothing within ${radius} km of ${place} yet`}
           title="From sellers across Nigeria"
-          seeAll={{ href: "/search?radius=all", srLabel: "listings across Nigeria" }}
+          seeAll={{ href: "/search", srLabel: "listings from everywhere" }}
           listings={rails.nationwide.listings}
           anchor={anchor}
         />
@@ -93,7 +93,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <ListingRail
           id="deals"
           eyebrow="Price drops"
-          title={`Deals ${scope}`}
+          title={radius === null ? "Latest deals" : `Deals ${scope}`}
           seeAll={{ href: search("sort=discount"), srLabel: `listings ${scope}, biggest discount first` }}
           listings={rails.deals.listings}
           anchor={anchor}
@@ -106,7 +106,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <ListingRail
           id="new"
           eyebrow="Newest first"
-          title={`Just listed ${scope}`}
+          title={radius === null ? "Just listed" : `Just listed ${scope}`}
           seeAll={{ href: search("sort=newest"), srLabel: `listings ${scope}, newest first` }}
           listings={rails.new.listings}
           anchor={anchor}
@@ -116,7 +116,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <p className="flex justify-center">
           <Button asChild variant="secondary">
             <Link to={search()}>
-              Browse all {formatCount(total)} listings {scope}
+              Browse all {formatCount(total)} listings{radius === null ? '' : ` ${scope}`}
               <ArrowRightIcon />
             </Link>
           </Button>

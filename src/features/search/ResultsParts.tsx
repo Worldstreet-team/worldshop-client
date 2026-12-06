@@ -14,13 +14,15 @@ const PATH = '/search';
 const LINK = 'text-brand-text hover:underline';
 
 /** The page's one h1 says what was found and where. */
-export function ResultsHeading({ query, anchor, total, shown, near = true }: { query: string; anchor: Anchor; total: number; shown: number; near?: boolean }) {
+export function ResultsHeading({ query, anchor, total, shown, radius = null }: { query: string; anchor: Anchor; total: number; shown: number; radius?: Radius }) {
+  // "near" only when the buyer asked for a distance; by default the results are from everywhere
+  const near = radius === null ? '' : ` near ${anchor.label}`;
   const title =
     total === 0
-      ? query ? `No results for “${query}”${near ? ` near ${anchor.label}` : ''}` : `Nothing listed near ${anchor.label} yet`
+      ? query ? `No results for “${query}”${near}` : `Nothing listed${near} yet`
       : query
         ? `${formatCount(total)} ${total === 1 ? 'result' : 'results'} for “${query}”`
-        : `${formatCount(total)} ${total === 1 ? 'listing' : 'listings'} near ${anchor.label}`;
+        : `${formatCount(total)} ${total === 1 ? 'listing' : 'listings'}${near}`;
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <h1 className="type-heading-2">{title}</h1>
@@ -60,7 +62,7 @@ export function ActiveFilters({ filters, categories, params }: { filters: Filter
   );
 }
 
-const radiusHref = (params: SearchParams, r: Radius) => hrefWith(PATH, params, 'radius', r === rules.location.defaultRadiusKm ? null : radiusParam(r));
+const radiusHref = (params: SearchParams, r: Radius) => hrefWith(PATH, params, 'radius', r === rules.location.defaultRadius ? null : radiusParam(r));
 
 /** Nothing found: widen the area, drop a filter, or try another way in. Only
  *  suggestions that find something are offered. */
@@ -84,7 +86,7 @@ export function NoResults({ anchor, radius, radiusCounts, filterCounts, filters,
         {wider !== undefined && (
           <Button asChild>
             <Link to={radiusHref(params, wider)}>
-              {plural(radiusCounts.get(wider)!, 'result')} {wider === null ? 'nationwide' : `within ${radiusLabel(wider)}`}
+              {plural(radiusCounts.get(wider)!, 'result')} {wider === null ? 'everywhere' : `within ${radiusLabel(wider)}`}
             </Link>
           </Button>
         )}
@@ -98,7 +100,7 @@ export function NoResults({ anchor, radius, radiusCounts, filterCounts, filters,
       </div>
       {wider === undefined && drops.length === 0 && (
         <p className="type-body-sm text-fg-muted">
-          Nothing near {anchor.label} matches yet. Browse{' '}
+          {radius === null ? 'Nothing matches yet.' : `Nothing near ${anchor.label} matches yet.`} Browse{' '}
           {categories.slice(0, 4).map((c, i) => (
             <span key={c.id}>
               {i > 0 && ', '}
@@ -126,7 +128,7 @@ export function EndOfResults({ total, radius, radiusCounts, params }: { total: n
       {wider !== undefined && (
         <Button asChild variant="secondary">
           <Link to={radiusHref(params, wider)}>
-            {plural(radiusCounts.get(wider)! - total, 'more result')} {wider === null ? 'nationwide' : `within ${radiusLabel(wider)}`}
+            {plural(radiusCounts.get(wider)! - total, 'more result')} {wider === null ? 'everywhere' : `within ${radiusLabel(wider)}`}
           </Link>
         </Button>
       )}

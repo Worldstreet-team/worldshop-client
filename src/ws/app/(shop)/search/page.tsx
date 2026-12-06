@@ -73,7 +73,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
     return (
       <div className="flex flex-col gap-stack-lg">
         <MarkProhibited term={parsed.raw} />
-        <ResultsHeading query={parsed.raw} anchor={anchor} near={false} total={0} shown={0} />
+        <ResultsHeading query={parsed.raw} anchor={anchor} total={0} shown={0} />
         <ProhibitedResults />
       </div>
     );
@@ -113,7 +113,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
     categories,
     params,
   };
-  const applied = filterChips(filters, categories).length + (radius === rules.location.defaultRadiusKm ? 0 : 1);
+  const applied = filterChips(filters, categories).length + (radius === rules.location.defaultRadius ? 0 : 1);
   const thisPage = hrefWith(PATH, params, "page", null);
   // the filter controls start again from the URL whenever it changes
   const filterKey = thisPage;
@@ -127,7 +127,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
         </aside>
         <div className="flex min-w-0 flex-1 flex-col gap-stack-lg">
           <div className="flex flex-wrap items-end justify-between gap-stack-md">
-            <ResultsHeading query={parsed.raw} anchor={anchor} total={result.total} shown={result.shown.length} />
+            <ResultsHeading query={parsed.raw} anchor={anchor} radius={radius} total={result.total} shown={result.shown.length} />
             <div className="flex flex-wrap items-center gap-stack-sm">
               <div className="lg:hidden">
                 <FilterSheet key={filterKey} applied={applied} {...filterProps} />
@@ -136,7 +136,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
                 <>
                   <SortMenu current={sort} params={params} />
                   <ViewToggle view={view} returnTo={thisPage} />
-                  <SaveSearchButton href={thisPage} label={`${parsed.raw ? `“${parsed.raw}”` : "Everything"}${filterChips(filters, categories).map((c) => ` · ${c.label}`).join("")} near ${anchor.label}`} />
+                  <SaveSearchButton href={thisPage} label={`${parsed.raw ? `“${parsed.raw}”` : "Everything"}${filterChips(filters, categories).map((c) => ` · ${c.label}`).join("")}${radius === null ? "" : ` near ${anchor.label}`}`} />
                 </>
               )}
             </div>

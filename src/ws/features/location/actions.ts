@@ -26,7 +26,7 @@ export async function setLocation(formData: FormData) {
     });
   }
   const back = new URL(safeReturnPath(formData.get("return")), "http://local");
-  if (radius === rules.location.defaultRadiusKm) back.searchParams.delete("radius");
+  if (radius === rules.location.defaultRadius) back.searchParams.delete("radius");
   else back.searchParams.set("radius", radiusParam(radius));
   back.searchParams.delete("page");
   redirect(back.pathname + back.search);

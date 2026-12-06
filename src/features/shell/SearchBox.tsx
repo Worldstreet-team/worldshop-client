@@ -74,7 +74,7 @@ export function HeaderSearch({ trending }: Props) {
       // the category too, so the field starts over on each results page
       key={`${q}|${cat}`}
       defaultValue={q}
-      radius={radius === rules.location.defaultRadiusKm ? undefined : radiusParam(radius)}
+      radius={radius === rules.location.defaultRadius ? undefined : radiusParam(radius)}
       trending={blocked ? [] : trending}
       suggestions={!blocked}
     />

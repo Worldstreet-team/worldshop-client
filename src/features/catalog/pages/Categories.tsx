@@ -48,8 +48,7 @@ export default function Categories() {
                 const Icon = categoryIcon(d.slug);
                 return (
                   <li key={d.id} className="min-w-0">
-                    {/* radius=all, so the results match the nationwide count here. */}
-                    <Link to={`/search?cat=${d.slug}&radius=all`} className="group flex flex-col gap-stack-sm rounded-panel">
+                    <Link to={`/search?cat=${d.slug}`} className="group flex flex-col gap-stack-sm rounded-panel">
                       <AspectRatio ratio={1} className="rounded-panel bg-surface-hover">
                         {d.picture ? (
                           <img src={d.picture} alt="" loading="lazy" className="size-full object-cover transition-transform duration-considered group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" />

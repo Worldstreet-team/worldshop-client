@@ -4,7 +4,7 @@ import { haversineKm, type LatLng } from "@ws/lib/geo";
 
 /*
  * Location radius (R-001, R-016, flows B2): never show an item outside the radius
- * unless the buyer chose Nationwide. `null` is Nationwide; in the URL it's "all".
+ * unless the buyer chose a distance. `null` is everywhere, the default; in the URL it's "all".
  */
 
 export type Radius = (typeof rules.location.radiiKm)[number] | null;
@@ -15,7 +15,7 @@ export function parseRadius(value: string | string[] | undefined): Radius {
   const v = Array.isArray(value) ? value[0] : value;
   if (v === "all") return null;
   const n = Number(v);
-  return (rules.location.radiiKm as readonly number[]).includes(n) ? (n as Radius) : rules.location.defaultRadiusKm;
+  return (rules.location.radiiKm as readonly number[]).includes(n) ? (n as Radius) : rules.location.defaultRadius;
 }
 
 export function radiusParam(radius: Radius) {
@@ -23,7 +23,7 @@ export function radiusParam(radius: Radius) {
 }
 
 export function radiusLabel(radius: Radius) {
-  return radius === null ? "Nationwide" : `${radius} km`;
+  return radius === null ? "Everywhere" : `${radius} km`;
 }
 
 export function filterByRadius<T extends Pick<Listing, "location">>(listings: readonly T[], anchor: LatLng, radius: Radius): T[] {

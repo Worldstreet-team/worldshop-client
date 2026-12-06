@@ -42,11 +42,11 @@ type Input = {
 const browse = { kind: "browse", raw: "" } as const;
 
 /** What /search shows with no query: the number in "32 listings near Lagos". */
-export function nearbyCount({ listings, anchor, radius = rules.location.defaultRadiusKm, hidden }: Omit<Input, "now">) {
+export function nearbyCount({ listings, anchor, radius = rules.location.defaultRadius, hidden }: Omit<Input, "now">) {
   return runSearch({ listings, query: browse, filters: {}, anchor, radius, sort: "best", page: 1, hidden }).total;
 }
 
-export function homeRails({ listings, anchor, radius = rules.location.defaultRadiusKm, hidden, now, recent = [] }: Input): Record<RailId, Rail | null> {
+export function homeRails({ listings, anchor, radius = rules.location.defaultRadius, hidden, now, recent = [] }: Input): Record<RailId, Rail | null> {
   const { minRailItems, railMax, moreMax } = rules.home;
   const visible = hidden ? listings.filter((l) => !hidden.listings.has(l.id) && !hidden.sellers.has(l.seller_id)) : listings;
   const nearby = filterByRadius(visible, anchor, radius);
