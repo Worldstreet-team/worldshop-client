@@ -5,7 +5,7 @@ import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { useCategories } from '@/features/catalog/hooks/useCategories';
 import { categoryImage, listingCount, subtreeCount } from '@/features/catalog/categoryTree';
 import { categoryIcon } from '@/features/shell/categoryIcons';
-import { departmentImage } from '@/features/shell/sectionArt';
+import { sectionImage } from '@/features/shell/sectionArt';
 import { artClass } from '@/components/patterns/category-nav-01/art-class';
 import { cn } from '@/lib/utils';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
@@ -31,7 +31,7 @@ export default function Categories() {
         .map((d) => ({
           ...d,
           total: subtreeCount(categories, d.id),
-          picture: departmentImage(d.slug, d.image) ?? categoryImage(categories, d.id, photos),
+          picture: sectionImage(d.slug, d.image) ?? categoryImage(categories, d.id, photos),
         }))
         .sort((a, b) => Number(b.total > 0) - Number(a.total > 0) || a.sortOrder - b.sortOrder),
     [categories, photos],

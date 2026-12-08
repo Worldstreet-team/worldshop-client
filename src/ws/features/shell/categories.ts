@@ -1,7 +1,7 @@
 import type { Category, ListingWithSeller } from "@ws/lib/data/types";
 import { listingPath } from "@ws/lib/data/repo";
 import { formatPrice } from "@ws/lib/money";
-import { departmentImage } from "@/features/shell/sectionArt";
+import { sectionImage } from "@/features/shell/sectionArt";
 
 /* What the category navigation needs, shaped on the server so the client menu gets
    small plain objects: each category with a few of its newest listings for the mega
@@ -17,6 +17,6 @@ export function navCategories(categories: readonly Category[], listings: readonl
       .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || a.id.localeCompare(b.id))
       .slice(0, perCategory)
       .map((l) => ({ id: l.id, title: l.title, href: listingPath(l), photo: l.media[0]?.url, price: formatPrice(l.price_minor) }));
-    return { id: c.id, name: c.name, photo: departmentImage(c.id, c.image) ?? newest.find((l) => l.photo)?.photo, sections: c.sections ?? [], listings: newest };
+    return { id: c.id, name: c.name, photo: sectionImage(c.id, c.image) ?? newest.find((l) => l.photo)?.photo, sections: c.sections ?? [], listings: newest };
   });
 }
