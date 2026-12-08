@@ -4,6 +4,7 @@ import {
   DashboardIcon, ChevronLeftIcon, ChevronRightIcon, FolderTreeIcon, LogoutIcon, MenuIcon, ShopIcon, TagIcon, TrendingUpIcon, UsersIcon,
 } from '@worldstreet/icons';
 import { useAdminAuthStore } from '@/features/auth/store/adminAuthStore';
+import { PlatformSwitcher } from '@/platform-nav/nav/platform-switcher';
 import { Toasts } from '@/components/app/toasts';
 import { Spinner } from '@/components/app/spinner';
 import { Button } from '@/components/ui/button';
@@ -80,7 +81,7 @@ export default function AdminLayout() {
         )}
       >
         <div className={cn('flex items-center gap-stack-sm px-4', collapsed ? 'justify-center' : 'justify-between')}>
-          {!collapsed && <span className="type-heading-4">Admin</span>}
+          <PlatformSwitcher variant="rail" current="shop" name="Admin" homeHref="/" collapsed={collapsed} />
           <Button
             variant="ghost"
             size="icon-sm"

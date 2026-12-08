@@ -6,6 +6,7 @@ import {
 } from '@worldstreet/icons';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { Spinner } from '@/components/app/spinner';
+import { PlatformSwitcher } from '@/platform-nav/nav/platform-switcher';
 import { Toasts } from '@/components/app/toasts';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -92,7 +93,7 @@ export default function MallLayout() {
         className={cn('sticky top-0 hidden h-dvh shrink-0 flex-col gap-stack-sm overflow-y-auto bg-canvas-subtle py-3 lg:flex', collapsed ? 'w-rail' : 'w-sidebar')}
       >
         <div className={cn('flex items-center gap-stack-sm px-4', collapsed ? 'justify-center' : 'justify-between')}>
-          {!collapsed && <span className="type-heading-4">Mall Portal</span>}
+          <PlatformSwitcher variant="rail" current="shop" name="Mall Portal" homeHref="/" collapsed={collapsed} />
           <Button variant="ghost" size="icon-sm" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
             {collapsed ? <ChevronRightIcon aria-hidden /> : <ChevronLeftIcon aria-hidden />}
           </Button>

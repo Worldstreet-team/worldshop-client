@@ -8,7 +8,7 @@ import type { NavCategory } from '@ws/features/shell/categories';
 import { AccountMenu } from './AccountMenu';
 import { ACCOUNT_PLACES } from './accountPlaces';
 import { categoryIcon } from './categoryIcons';
-import { Logo } from './Logo';
+import { PlatformSwitcher } from '@/platform-nav/nav/platform-switcher';
 import { Notifications } from './Notifications';
 import { PreferencesControl } from './PreferencesControl';
 import { sectionImage } from './sectionArt';
@@ -84,7 +84,7 @@ export function ShopHeader({ categories, trending }: Props) {
               trigger={<Button type="button" variant="ghost" size="icon-lg" aria-label={t('Menu')}><MenuIcon /></Button>}
             />
           </div>
-          <Logo />
+          <PlatformSwitcher variant="bar" current="shop" name="WorldStore" homeHref="/" />
           <div className="order-last w-full md:order-none md:flex-1">
             <HeaderSearch trending={trending} />
           </div>

@@ -6,6 +6,7 @@ import QueryProvider from '@/app/providers/QueryProvider';
 import { PageSpinner } from '@/components/app/spinner';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import '@/index.css';
+import '@/platform-nav/nav/nav.css';
 
 function App() {
   const { isLoaded, isSignedIn, userId } = useAuth();

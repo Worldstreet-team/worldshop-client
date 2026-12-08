@@ -9,6 +9,7 @@ import { ClerkSession } from "@ws/features/auth/ClerkSession";
 import { SignInSheet } from "@ws/features/auth/SignInSheet";
 import { CompareTray } from "@ws/features/compare/CompareTray";
 import { ShopFooter } from "@/features/shell/ShopFooter";
+import { ShopDock } from "@/features/shell/ShopDock";
 import { ShopHeader } from "@/features/shell/ShopHeader";
 import { SkipLinks } from "@/features/shell/SkipLinks";
 import { navCategories } from "@ws/features/shell/categories";
@@ -47,7 +48,7 @@ export default function RootLayout() {
       <RuntimeBridge />
       <ClerkSession />
       <ScrollRestoration />
-      <div className="flex min-h-svh flex-col">
+      <div className="wsn-dock-space flex min-h-svh flex-col">
         <SkipLinks />
         <ShopHeader categories={data?.nav ?? []} trending={data?.trending ?? []} />
         <div className="flex flex-1 flex-col">
@@ -55,6 +56,7 @@ export default function RootLayout() {
         </div>
         <ShopFooter />
       </div>
+      <ShopDock />
       <CompareTray />
       <Toasts />
       {VoiceButton && (

@@ -90,6 +90,7 @@ export function ShopFooter() {
       <div className="flex flex-col gap-stack-sm md:flex-row md:justify-between">
         <p className="type-caption text-fg-muted">© {new Date().getFullYear()} WorldStore. {t('Sellers price in naira. Other currencies are estimates at today’s rate.')}</p>
         <ul className="flex flex-wrap gap-x-stack-md gap-y-stack-xs">
+          <li className="type-body-sm text-fg-muted">{t('Design system by')} <a href="https://worldstreet-ds.vercel.app" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-fg">Joshua Miller</a></li>
           {LEGAL.map((l) => <li key={l.href}><Link to={l.href} className={LINK}>{l.label}</Link></li>)}
         </ul>
       </div>

@@ -12,7 +12,7 @@ export function CompareTray() {
   const listings = useListings(ids);
   if (!rules.flags.compare || ids.length === 0 || pathname === "/compare") return null;
   return (
-    <aside aria-label="Compare" className="fixed inset-x-0 bottom-stack-md z-floating mx-auto flex w-fit max-w-[calc(100%-1rem)] flex-wrap items-center justify-center gap-stack-xs md:gap-stack-md rounded-panel bg-popover p-stack-sm text-fg shadow-overlay">
+    <aside aria-label="Compare" className="fixed inset-x-0 bottom-stack-md max-md:bottom-24 z-floating mx-auto flex w-fit max-w-[calc(100%-1rem)] flex-wrap items-center justify-center gap-stack-xs md:gap-stack-md rounded-panel bg-popover p-stack-sm text-fg shadow-overlay">
       <ul className="flex gap-stack-xs">
         {ids.map((id) => {
           const listing = listings?.find((x) => x.id === id);
