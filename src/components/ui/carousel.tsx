@@ -5,6 +5,7 @@ import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-reac
 import { ArrowLeftIcon, ArrowRightIcon } from "@worldstreet/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { t } from '@/shared/i18n';
 
 type CarouselApi = UseEmblaCarouselType[1];
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>;
@@ -52,7 +53,7 @@ function Carousel({
   ...props
 }: React.ComponentProps<"div"> & CarouselProps) {
   const [carouselRef, api] = useEmblaCarousel(
-    { ...opts, axis: orientation === "horizontal" ? "x" : "y" },
+    { direction: document.documentElement.dir === "rtl" ? "rtl" : "ltr", ...opts, axis: orientation === "horizontal" ? "x" : "y" },
     plugins,
   );
   const subscribe = React.useCallback(
@@ -141,7 +142,7 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
         className={cn(
           "flex",
           // items in a carousel are a collection: they sit stack-grid apart (proximity ladder)
-          orientation === "horizontal" ? "-ml-stack-grid" : "-mt-stack-grid flex-col",
+          orientation === "horizontal" ? "-ms-stack-grid" : "-mt-stack-grid flex-col",
           className,
         )}
         {...props}
@@ -160,7 +161,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="carousel-item"
       className={cn(
         "min-w-0 shrink-0 grow-0 basis-full",
-        orientation === "horizontal" ? "pl-stack-grid" : "pt-stack-grid",
+        orientation === "horizontal" ? "ps-stack-grid" : "pt-stack-grid",
         className,
       )}
       {...props}
@@ -182,13 +183,13 @@ function CarouselPrevious({
       data-slot="carousel-previous"
       variant={variant}
       size={size}
-      aria-label="Previous slide"
+      aria-label={t("Previous slide")}
       disabled={!canScrollPrev}
       onClick={scrollPrev}
       className={cn(orientation === "vertical" && "rotate-90", className)}
       {...props}
     >
-      <ArrowLeftIcon />
+      <ArrowLeftIcon className="rtl:-scale-x-100" />
     </Button>
   );
 }
@@ -207,13 +208,13 @@ function CarouselNext({
       data-slot="carousel-next"
       variant={variant}
       size={size}
-      aria-label="Next slide"
+      aria-label={t("Next slide")}
       disabled={!canScrollNext}
       onClick={scrollNext}
       className={cn(orientation === "vertical" && "rotate-90", className)}
       {...props}
     >
-      <ArrowRightIcon />
+      <ArrowRightIcon className="rtl:-scale-x-100" />
     </Button>
   );
 }

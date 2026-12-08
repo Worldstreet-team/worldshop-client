@@ -4,11 +4,12 @@ import { Button } from '@/components/ui/button';
 import { rules } from '@ws/config/marketplace-rules';
 import type { Anchor } from '@ws/lib/areas';
 import type { Category } from '@ws/lib/data/types';
-import { formatCount, plural } from '@ws/lib/format';
+import { formatCount } from '@ws/lib/format';
 import { clearAll, filterChips, groupName, removeGroup } from '@ws/lib/search/filter-labels';
 import type { FilterKey, Filters } from '@ws/lib/search/filters';
 import { hrefSet, hrefWith, type SearchParams } from '@ws/lib/search/params';
 import { radiusLabel, radiusParam, widerRadius, type Radius } from '@ws/lib/search/radius';
+import { t, tn } from '@/shared/i18n';
 
 const PATH = '/search';
 const LINK = 'text-brand-text hover:underline';
@@ -16,19 +17,19 @@ const LINK = 'text-brand-text hover:underline';
 /** The page's one h1 says what was found and where. */
 export function ResultsHeading({ query, anchor, total, shown, radius = null }: { query: string; anchor: Anchor; total: number; shown: number; radius?: Radius }) {
   // "near" only when the buyer asked for a distance; by default the results are from everywhere
-  const near = radius === null ? '' : ` near ${anchor.label}`;
+  const near = radius === null ? '' : ` ${t('near {place}', { place: anchor.label })}`;
   const title =
     total === 0
-      ? query ? `No results for “${query}”${near}` : `Nothing listed${near} yet`
+      ? query ? `${t('No results for “{query}”', { query })}${near}` : `${t('Nothing listed yet')}${near}`
       : query
-        ? `${formatCount(total)} ${total === 1 ? 'result' : 'results'} for “${query}”`
-        : `${formatCount(total)} ${total === 1 ? 'listing' : 'listings'}${near}`;
+        ? tn(total, '{n} result for “{query}”', '{n} results for “{query}”', { query })
+        : `${tn(total, '{n} listing', '{n} listings')}${near}`;
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <h1 className="type-heading-2">{title}</h1>
       {/* always there and polite, so "Show more" is announced */}
       <p aria-live="polite" className="type-body-sm text-fg-muted empty:hidden">
-        {shown < total ? `Showing ${formatCount(shown)} of ${formatCount(total)}` : null}
+        {shown < total ? t('Showing {shown} of {total}', { shown: formatCount(shown), total: formatCount(total) }) : null}
       </p>
     </div>
   );
@@ -39,12 +40,12 @@ export function ActiveFilters({ filters, categories, params }: { filters: Filter
   const chips = filterChips(filters, categories);
   if (chips.length === 0) return null;
   return (
-    <ul aria-label="Active filters" className="flex flex-wrap items-center gap-stack-xs">
+    <ul aria-label={t('Active filters')} className="flex flex-wrap items-center gap-stack-xs">
       {chips.map((c) => (
         <li key={`${c.key}:${c.label}`}>
           <Button asChild variant="secondary" size="sm">
             <Link to={hrefSet(PATH, params, c.remove)}>
-              <span className="sr-only">Remove filter: </span>
+              <span className="sr-only">{t('Remove filter:')} </span>
               {c.label}
               <XCircleIcon />
             </Link>
@@ -54,7 +55,7 @@ export function ActiveFilters({ filters, categories, params }: { filters: Filter
       {chips.length > 1 && (
         <li>
           <Button asChild variant="link" size="sm">
-            <Link to={hrefSet(PATH, params, clearAll())}>Clear all</Link>
+            <Link to={hrefSet(PATH, params, clearAll())}>{t('Clear all')}</Link>
           </Button>
         </li>
       )}
@@ -77,7 +78,7 @@ export function NoResults({ anchor, radius, radiusCounts, filterCounts, filters,
 }) {
   const wider = widerRadius(radius, radiusCounts, 0);
   const drops = [...filterCounts].filter(([, n]) => n > 0);
-  const title = wider !== undefined ? 'Try a wider area' : drops.length > 0 ? 'Try removing a filter' : 'Try a different word, or browse a category';
+  const title = wider !== undefined ? t('Try a wider area') : drops.length > 0 ? t('Try removing a filter') : t('Try a different word, or browse a category');
   return (
     <div className="flex flex-col items-center gap-stack-md py-section text-center">
       <SearchIcon aria-hidden className="size-icon-lg text-fg-muted" />
@@ -86,21 +87,21 @@ export function NoResults({ anchor, radius, radiusCounts, filterCounts, filters,
         {wider !== undefined && (
           <Button asChild>
             <Link to={radiusHref(params, wider)}>
-              {plural(radiusCounts.get(wider)!, 'result')} {wider === null ? 'everywhere' : `within ${radiusLabel(wider)}`}
+              {tn(radiusCounts.get(wider)!, '{n} result', '{n} results')} {wider === null ? t('everywhere') : t('within {distance}', { distance: radiusLabel(wider) })}
             </Link>
           </Button>
         )}
         {drops.map(([k, n]) => (
           <Button key={k} asChild variant="secondary">
             <Link to={hrefSet(PATH, params, removeGroup(k))}>
-              Remove {groupName(k, filters, categories)} ({plural(n, 'result')})
+              {t('Remove {name}', { name: groupName(k, filters, categories) })} ({tn(n, '{n} result', '{n} results')})
             </Link>
           </Button>
         ))}
       </div>
       {wider === undefined && drops.length === 0 && (
         <p className="type-body-sm text-fg-muted">
-          {radius === null ? 'Nothing matches yet.' : `Nothing near ${anchor.label} matches yet.`} Browse{' '}
+          {radius === null ? t('Nothing matches yet.') : t('Nothing near {place} matches yet.', { place: anchor.label })} {t('Browse')}{' '}
           {categories.slice(0, 4).map((c, i) => (
             <span key={c.id}>
               {i > 0 && ', '}
@@ -122,13 +123,13 @@ export function EndOfResults({ total, radius, radiusCounts, params }: { total: n
   return (
     <div className="flex flex-col items-center gap-stack-sm text-center">
       <p className="type-body-sm text-fg-muted">
-        {showAll ? `You've seen all ${formatCount(total)} results` : "That's everything"}
-        {radius !== null && ` within ${radiusLabel(radius)}`}.
+        {showAll ? t('You’ve seen all {count} results', { count: formatCount(total) }) : t('That’s everything')}
+        {radius !== null && ` ${t('within {distance}', { distance: radiusLabel(radius) })}`}.
       </p>
       {wider !== undefined && (
         <Button asChild variant="secondary">
           <Link to={radiusHref(params, wider)}>
-            {plural(radiusCounts.get(wider)! - total, 'more result')} {wider === null ? 'everywhere' : `within ${radiusLabel(wider)}`}
+            {tn(radiusCounts.get(wider)! - total, '{n} more result', '{n} more results')} {wider === null ? t('everywhere') : t('within {distance}', { distance: radiusLabel(wider) })}
           </Link>
         </Button>
       )}
@@ -141,7 +142,7 @@ export function ProhibitedResults() {
     <p className="flex items-center gap-stack-sm type-body">
       <WarningIcon aria-hidden className="size-icon-md shrink-0" />
       <span>
-        Some items can&apos;t be sold on WorldStore. <Link to="/help/prohibited-items" className={LINK}>See what isn&apos;t allowed</Link>.
+        {t('Some items can’t be sold on WorldStore.')} <Link to="/help/prohibited-items" className={LINK}>{t('See what isn’t allowed')}</Link>.
       </span>
     </p>
   );

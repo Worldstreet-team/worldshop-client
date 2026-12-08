@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
+import { t } from '@/shared/i18n';
 
 type GalleryImage = { src: string; alt: string };
 
@@ -65,7 +66,7 @@ function ProductGallery({
             {onOpen ? (
               <button
                 type="button"
-                aria-label={`View full screen: ${image.alt}`}
+                aria-label={`${t("View full screen")}: ${image.alt}`}
                 onClick={() => !swiped.current && onOpen(index)}
                 className="block size-full cursor-zoom-in"
               >
@@ -84,7 +85,7 @@ function ProductGallery({
                   type="button"
                   variant="secondary"
                   size="icon"
-                  aria-label="Previous photo"
+                  aria-label={t("Previous photo")}
                   onClick={() => go(-1)}
                   className="rounded-pill bg-canvas/85 backdrop-blur-sm hover:bg-canvas"
                 >
@@ -94,7 +95,7 @@ function ProductGallery({
                   type="button"
                   variant="secondary"
                   size="icon"
-                  aria-label="Next photo"
+                  aria-label={t("Next photo")}
                   onClick={() => go(1)}
                   className="rounded-pill bg-canvas/85 backdrop-blur-sm hover:bg-canvas"
                 >
@@ -105,10 +106,10 @@ function ProductGallery({
                 aria-live="polite"
                 className="absolute right-3 bottom-3 rounded-pill bg-canvas/85 px-3 py-1 type-label-sm text-fg tabular-nums backdrop-blur-sm"
               >
-                <span className="sr-only">Photo </span>
+                <span className="sr-only">{t("Photo")} </span>
                 {index + 1}
                 <span aria-hidden> / </span>
-                <span className="sr-only"> of </span>
+                <span className="sr-only"> / </span>
                 {count}
               </span>
             </>
@@ -123,11 +124,11 @@ function ProductGallery({
               size="lg"
               value={String(index)}
               onValueChange={(next) => next && setIndex(Number(next))}
-              aria-label="Product photos"
+              aria-label={t("Product photos")}
               className="flex-nowrap gap-2 p-1 pb-3 @xl:flex-col @xl:p-0"
             >
               {images.map((thumb, i) => (
-                <ToggleGroupItem key={thumb.src} value={String(i)} aria-label={`Photo ${i + 1}: ${thumb.alt}`}>
+                <ToggleGroupItem key={thumb.src} value={String(i)} aria-label={`${t("Photo")} ${i + 1}: ${thumb.alt}`}>
                   <img src={thumb.src} alt="" loading="lazy" />
                 </ToggleGroupItem>
               ))}

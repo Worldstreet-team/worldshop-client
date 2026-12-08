@@ -1,6 +1,7 @@
 import { rules } from "@ws/config/marketplace-rules";
 import type { Listing } from "@ws/lib/data/types";
 import { haversineKm, type LatLng } from "@ws/lib/geo";
+import { t } from '@/shared/i18n';
 
 /*
  * Location radius (R-001, R-016, flows B2): never show an item outside the radius
@@ -23,7 +24,7 @@ export function radiusParam(radius: Radius) {
 }
 
 export function radiusLabel(radius: Radius) {
-  return radius === null ? "Everywhere" : `${radius} km`;
+  return radius === null ? t("Everywhere") : `${radius} km`;
 }
 
 export function filterByRadius<T extends Pick<Listing, "location">>(listings: readonly T[], anchor: LatLng, radius: Radius): T[] {

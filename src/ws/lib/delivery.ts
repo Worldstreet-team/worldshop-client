@@ -1,6 +1,7 @@
 import { rules } from "@ws/config/marketplace-rules";
 import type { DeliveryOption } from "@ws/lib/data/types";
 import type { Kobo } from "@ws/lib/money";
+import { language, locale } from '@/shared/i18n';
 
 /*
  * What the card's delivery line says, eBay style: "Free delivery in 2–4 days",
@@ -87,8 +88,9 @@ export function arrivalRange(option: DeliveryOption, now: number): readonly [Dat
 // Built by hand: ICU builds disagree on the comma ("Tue, 13 Oct" vs "Tue 13 Oct").
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const day = (d: Date) => `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()}`;
-const dayMonth = (d: Date) => `${day(d)} ${MONTHS[d.getUTCMonth()]}`;
+const word = (d: Date, part: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...part, timeZone: "UTC" }).format(d);
+const day = (d: Date) => `${language === "en" ? WEEKDAYS[d.getUTCDay()] : word(d, { weekday: "short" })} ${d.getUTCDate()}`;
+const dayMonth = (d: Date) => `${day(d)} ${language === "en" ? MONTHS[d.getUTCMonth()] : word(d, { month: "short" })}`;
 
 /** "Thu 8 – Sat 10 Oct", or "Thu 30 Oct – Mon 3 Nov" across a month (flows B3 step 3). */
 export function formatDateRange([a, b]: readonly [Date, Date]) {

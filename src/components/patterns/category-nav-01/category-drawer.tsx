@@ -7,14 +7,15 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { CategoryNavItem, CategoryNavLink } from "@/components/patterns/category-nav-01/category-nav";
 import { cn } from "@/lib/utils";
+import { t } from '@/shared/i18n';
 
 // links shown under a heading before "More"
 const FIRST = 5;
 
 const ROW =
-  "flex w-full items-center gap-stack-sm rounded-control px-stack-sm text-left text-fg transition-colors hover:bg-surface-hover focus-ring-inset motion-reduce:transition-none";
+  "flex w-full items-center gap-stack-sm rounded-control px-stack-sm text-start text-fg transition-colors hover:bg-surface-hover focus-ring-inset motion-reduce:transition-none";
 
-const Chevron = () => <ChevronRightIcon aria-hidden className="ml-auto size-glyph-sm shrink-0 text-fg-muted" />;
+const Chevron = () => <ChevronRightIcon aria-hidden className="ms-auto size-glyph-sm shrink-0 text-fg-muted rtl:-scale-x-100" />;
 
 // the phone menu: every category as a picture row, then one screen per category
 function CategoryDrawer({
@@ -90,7 +91,7 @@ function CategoryDrawer({
       </SheetTrigger>
 
       <SheetContent
-        side="left"
+        side={document.documentElement.dir === "rtl" ? "right" : "left"}
         aria-describedby={undefined}
         showCloseButton={false}
         className="w-11/12 gap-0 bg-canvas sm:max-w-sm"
@@ -101,10 +102,10 @@ function CategoryDrawer({
               ref={backButton}
               variant="ghost"
               size="icon"
-              aria-label="Back to all categories"
+              aria-label={t("Back to all categories")}
               onClick={() => setActive(null)}
             >
-              <ChevronLeftIcon />
+              <ChevronLeftIcon className="rtl:-scale-x-100" />
             </Button>
           ) : (
             <span aria-hidden className="size-control-md shrink-0" />
@@ -114,7 +115,7 @@ function CategoryDrawer({
           </SheetTitle>
           {!active && <span aria-hidden className="flex-1" />}
           <SheetClose asChild>
-            <Button variant="ghost" size="icon" aria-label="Close">
+            <Button variant="ghost" size="icon" aria-label={t("Close")}>
               <XIcon />
             </Button>
           </SheetClose>
@@ -128,7 +129,7 @@ function CategoryDrawer({
                 <img src={active.image.src} alt="" className="h-32 w-full object-cover" />
               )}
               <a href={active.href} className={cn(ROW, "mx-stack-xs h-control-lg w-auto type-label text-brand-text")}>
-                All {active.label}
+                {t("All {name}", { name: active.label })}
                 <Chevron />
               </a>
               {active.groups?.map((group) => {
@@ -161,7 +162,7 @@ function CategoryDrawer({
                         className={cn(ROW, "h-control-lg cursor-pointer type-label")}
                       >
                         <ChevronDownIcon aria-hidden className={cn("size-glyph-sm", all && "rotate-180")} />
-                        {all ? "Show fewer" : "More categories"}
+                        {all ? t("Show fewer") : t("More categories")}
                       </button>
                     )}
                   </section>

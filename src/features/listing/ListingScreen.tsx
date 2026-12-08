@@ -17,6 +17,7 @@ import { StickyBar } from './StickyBar';
 import { requireAuth } from '@ws/features/auth/session';
 import { applySave } from '@ws/features/saved/apply';
 import { useIsSaved } from '@ws/features/saved/store';
+import { t } from '@/shared/i18n';
 
 type Props = {
   listing: ListingWithSeller;
@@ -48,14 +49,14 @@ export function ListingScreen({ listing, state, anchor, total, now, path, share,
           saved,
           toggle: () => {
             const wanted = !saved; // decided now, so a resumed save after sign-in can't flip it back
-            requireAuth('save listings', () => applySave(listing.id, wanted, listing.price_minor));
+            requireAuth(t('save listings'), () => applySave(listing.id, wanted, listing.price_minor));
           },
         };
 
   // The phone's own share sheet where there is one.
   const openShare = () => (typeof navigator.share === 'function' ? void navigator.share(share).catch(() => {}) : setDialog('share'));
   // Reports need an account: anonymous claims can't be deduplicated.
-  const openReport = () => requireAuth('report a listing', () => setDialog('report'));
+  const openReport = () => requireAuth(t('report a listing'), () => setDialog('report'));
 
   return (
     <article className="flex flex-col gap-section">
@@ -63,7 +64,7 @@ export function ListingScreen({ listing, state, anchor, total, now, path, share,
       <div className="flex flex-col gap-stack-md">
         <Breadcrumb>
           <BreadcrumbList>
-            <BreadcrumbItem><BreadcrumbLink asChild><Link to="/">Home</Link></BreadcrumbLink></BreadcrumbItem>
+            <BreadcrumbItem><BreadcrumbLink asChild><Link to="/">{t('Home')}</Link></BreadcrumbLink></BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem><BreadcrumbLink asChild><Link to={catHref}>{listing.category.name}</Link></BreadcrumbLink></BreadcrumbItem>
             <BreadcrumbSeparator className="max-md:hidden" />
@@ -77,7 +78,7 @@ export function ListingScreen({ listing, state, anchor, total, now, path, share,
             <Photos title={listing.title} media={listing.media} onShare={openShare} onReport={openReport} save={save} />
           </div>
 
-          <div className="flex min-w-0 flex-col gap-stack-xl lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:pl-stack-lg">
+          <div className="flex min-w-0 flex-col gap-stack-xl lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:ps-stack-lg">
             <BuyColumn
               listing={listing}
               state={state}
@@ -99,14 +100,14 @@ export function ListingScreen({ listing, state, anchor, total, now, path, share,
       {(similar.length > 0 || fromSeller.length > 0) && (
         <div className="flex flex-col gap-section border-t border-line pt-section">
           {similar.length > 0 && (
-            <ListingRail id="similar" eyebrow={listing.category.name} title="Similar items" seeAll={{ href: catHref, srLabel: `${listing.category.name} listings` }} listings={similar} anchor={anchor} />
+            <ListingRail id="similar" eyebrow={listing.category.name} title={t('Similar items')} seeAll={{ href: catHref, srLabel: `${listing.category.name} ${t('listings')}` }} listings={similar} anchor={anchor} />
           )}
           {fromSeller.length > 0 && (
             <ListingRail
               id="seller-items"
               eyebrow={listing.seller.shop_name}
-              title="Seller's other items"
-              seeAll={{ href: `/seller/${listing.seller.handle}`, label: 'Visit shop', srLabel: `of ${listing.seller.shop_name}` }}
+              title={t('Seller’s other items')}
+              seeAll={{ href: `/seller/${listing.seller.handle}`, label: t('Visit shop'), srLabel: listing.seller.shop_name }}
               listings={fromSeller}
               anchor={anchor}
             />
@@ -124,12 +125,12 @@ export function ListingScreen({ listing, state, anchor, total, now, path, share,
         onReport={openReport}
         action={
           state === 'reserved'
-            ? { label: 'Message seller', href: messageHref }
+            ? { label: t('Message seller'), href: messageHref }
             : state !== 'available'
-              ? { label: 'See similar', href: similarHref }
+              ? { label: t('See similar'), href: similarHref }
               : goods
-                ? { label: 'Make offer', href: `/offers?listing=${listing.id}` }
-                : { label: 'Contact seller', href: `/inbox?listing=${listing.id}` }
+                ? { label: t('Make offer'), href: `/offers?listing=${listing.id}` }
+                : { label: t('Contact seller'), href: `/inbox?listing=${listing.id}` }
         }
       />
     </article>

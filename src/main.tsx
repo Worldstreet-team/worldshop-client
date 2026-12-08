@@ -1,7 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ClerkProvider } from '@clerk/clerk-react';
-import App from './App';
+import { Direction } from 'radix-ui';
+import './index.css';
+import { language, loadPreferences } from '@/shared/i18n';
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
@@ -21,12 +23,17 @@ window.addEventListener('load', () => {
   sessionStorage.removeItem(RELOAD_GUARD_KEY);
 });
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ClerkProvider
-      publishableKey={PUBLISHABLE_KEY}
-    >
-      <App />
-    </ClerkProvider>
-  </StrictMode>
-);
+// App is imported after the language is in place, so copy built at module level is translated.
+void loadPreferences()
+  .then(() => import('./App'))
+  .then(({ default: App }) => {
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <Direction.Provider dir={language === 'ar' ? 'rtl' : 'ltr'}>
+          <ClerkProvider publishableKey={PUBLISHABLE_KEY}>
+            <App />
+          </ClerkProvider>
+        </Direction.Provider>
+      </StrictMode>,
+    );
+  });

@@ -16,6 +16,67 @@ Latest version of this file: https://raw.githubusercontent.com/millercreator/wor
 6. Add or update it: `npx shadcn@latest add @worldstreet/<name>`. Use `--overwrite` only after carrying local edits across. It also replaces the item's dependencies.
 7. Do what each **Action** says, then type-check and look at the screens at 390px and 1280px, in light and dark.
 
+## 2026-12-08
+
+### Breaking
+
+- `language-switcher`, `currency-switcher`, `location-switcher`: the `compact` prop is gone.
+  - Action: replace `compact` with `trigger="icon"`.
+
+### Changed
+
+- `language-switcher`, `currency-switcher`, `location-switcher`: buttons no longer show flags, so the three can be told apart. Each has its own mark and a down arrow, with `trigger` set to `pill`, `bar`, `icon` or `row`. The location button shows the area or the country, not both.
+  - Action: update all three together, then check headers where they sit.
+
+### Added
+
+- `foundation`: two larger type sizes, `text-96` and `text-120`, the next steps of the 1.25 scale. They are for campaign figures such as a discount.
+  - Action: re-add the foundation before using `hero-banner-01`. Don't use these sizes for page headings.
+- `hero-banner-01`: fifteen store banners and a carousel. Bold solid-color ones (big deal, sale day, price leader, showcase, campaign, code across products, promo cards) sit beside calmer ones (offer with code, photo, collection, countdown, product spotlight, categories, seller sign-up, lead and second campaign).
+  - Action: add it, then pick the banners the store needs and replace the sample copy, prices, terms and photos with real ones.
+- `strip-banner-01`: five slim banners (cross-promotion, offer code, notice, free delivery progress, cart reminder).
+  - Action: add it and pass real basket numbers. Don't show a code or deadline the platform does not honour.
+- `region-switcher`: one button for location, language and currency.
+  - Action: use it where the three would sit side by side, and pass `sections` if the platform only needs some.
+- `location-switcher`: a searchable country and area menu, with states for Nigeria, Ghana, Kenya and South Africa and an optional current location lookup.
+  - Action: pass the places the platform serves in `locations`, save the choice in `onValueChange`, and pass `onDetect` only if the platform can turn coordinates into a place.
+- `language-switcher`, `currency-switcher`: shared picker updated for the location switcher.
+  - Action: update them together with it, since they share `preference-switcher.tsx`.
+- `language-switcher`: a searchable language menu, a bottom sheet on phones.
+  - Action: add it to the header or settings. Pass the languages the platform really supports in `languages`, and save the choice in `onValueChange`.
+- `currency-switcher`: a searchable currency menu, a bottom sheet on phones.
+  - Action: pass the supported `currencies`, save the choice, and use `note` to say whether choosing converts money.
+- `currency-symbol`: one way to show a currency or coin (25 codes): country flags, official coin logos, or the written sign with `variant="sign"`.
+  - Action: add it where the platform lists or picks currencies, and replace emoji or hand-copied flags.
+- `language-symbol`: one way to show a language (16 codes): a country flag, or `variant="script"`. Native names are exported in `LANGUAGES`.
+  - Action: add it to language pickers with `nativeName` written beside it, since several languages share a flag. Use `region` to pick another flag.
+
+## 2026-12-07
+
+### Added
+
+- `foundation`: platform brand colors. Set `data-platform="<name>"` on the page root and `brand-*` and `focus-ring` change with it. Thirteen new ramps, 16 platforms, light and dark. `crypto`, `shop` and `worldmeet` use the house gold.
+- `foundation`: `text-platform-<name>-on`, the readable color on a platform's identity fill.
+
+### Changed
+
+- `bg-platform-vsion`, `-worldmeet`, `-studio` and `-arcade` have new values.
+- `foundation`: `xtream` is now red `#E3122A`, `embassy` sky blue `#00BAF4` and `worldmeet` house gold. The `aqua` and `cyan` ramps are gone; `scarlet` is new.
+- `platform-rail`, `platform-switcher`: marks are dark on bright platform colors instead of always white. Action: update `foundation` first, then these items.
+
+## 2026-12-06
+
+### Liquid glass
+
+- `foundation`: adds the `liquid-glass` material (a translucent tint over a blurred, saturated backdrop, a light rim and a soft lift) and `liquid-glass-clear` for use over photos and video. It turns near solid with reduced transparency or more contrast, and plain under forced colors.
+  - Action: update the foundation first. It is named `liquid-glass` so it never collides with an older `.glass` class a platform already has. Never wrap a glass layer in a filter, opacity or mask; the blur stops seeing the page.
+- `select`, `navigation-menu`, `sheet`, `toast`, `platform-rail`, `platform-switcher`, `family-drawer`: the floating layer is now glass instead of a solid fill and shadow.
+  - Action: update each item you use. Look at it over real content in light and dark.
+- `button`: new `variant="glass"` for actions floating over photos, video or scrolling content.
+  - Action: update it to use the variant.
+- `app-shell-01`: the header is glass, and the phone tab bar is a floating glass capsule.
+  - Action: update it, and keep page content padded clear of the tab bar.
+
 ## 2026-12-05
 
 ### Removed

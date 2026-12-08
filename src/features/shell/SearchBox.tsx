@@ -15,6 +15,7 @@ import { addRecentSearch, clearRecentSearches, removeRecentSearch, useRecentSear
 import { parseRadius, radiusParam } from '@ws/lib/search/radius';
 import type { Suggestion } from '@ws/lib/search/suggest';
 import { suggestionMatch } from '@ws/lib/search/words';
+import { t } from '@/shared/i18n';
 
 /* The header's search (a WAI-ARIA combobox):
    - Empty or one character: recent and trending searches.
@@ -30,11 +31,11 @@ type Option =
   | { kind: 'seller' | 'listing'; term: string; href: string };
 
 const GROUPS: { label: string; kinds: Option['kind'][] }[] = [
-  { label: 'Recent searches', kinds: ['recent'] },
-  { label: 'Trending', kinds: ['trending'] },
-  { label: 'Searches', kinds: ['query', 'category'] },
-  { label: 'Sellers', kinds: ['seller'] },
-  { label: 'Listings', kinds: ['listing'] },
+  { label: t('Recent searches'), kinds: ['recent'] },
+  { label: t('Trending'), kinds: ['trending'] },
+  { label: t('Searches'), kinds: ['query', 'category'] },
+  { label: t('Sellers'), kinds: ['seller'] },
+  { label: t('Listings'), kinds: ['listing'] },
 ];
 
 const ICONS = { recent: ClockIcon, trending: TrendingUpIcon, query: SearchIcon, category: CategoriesIcon, seller: StoreIcon, listing: ImageIcon };
@@ -215,7 +216,7 @@ function SearchBox({ defaultValue, radius, trending, suggestions }: Props & {
     .filter((g) => g.items.length > 0);
 
   return (
-    <form ref={formRef} role="search" aria-label="Search WorldStore" onSubmit={submit} onBlur={onBlur} className="flex w-full items-center gap-stack-sm">
+    <form ref={formRef} role="search" aria-label={t('Search WorldStore')} onSubmit={submit} onBlur={onBlur} className="flex w-full items-center gap-stack-sm">
       <Popover.Root open={expanded}>
         <Popover.Anchor asChild>
           <div className="min-w-0 flex-1">
@@ -224,8 +225,7 @@ function SearchBox({ defaultValue, radius, trending, suggestions }: Props & {
               id="site-search"
               name="q"
               value={value}
-              submitLabel="Search"
-              iconSubmit
+              submitLabel={t('Search')}
               onChange={(e) => {
                 setTyped(e.target.value);
                 setValue(e.target.value);
@@ -235,12 +235,12 @@ function SearchBox({ defaultValue, radius, trending, suggestions }: Props & {
               onFocus={() => setOpen(true)}
               onKeyDown={onKeyDown}
               role="combobox"
-              aria-label="Search for anything"
+              aria-label={t('Search for anything')}
               aria-autocomplete="list"
               aria-expanded={expanded}
               aria-controls={listId}
               aria-activedescendant={expanded && active >= 0 && active < options.length ? optionId(active) : undefined}
-              placeholder="Search for anything"
+              placeholder={t('Search for anything')}
               autoComplete="off"
               enterKeyHint="search"
               maxLength={200}
@@ -255,7 +255,7 @@ function SearchBox({ defaultValue, radius, trending, suggestions }: Props & {
             onMouseDown={(e) => e.preventDefault()}
             className="z-popover max-h-[var(--radix-popover-content-available-height)] w-[var(--radix-popover-trigger-width)] overflow-y-auto rounded-panel bg-popover p-stack-xs text-fg shadow-overlay max-md:h-dvh max-md:w-screen max-md:rounded-none"
           >
-            <div id={listId} role="listbox" aria-label="Search suggestions" className="flex flex-col gap-stack-sm">
+            <div id={listId} role="listbox" aria-label={t('Search suggestions')} className="flex flex-col gap-stack-sm">
               {rows.map((g) => (
                 <div key={g.label} role="group" aria-label={g.label}>
                   <p aria-hidden className="px-stack-sm py-1 type-overline text-fg-muted">{g.label}</p>
@@ -274,13 +274,13 @@ function SearchBox({ defaultValue, radius, trending, suggestions }: Props & {
                         <Icon aria-hidden className="size-icon-sm shrink-0 text-fg-muted" />
                         <span className="min-w-0 flex-1 truncate">
                           <Highlight text={o.term} typed={typed} />
-                          {o.kind === 'category' && <span className="text-fg-muted"> in {o.name}</span>}
+                          {o.kind === 'category' && <span className="text-fg-muted"> {t('in {name}', { name: o.name })}</span>}
                         </span>
                         {o.kind === 'recent' && (
                           // Pointer shortcut; keyboard users have Shift+Delete.
                           <span
                             aria-hidden
-                            title="Remove from recent searches"
+                            title={t('Remove from recent searches')}
                             className="grid size-control-sm place-items-center text-fg-muted"
                             onClick={(e) => {
                               e.stopPropagation();
@@ -299,7 +299,7 @@ function SearchBox({ defaultValue, radius, trending, suggestions }: Props & {
             </div>
             {recent.length > 0 && !typing && (
               <Button type="button" variant="link" size="sm" className="mx-stack-sm" onClick={clearRecentSearches}>
-                Clear recent searches
+                {t('Clear recent searches')}
               </Button>
             )}
           </Popover.Content>
@@ -319,7 +319,7 @@ function SearchBox({ defaultValue, radius, trending, suggestions }: Props & {
             inputRef.current?.blur();
           }}
         >
-          Cancel
+          {t('Cancel')}
         </Button>
       )}
     </form>

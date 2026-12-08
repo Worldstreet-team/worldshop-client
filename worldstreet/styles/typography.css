@@ -28,6 +28,10 @@
   --text-60--line-height: calc(64 / 60);
   --text-76: 4.75rem;
   --text-76--line-height: calc(80 / 76);
+  --text-96: 6rem;
+  --text-96--line-height: calc(96 / 96);
+  --text-120: 7.5rem;
+  --text-120--line-height: calc(120 / 120);
 
   --font-weight-light: 300;
   --font-weight-normal: 400;

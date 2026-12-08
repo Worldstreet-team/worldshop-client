@@ -160,6 +160,7 @@ function toListing(row: Row, top: (id: string | null | undefined) => ApiCategory
     slug: row.slug,
     seller_id: row.store.id,
     category_id: category.id,
+    section: row.category?.name,
     title: row.name,
     description: row.description ?? "",
     condition: row.condition ? CONDITION[row.condition] : undefined,

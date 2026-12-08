@@ -3,14 +3,12 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LocationRow } from "@/features/home/LocationRow";
 import { ResultItem } from "@/features/marketplace/ResultItem";
 import { FilterRail, FilterSheet, type FilterProps } from "@/features/search/Filters";
 import { Pending } from "@/features/search/Pending";
 import { ActiveFilters, EndOfResults, NoResults, ProhibitedResults, ResultsHeading } from "@/features/search/ResultsParts";
 import { SaveSearchButton, SortMenu, ViewToggle } from "@/features/search/Toolbar";
 import { rules } from "@ws/config/marketplace-rules";
-import { setLocation } from "@ws/features/location/actions";
 import { getHidden } from "@ws/features/hidden/server";
 import { getAnchor } from "@ws/features/location/server";
 import { MarkProhibited } from "@ws/features/search/MarkProhibited";
@@ -26,6 +24,7 @@ import { parseQuery, type ParsedQuery } from "@ws/lib/search/query";
 import { parseRadius } from "@ws/lib/search/radius";
 import { parsePage, runSearch } from "@ws/lib/search/run";
 import { parseSort } from "@ws/lib/search/sort";
+import { t, tn } from '@/shared/i18n';
 
 /* SCR-003 Search results (flows B2). Everything is in the URL (R-011):
    ?q=&cat=&min=&max=&sort=&radius=&page=. The page renders on the server from those
@@ -52,7 +51,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
     if (listing) redirect(listingPath(listing));
   }
 
-  const [{ anchor, inferred }, hidden, categories, listings, jar] = await Promise.all([
+  const [{ anchor }, hidden, categories, listings, jar] = await Promise.all([
     getAnchor(),
     getHidden(),
     repos.categories.list(),
@@ -66,8 +65,6 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const filters = parseFilters(params, categories.map((c) => c.id));
   // An id that matches no listing is searched as text, so it simply finds nothing.
   const query: ParsedQuery = parsed.kind === "listing-id" ? { kind: "text", raw: parsed.raw, tokens: [parsed.id] } : parsed;
-  const returnTo = hrefWith(PATH, params, "page", null);
-  const bar = <LocationRow anchor={anchor} inferred={inferred} radius={radius} returnTo={returnTo} action={setLocation} />;
 
   if (query.kind === "prohibited") {
     return (
@@ -101,7 +98,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
     query.kind === "text"
       ? suggest({ typed: parsed.raw, listings, categories, sellers: [], trending: [], max: rules.search.relatedShown })
           .filter((x) => x.kind === "query" || x.kind === "category")
-          .map((x) => (x.kind === "category" ? { label: `${x.text} in ${x.name}`, href: `${PATH}?q=${encodeURIComponent(x.text)}&cat=${x.cat}` } : { label: x.text, href: `${PATH}?q=${encodeURIComponent(x.text)}` }))
+          .map((x) => (x.kind === "category" ? { label: `${x.text} ${t("in {name}", { name: x.name })}`, href: `${PATH}?q=${encodeURIComponent(x.text)}&cat=${x.cat}` } : { label: x.text, href: `${PATH}?q=${encodeURIComponent(x.text)}` }))
       : [];
 
   const filterProps: FilterProps = {
@@ -120,9 +117,8 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 
   return (
     <Pending>
-      {bar}
       <div className="flex gap-stack-xl">
-        <aside aria-label="Filter results" className="hidden w-64 shrink-0 lg:block">
+        <aside aria-label={t("Filter results")} className="hidden w-64 shrink-0 lg:block">
           <FilterRail key={filterKey} {...filterProps} />
         </aside>
         <div className="flex min-w-0 flex-1 flex-col gap-stack-lg">
@@ -136,18 +132,18 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
                 <>
                   <SortMenu current={sort} params={params} />
                   <ViewToggle view={view} returnTo={thisPage} />
-                  <SaveSearchButton href={thisPage} label={`${parsed.raw ? `“${parsed.raw}”` : "Everything"}${filterChips(filters, categories).map((c) => ` · ${c.label}`).join("")}${radius === null ? "" : ` near ${anchor.label}`}`} />
+                  <SaveSearchButton href={thisPage} label={`${parsed.raw ? `“${parsed.raw}”` : t("Everything")}${filterChips(filters, categories).map((c) => ` · ${c.label}`).join("")}${radius === null ? "" : ` ${t("near {place}", { place: anchor.label })}`}`} />
                 </>
               )}
             </div>
           </div>
           {didYouMean && (
             <p className="type-body">
-              Did you mean{" "}
+              {t("Did you mean")}{" "}
               <Link to={hrefWith(PATH, params, "q", didYouMean.q)} className="text-brand-text hover:underline">
                 “{didYouMean.q}”
               </Link>
-              ? <span className="text-fg-muted">({formatCount(didYouMean.total)} {didYouMean.total === 1 ? "result" : "results"})</span>
+              ? <span className="text-fg-muted">({tn(didYouMean.total, "{n} result", "{n} results")})</span>
             </p>
           )}
           <ActiveFilters filters={filters} categories={categories} params={params} />
@@ -164,7 +160,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
             />
           ) : (
             <>
-              <ul aria-label="Listings" className={view === "list" ? "flex flex-col gap-stack-lg" : "grid grid-cols-2 gap-x-stack-grid gap-y-stack-lg md:grid-cols-3 xl:grid-cols-4"}>
+              <ul aria-label={t("Listings")} className={view === "list" ? "flex flex-col gap-stack-lg" : "grid grid-cols-2 gap-x-stack-grid gap-y-stack-lg md:grid-cols-3 xl:grid-cols-4"}>
                 {result.shown.map((l) => (
                   <li key={l.id} className="min-w-0">
                     <ResultItem listing={l} anchor={anchor} layout={view === "list" ? "wide-row" : "medium"} />
@@ -174,11 +170,11 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
               {result.shown.length < result.total ? (
                 <div className="flex flex-col items-center gap-stack-sm">
                   <p className="type-body-sm text-fg-muted">
-                    You&apos;ve viewed {formatCount(result.shown.length)} of {formatCount(result.total)} results
+                    {t("You’ve viewed {shown} of {total} results", { shown: formatCount(result.shown.length), total: formatCount(result.total) })}
                   </p>
                   <Button asChild variant="secondary">
                     <Link to={hrefWith(PATH, params, "page", String(page + 1))} preventScrollReset>
-                      Show more results
+                      {t("Show more results")}
                     </Link>
                   </Button>
                 </div>
@@ -190,7 +186,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           {related.length > 0 && (
             <nav aria-labelledby="related-title" className="flex flex-col gap-stack-sm">
               <h2 id="related-title" className="type-heading-4">
-                Related searches
+                {t("Related searches")}
               </h2>
               <ul className="flex flex-wrap gap-stack-xs">
                 {related.map((r) => (

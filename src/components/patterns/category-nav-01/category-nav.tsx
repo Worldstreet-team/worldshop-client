@@ -13,6 +13,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { CategoryDrawer } from "@/components/patterns/category-nav-01/category-drawer";
 import { cn } from "@/lib/utils";
+import { t } from '@/shared/i18n';
 
 type CategoryNavLink = { label: string; href: string; icon?: React.ReactNode };
 
@@ -38,7 +39,7 @@ const CONTENT = "border-t border-line-subtle p-0 md:static md:w-full";
 
 // floating layer, so hover is surface-strong
 const ROW =
-  "flex w-full items-center gap-stack-sm rounded-control px-stack-sm py-0 text-left type-body-sm text-fg transition-colors hover:bg-surface-strong hover:text-fg focus-ring-inset motion-reduce:transition-none";
+  "flex w-full items-center gap-stack-sm rounded-control px-stack-sm py-0 text-start type-body-sm text-fg transition-colors hover:bg-surface-strong hover:text-fg focus-ring-inset motion-reduce:transition-none";
 
 // tighter for a mouse so more fits, taller under a finger
 const ROW_HEIGHT = "h-control-md pointer-coarse:h-control-lg";
@@ -116,7 +117,7 @@ function RailLink({
       {opens && (
         <ChevronRightIcon
           aria-hidden
-          className={cn("ml-auto size-glyph-sm shrink-0", selected ? "text-brand-text" : "text-fg-muted")}
+          className={cn("ms-auto size-glyph-sm shrink-0 rtl:-scale-x-100", selected ? "text-brand-text" : "text-fg-muted")}
         />
       )}
     </NavigationMenuLink>
@@ -172,7 +173,7 @@ function CategoryPanel({
         className="flex w-64 shrink-0 flex-col lg:w-72"
       >
         <ScrollArea type="auto" className="flex-1">
-          <ul aria-label={label} className="flex flex-col gap-1 pr-stack-sm">
+          <ul aria-label={label} className="flex flex-col gap-1 pe-stack-sm">
             {items.map((item) => (
               <li key={item.label}>
                 <RailLink
@@ -188,10 +189,10 @@ function CategoryPanel({
           </ul>
         </ScrollArea>
         {allHref && (
-          <div className="shrink-0 pt-stack-sm pr-stack-sm">
+          <div className="shrink-0 pt-stack-sm pe-stack-sm">
             <PanelLink href={allHref} className="type-label text-brand-text">
-              All {label.toLowerCase()}
-              <ArrowRightIcon aria-hidden />
+              {t("All categories")}
+              <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
             </PanelLink>
           </div>
         )}
@@ -205,7 +206,7 @@ function CategoryPanel({
           event.preventDefault();
           rail.current?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus();
         }}
-        className="@container flex min-w-0 flex-1 flex-col border-l border-line-subtle pl-stack-sm"
+        className="@container flex min-w-0 flex-1 flex-col border-s border-line-subtle ps-stack-sm"
       >
         {current && (
           <>
@@ -213,15 +214,15 @@ function CategoryPanel({
               <h3 className="truncate type-heading-3 text-fg">{current.label}</h3>
               <NavigationMenuLink
                 href={current.href}
-                aria-label={`See all ${current.label}`}
+                aria-label={`${t("See all")} ${current.label}`}
                 className="h-control-md shrink-0 rounded-pill type-label text-brand-text"
               >
-                See all
-                <ArrowRightIcon aria-hidden />
+                {t("See all")}
+                <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
               </NavigationMenuLink>
             </div>
             <ScrollArea key={current.label} type="auto" className="flex-1">
-              <div className="grid grid-cols-2 items-start gap-x-stack-sm gap-y-stack-md pr-stack-sm @2xl:grid-cols-3 @4xl:grid-cols-4">
+              <div className="grid grid-cols-2 items-start gap-x-stack-sm gap-y-stack-md pe-stack-sm @2xl:grid-cols-3 @4xl:grid-cols-4">
                 {current.groups?.map((g) => (
                   <LinkGroup
                     key={g.title}
@@ -274,9 +275,9 @@ function LinkGroup({
         ))}
         {more && href && (
           <li>
-            <PanelLink href={href} aria-label={`More ${title}`} className="type-label text-brand-text">
-              More
-              <ArrowRightIcon aria-hidden />
+            <PanelLink href={href} aria-label={`${t("More")} ${title}`} className="type-label text-brand-text">
+              {t("More")}
+              <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
             </PanelLink>
           </li>
         )}
@@ -291,8 +292,8 @@ function MenuPanel({ item }: { item: CategoryNavItem }) {
     <div className="mx-auto flex max-w-page flex-col px-gutter py-card-sm">
       <div className="mb-stack-sm border-b border-line-subtle pb-stack-sm">
         <PanelLink href={item.href} className="w-fit type-label text-brand-text">
-          All {item.label}
-          <ArrowRightIcon aria-hidden />
+          {t("All {name}", { name: item.label })}
+          <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
         </PanelLink>
       </div>
       <div className="grid grid-cols-3 gap-x-stack-md gap-y-stack-lg lg:grid-cols-4">

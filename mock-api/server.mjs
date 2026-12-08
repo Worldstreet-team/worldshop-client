@@ -171,7 +171,7 @@ const DELETE = (p, h) => route('DELETE', p, h);
 // near real ones, so local pages are stable; the API fetches live ones.
 GET('/fx/usd', () => ok({
   base: 'USD',
-  rates: { USD: 1, NGN: 1540, GHS: 15.6, KES: 129, ZAR: 18.1, EGP: 48.5, XOF: 600, GBP: 0.77, EUR: 0.91, CAD: 1.37 },
+  rates: { USD: 1, NGN: 1540, GHS: 15.6, KES: 129, ZAR: 18.1, EGP: 48.5, XOF: 600, GBP: 0.77, EUR: 0.91, CAD: 1.37, AED: 3.67, SAR: 3.75, BRL: 5.6, MXN: 18.4 },
   updatedAt: iso(0),
 }));
 

@@ -9,9 +9,9 @@ import { sortListings } from "@ws/lib/search/sort";
 /*
  * What the home page shows (flows B1), worked out in one place so its rules are
  * unit-tested:
- * - A listing appears once per page (R-013). Each listing goes to its most specific
- *   rail first: a price drop to Deals, then the nearest to Near you, then the newest
- *   to "Just listed". The page still shows them in B1 order.
+ * - A listing appears once per page (R-013). "Just listed" leads the page with the newest
+ *   from the whole marketplace, whatever the radius, so it takes its listings first; then
+ *   Recently viewed, a price drop to Deals, and the nearest to Near you.
  * - A rail with fewer than `rules.home.minRailItems` collapses (R-014).
  * - With nothing near the buyer, one rail from across Nigeria takes Near you's place,
  *   labelled as nationwide (audit F6: never pass far items off as near).
@@ -47,7 +47,7 @@ export function nearbyCount({ listings, anchor, radius = rules.location.defaultR
 }
 
 export function homeRails({ listings, anchor, radius = rules.location.defaultRadius, hidden, now, recent = [] }: Input): Record<RailId, Rail | null> {
-  const { minRailItems, railMax, moreMax } = rules.home;
+  const { minRailItems, railMax } = rules.home;
   const visible = hidden ? listings.filter((l) => !hidden.listings.has(l.id) && !hidden.sellers.has(l.seller_id)) : listings;
   const nearby = filterByRadius(visible, anchor, radius);
   const used = new Set<string>();
@@ -60,6 +60,7 @@ export function homeRails({ listings, anchor, radius = rules.location.defaultRad
     return { id, listings: shown, total: fresh.length };
   };
 
+  const fresh = take("new", sortListings(visible, "newest", { anchor, now }), railMax);
   // Recently viewed: wherever the listings are (it's the buyer's own history), newest first.
   const byId = new Map(visible.map((l) => [l.id, l]));
   const viewed = take("recent", recent.flatMap((id) => byId.get(id) ?? []), rules.home.recentlyViewedMax);
@@ -73,7 +74,6 @@ export function homeRails({ listings, anchor, radius = rules.location.defaultRad
     railMax,
   );
   const near = take("near", sortListings(nearby, "nearest", { anchor, now }), railMax);
-  const fresh = take("new", sortListings(nearby, "newest", { anchor, now }), moreMax);
   const nationwide = near ? null : take("nationwide", sortListings(visible, "best", { anchor, now }), railMax);
   return { recent: viewed, deals, near, new: fresh, nationwide };
 }

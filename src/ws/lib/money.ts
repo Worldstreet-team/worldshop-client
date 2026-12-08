@@ -1,4 +1,5 @@
 import { rules } from "@ws/config/marketplace-rules";
+import { currency, locale, nairaRate } from "@/shared/i18n";
 
 /*
  * Money (R-002). Every amount is an integer number of kobo in NGN. There is no
@@ -97,4 +98,22 @@ export function formatCurrency(minor: Kobo, { kobo: koboMode = "auto", signed = 
   if (negative && (naira > 0 || fraction > 0)) return `${MINUS}${body}`;
   if (signed && minor > 0) return `+${body}`;
   return body;
+}
+
+/**
+ * A price as a browsing buyer reads it: converted to their chosen currency and marked
+ * "≈", because it is today's rate and not what the seller asks. Offers, chats and
+ * anything typed in stay in naira through formatCurrency().
+ */
+export function formatPrice(minor: Kobo, options: FormatOptions = {}): string {
+  if (nairaRate === null) return formatCurrency(minor, options);
+  const amount = (minor / PER_NAIRA) * nairaRate;
+  const body = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    maximumFractionDigits: Math.abs(amount) >= 100 ? 0 : 2,
+    minimumFractionDigits: 0,
+    signDisplay: options.signed ? "exceptZero" : "auto",
+  }).format(amount);
+  return `≈ ${body}`;
 }

@@ -21,7 +21,7 @@ import { useListings } from '@ws/features/saved/useListings';
 import type { Anchor } from '@ws/lib/areas';
 import type { ListingWithSeller } from '@ws/lib/data/types';
 import { plural, timeAgo } from '@ws/lib/format';
-import { formatCurrency, kobo } from '@ws/lib/money';
+import { formatPrice, kobo } from '@ws/lib/money';
 
 export type SavedTab = 'listings' | 'sellers' | 'searches';
 
@@ -90,7 +90,7 @@ function Listings({ anchor }: { anchor: Anchor }) {
           return (
             <li key={e.id} className="flex min-w-0 flex-col gap-stack-xs">
               {(ended || drop > 0) && (
-                <Badge variant={ended ? 'secondary' : 'success'} className="self-start">{ended ?? `Price dropped ${formatCurrency(kobo(drop))}`}</Badge>
+                <Badge variant={ended ? 'secondary' : 'success'} className="self-start">{ended ?? `Price dropped ${formatPrice(kobo(drop))}`}</Badge>
               )}
               <ListingTile listing={l} anchor={anchor} />
               {rules.flags.alerts && l.status !== 'sold' && l.status !== 'ended' && <ItemAlertSwitch listing={l} />}

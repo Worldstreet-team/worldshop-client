@@ -139,3 +139,74 @@
 svg[data-filled="true"] > path:first-of-type {
   opacity: 1;
 }
+
+/* liquid glass for the floating layer (bars, menus, popovers, sheets, toasts, glass buttons). it needs content behind it;
+   on a flat canvas use a surface instead, and never stack glass on glass */
+:root,
+.light {
+  --ws-glass-tint: var(--ws-surface-elevated);
+  --ws-glass-alpha: 58%;
+  --ws-glass-blur: 24px;
+  --ws-glass-rim: color-mix(in srgb, white 95%, transparent);
+  --ws-glass-sheen: color-mix(in srgb, white 50%, transparent);
+  --ws-glass-line: color-mix(in srgb, var(--ws-text-primary) 8%, transparent);
+  --ws-glass-shadow: color-mix(in srgb, black 18%, transparent);
+}
+.dark {
+  --ws-glass-alpha: 55%;
+  --ws-glass-rim: color-mix(in srgb, white 55%, transparent);
+  --ws-glass-sheen: color-mix(in srgb, white 14%, transparent);
+  --ws-glass-line: color-mix(in srgb, white 10%, transparent);
+  --ws-glass-shadow: color-mix(in srgb, black 55%, transparent);
+}
+
+/* no pseudo-elements and no position, so it drops onto any fixed, sticky or portalled layer.
+   a filter, opacity or mask on an ancestor cuts the blur off from the page, so never wrap glass in one.
+   the fallbacks live inside the utility so variants like md:liquid-glass keep them */
+@utility liquid-glass {
+  background-color: color-mix(in srgb, var(--ws-glass-tint) var(--ws-glass-alpha), transparent);
+  background-image: radial-gradient(130% 85% at 30% -24%, var(--ws-glass-sheen), transparent 58%);
+  -webkit-backdrop-filter: blur(var(--ws-glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--ws-glass-blur)) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in srgb, var(--ws-glass-rim) 45%, transparent),
+    inset 0 -1px 0 0 color-mix(in srgb, var(--ws-glass-rim) 18%, transparent),
+    inset 0 0 0 1px var(--ws-glass-line),
+    0 1px 2px color-mix(in srgb, var(--ws-glass-shadow) 35%, transparent),
+    0 16px 40px -16px var(--ws-glass-shadow);
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    --ws-glass-alpha: 92%;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    --ws-glass-alpha: 96%;
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @media (prefers-contrast: more) {
+    --ws-glass-alpha: 86%;
+    background-image: none;
+    outline: 1px solid var(--ws-border-control);
+  }
+  @media (forced-colors: active) {
+    background: Canvas;
+    color: CanvasText;
+    outline: 1px solid CanvasText;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* over photos and video: lets more of the picture through */
+@utility liquid-glass-clear {
+  --ws-glass-alpha: 26%;
+  --ws-glass-blur: 14px;
+}
+.dark .liquid-glass-clear {
+  --ws-glass-alpha: 16%;
+}
+
+/* hover firms the fill; min() keeps it valid when a fallback has already pushed the alpha near 100% */
+[data-slot="button"][data-variant="glass"]:hover {
+  background-color: color-mix(in srgb, var(--ws-glass-tint) min(calc(var(--ws-glass-alpha) + 14%), 100%), transparent);
+}

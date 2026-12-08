@@ -4,7 +4,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 // worldstreet token names, so p-4 and p-card-sm conflict and text-14 is a size, not a color.
 // kept inline because this file ships in the registry; npm run tokens:check fails if they drift from tokens/*.json
 const SPACING_ROLES = ["control-x-sm", "control-x", "control-x-lg", "icon-gap", "stack-xs", "stack-sm", "stack-grid", "stack-md", "stack-lg", "stack-xl", "card-sm", "card", "section", "gutter"];
-const TEXT_SIZES = ["12", "14", "16", "20", "24", "32", "40", "48", "60", "76"];
+const TEXT_SIZES = ["12", "14", "16", "20", "24", "32", "40", "48", "60", "76", "96", "120"];
 const RADIUS_ROLES = ["control", "panel", "card", "dialog", "pill"];
 const SHADOW_ROLES = ["raised", "overlay", "modal"];
 const OPACITY_ROLES = ["disabled", "dim"];

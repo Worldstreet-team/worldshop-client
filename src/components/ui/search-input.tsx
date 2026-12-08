@@ -4,6 +4,7 @@ import * as React from "react";
 import { SearchIcon, XIcon } from "@worldstreet/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { t } from '@/shared/i18n';
 
 type SearchInputProps = Omit<React.ComponentProps<"input">, "type" | "size" | "value" | "defaultValue"> & {
   size?: "default" | "lg";
@@ -45,7 +46,7 @@ function SearchInput({
       {!iconSubmit && (
         <SearchIcon
           aria-hidden
-          className="pointer-events-none absolute top-1/2 left-4 z-1 size-icon-sm -translate-y-1/2 text-fg-muted"
+          className="pointer-events-none absolute top-1/2 start-4 z-1 size-icon-sm -translate-y-1/2 text-fg-muted"
         />
       )}
       <input
@@ -60,18 +61,18 @@ function SearchInput({
         className={cn(
           "w-full min-w-0 rounded-pill bg-surface-hover type-body text-fg transition-colors placeholder:text-fg-muted disabled:cursor-not-allowed disabled:text-fg-disabled motion-reduce:transition-none md:type-body-sm [&::-webkit-search-cancel-button]:appearance-none",
           size === "lg" ? "h-control-lg" : "h-control-md",
-          iconSubmit ? "pr-24 pl-5" : cn("pl-12",submitLabel ? "pr-40" : "pr-12"),
+          iconSubmit ? "pe-24 ps-5" : cn("ps-12",submitLabel ? "pe-40" : "pe-12"),
           className,
         )}
         {...props}
       />
-      <div className="absolute inset-y-1 right-1 flex items-center gap-1">
+      <div className="absolute inset-y-1 end-1 flex items-center gap-1">
         {current && !disabled && (
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Clear search"
+            aria-label={t("Clear search")}
             onClick={clear}
             className="rounded-pill text-fg-muted hover:bg-surface-strong hover:text-fg"
           >

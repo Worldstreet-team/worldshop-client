@@ -10,11 +10,12 @@ import { rules } from '@ws/config/marketplace-rules';
 import { feedbackTone } from '@/features/marketplace/feedbackTone';
 import type { ReviewDimensions, SellerProfile } from '@ws/lib/data/types';
 import { formatCount } from '@ws/lib/format';
+import { locale, t } from '@/shared/i18n';
 
-const joined = new Intl.DateTimeFormat('en-NG', { month: 'short', year: 'numeric', timeZone: rules.time.zone });
-const percent = new Intl.NumberFormat('en-NG', { maximumFractionDigits: 1 });
+const joined = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: rules.time.zone });
+const percent = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
 
-const feedbackText = ({ feedback }: SellerProfile) => (feedback.count > 0 ? `${percent.format(feedback.positive_percent)}% positive (${formatCount(feedback.count)})` : null);
+const feedbackText = ({ feedback }: SellerProfile) => (feedback.count > 0 ? `${t('{percent}% positive', { percent: percent.format(feedback.positive_percent) })} (${formatCount(feedback.count)})` : null);
 
 /** The seller in one line, under the buying actions. */
 export function SellerLine({ seller }: { seller: SellerProfile }) {
@@ -41,8 +42,8 @@ type Props = {
 export function AboutSeller({ seller, messageHref, dimensions, ratingCount }: Props) {
   const facts = [
     `${seller.area.area}, ${seller.area.city}`,
-    `Joined ${joined.format(new Date(seller.joined_at))}`,
-    seller.reply_hours !== undefined ? `Usually replies ${replyTime(seller.reply_hours)}` : null,
+    t('Joined {date}', { date: joined.format(new Date(seller.joined_at)) }),
+    seller.reply_hours !== undefined ? t('Usually replies {time}', { time: replyTime(seller.reply_hours) }) : null,
     feedbackText(seller),
   ].filter(Boolean);
 
@@ -55,15 +56,15 @@ export function AboutSeller({ seller, messageHref, dimensions, ratingCount }: Pr
         </Avatar>
         <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
           <h2 id="seller-title" className="flex items-center gap-1 type-heading-4">
-            Sold by <Link to={`/seller/${seller.handle}`} className="hover:underline">{seller.shop_name}</Link>
+            {t('Sold by')} <Link to={`/seller/${seller.handle}`} className="hover:underline">{seller.shop_name}</Link>
             {seller.verified && <VerifiedBadge size="md" />}
           </h2>
           <p className="type-body-sm text-fg-muted">{facts.join(' · ')}</p>
           <div className="flex"><SellerBadges seller={seller} /></div>
         </div>
         <div className="flex gap-stack-sm max-sm:w-full">
-          <Button asChild variant="secondary" className="max-sm:flex-1"><Link to={messageHref}><CommentIcon />Message</Link></Button>
-          <Button asChild variant="ghost" className="max-sm:flex-1"><Link to={`/seller/${seller.handle}`}>Visit shop</Link></Button>
+          <Button asChild variant="secondary" className="max-sm:flex-1"><Link to={messageHref}><CommentIcon />{t('Message')}</Link></Button>
+          <Button asChild variant="ghost" className="max-sm:flex-1"><Link to={`/seller/${seller.handle}`}>{t('Visit shop')}</Link></Button>
         </div>
       </div>
       {dimensions && <DetailedRatings dimensions={dimensions} count={ratingCount} />}

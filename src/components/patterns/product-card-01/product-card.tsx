@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
+import { t } from '@/shared/i18n';
 
 type ProductCardLayout =
   | "auto"
@@ -320,7 +321,7 @@ function ProductCard({
             className="transition-transform duration-considered group-hover/product:scale-105 motion-reduce:transition-none motion-reduce:group-hover/product:scale-100"
           />
           {photoBadge && (
-            <div className="absolute top-2 left-2 flex items-center gap-1">
+            <div className="absolute top-2 start-2 flex items-center gap-1">
               {photoBadge}
             </div>
           )}
@@ -331,20 +332,20 @@ function ProductCard({
             aria-label={wishlistLabel}
             aria-pressed={saved}
             onClick={toggleWishlist}
-            className={cn(ON_PHOTO, "top-2 right-2 bg-canvas text-fg hover:bg-surface-hover aria-pressed:text-error-solid")}
+            className={cn(ON_PHOTO, "top-2 end-2 bg-canvas text-fg hover:bg-surface-hover aria-pressed:text-error-solid")}
           >
             <HeartIcon data-filled={saved} className={cn("size-icon-sm", saved && "animate-pop")} />
           </Button>}
           {images.length > 1 && (
             <>
-              <Button type="button" variant="secondary" size="icon-xs" aria-label={`Previous photo of ${title}`} onClick={() => step(-1)} className={cn(ON_PHOTO, "bottom-2 left-2 bg-canvas text-fg hover:bg-surface-hover")}>
-                <ChevronLeftIcon />
+              <Button type="button" variant="secondary" size="icon-xs" aria-label={`${t("Previous photo")}: ${title}`} onClick={() => step(-1)} className={cn(ON_PHOTO, "bottom-2 start-2 bg-canvas text-fg hover:bg-surface-hover")}>
+                <ChevronLeftIcon className="rtl:-scale-x-100" />
               </Button>
               <span className="absolute bottom-2 left-1/2 z-1 -translate-x-1/2 rounded-pill bg-canvas px-2 type-caption text-fg tabular-nums">
                 {photo + 1}/{images.length}
               </span>
-              <Button type="button" variant="secondary" size="icon-xs" aria-label={`Next photo of ${title}`} onClick={() => step(1)} className={cn(ON_PHOTO, "right-2 bottom-2 bg-canvas text-fg hover:bg-surface-hover")}>
-                <ChevronRightIcon />
+              <Button type="button" variant="secondary" size="icon-xs" aria-label={`${t("Next photo")}: ${title}`} onClick={() => step(1)} className={cn(ON_PHOTO, "end-2 bottom-2 bg-canvas text-fg hover:bg-surface-hover")}>
+                <ChevronRightIcon className="rtl:-scale-x-100" />
               </Button>
             </>
           )}
@@ -369,7 +370,7 @@ function ProductCard({
             {priceNote && <span className="type-body-sm text-fg-secondary">{priceNote}</span>}
             {discount > 0 && (
               <s className={cn("type-caption text-fg-muted tabular-nums", slots.extras)}>
-                <span className="sr-only">Original price </span>
+                <span className="sr-only">{t("Original price")} </span>
                 {originalPriceText ?? money.format(originalPrice!)}
               </s>
             )}
@@ -381,13 +382,13 @@ function ProductCard({
               {rating !== undefined && (
                 <span className="flex items-center gap-1 tabular-nums">
                   <StarIcon aria-hidden data-filled className="size-glyph-sm text-brand-solid" />
-                  <span className="sr-only">Rated </span>
+                  <span className="sr-only">{t("Rated")} </span>
                   <span className="text-fg">{rating.toFixed(1)}</span>
-                  <span className="sr-only"> out of 5</span>
+                  <span className="sr-only"> {t("out of 5")}</span>
                   {reviewCount !== undefined && (
                     <span className={slots.extras}>
                       ({reviewCount.toLocaleString(locale)}
-                      <span className="sr-only"> reviews</span>)
+                      <span className="sr-only"> {t("reviews")}</span>)
                     </span>
                   )}
                 </span>

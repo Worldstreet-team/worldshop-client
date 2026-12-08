@@ -14,13 +14,13 @@ import { toast } from "@/components/ui/toast";
  * survive that round trip, so the buyer taps it again on return.
  */
 
-export type Session = { signedIn: boolean; loaded: boolean; firstName: string | null };
+export type Session = { signedIn: boolean; loaded: boolean; firstName: string | null; initials: string; avatar: string | null };
 
-let current: Session = { signedIn: false, loaded: false, firstName: null };
+let current: Session = { signedIn: false, loaded: false, firstName: null, initials: "", avatar: null };
 const sessionListeners = new Set<() => void>();
 
 export function setSession(next: Session) {
-  if (next.signedIn === current.signedIn && next.loaded === current.loaded && next.firstName === current.firstName) return;
+  if (next.signedIn === current.signedIn && next.loaded === current.loaded && next.firstName === current.firstName && next.initials === current.initials && next.avatar === current.avatar) return;
   current = next;
   sessionListeners.forEach((l) => l());
 }

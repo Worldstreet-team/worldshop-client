@@ -1,23 +1,24 @@
 import { rules } from '@ws/config/marketplace-rules';
 import type { ListingRevision, ListingWithSeller } from '@ws/lib/data/types';
-import { formatCurrency } from '@ws/lib/money';
+import { formatPrice } from '@ws/lib/money';
+import { t } from '@/shared/i18n';
 
 export function priceText(listing: ListingWithSeller) {
-  if (listing.price_kind === 'on_request') return 'Contact for price';
+  if (listing.price_kind === 'on_request') return t('Contact for price');
   return [
-    formatCurrency(listing.price_minor),
-    listing.price_kind === 'range' && listing.max_price_minor !== undefined ? `– ${formatCurrency(listing.max_price_minor)}` : '',
-    listing.price_period ? `per ${listing.price_period}` : '',
+    formatPrice(listing.price_minor),
+    listing.price_kind === 'range' && listing.max_price_minor !== undefined ? `– ${formatPrice(listing.max_price_minor)}` : '',
+    listing.price_period ? t(`per ${listing.price_period}`) : '',
   ].filter(Boolean).join(' ');
 }
 
 /** The price a buyer reads first, and the quieter words after it: "₦720,000" then "to ₦890,000 per month". */
 export function priceParts(listing: ListingWithSeller) {
-  if (listing.price_kind === 'on_request') return { lead: 'Contact for price', note: '' };
-  const range = listing.price_kind === 'range' && listing.max_price_minor !== undefined ? `to ${formatCurrency(listing.max_price_minor)}` : '';
+  if (listing.price_kind === 'on_request') return { lead: t('Contact for price'), note: '' };
+  const range = listing.price_kind === 'range' && listing.max_price_minor !== undefined ? t('to {price}', { price: formatPrice(listing.max_price_minor) }) : '';
   return {
-    lead: formatCurrency(listing.price_minor),
-    note: [range, listing.price_period ? `per ${listing.price_period}` : ''].filter(Boolean).join(' '),
+    lead: formatPrice(listing.price_minor),
+    note: [range, listing.price_period ? t(`per ${listing.price_period}`) : ''].filter(Boolean).join(' '),
   };
 }
 

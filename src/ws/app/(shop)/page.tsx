@@ -1,26 +1,22 @@
 import { Link } from "react-router-dom";
 import { ArrowRightIcon } from "@worldstreet/icons";
 import { Button } from "@/components/ui/button";
-import { Highlights } from "@/features/home/Highlights";
+import { CategoryShowcase } from "@/features/home/CategoryShowcase";
+import { HomeBanner } from "@/features/home/HomeBanner";
 import { ListingRail } from "@/features/home/ListingRail";
-import { LocationRow } from "@/features/home/LocationRow";
-import { SellBanner } from "@/features/home/SellBanner";
 import { rules } from "@ws/config/marketplace-rules";
 import { getHidden } from "@ws/features/hidden/server";
 import { getRecentlyViewed } from "@ws/features/recent/server";
-import { setLocation } from "@ws/features/location/actions";
 import { getAnchor } from "@ws/features/location/server";
-import { HERO_SLIDES } from "@ws/lib/copy/trust";
 import { repos } from "@ws/lib/data";
 import { formatCount } from "@ws/lib/format";
 import { homeRails, nearbyCount } from "@ws/lib/home";
-import { first } from "@ws/lib/search/params";
 import { parseRadius, radiusParam } from "@ws/lib/search/radius";
 import type { Metadata } from "next";
+import { t } from '@/shared/i18n';
 
-/* SCR-001 Home (flows B1, spec §4): location first (search is in the header),
-   Recently viewed and Near you, then the hero (moved
-   below Near you and the trust strip removed, owner's direction 7 Oct), then rails in B1 order with every listing shown once (R-013) and short rails left
+/* SCR-001 Home (flows B1, spec §4): search and location are in the header,
+   the one banner directly under it, then the latest listings (owner's direction, 8 Dec), then the other rails with every listing shown once (R-013) and short rails left
    out (R-014). The radius is in the URL (R-011), as on /search. Header, category
    rail, Recently viewed and Because you saved arrive with Phases 1 and 2. */
 
@@ -29,7 +25,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
   const radius = parseRadius(params.radius);
-  const [{ anchor, inferred }, hidden, listings, recent] = await Promise.all([
+  const [{ anchor }, hidden, listings, recent] = await Promise.all([
     getAnchor(),
     getHidden(),
     repos.listings.list(),
@@ -40,7 +36,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const total = nearbyCount(input);
 
   const place = anchor.label;
-  const scope = radius === null ? "from everywhere" : `near ${place}`;
+  const scope = radius === null ? t("from everywhere") : t("near {place}", { place });
   // Links keep the buyer's radius, so the next page shows what this one promised.
   const search = (query = "") => {
     const qs = new URLSearchParams(query);
@@ -48,20 +44,30 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     const s = qs.toString();
     return s ? `/search?${s}` : "/search";
   };
-  const returnTo = first(params.radius) ? `/?radius=${radiusParam(radius)}` : "/";
 
   return (
     <div className="flex flex-col gap-stack-xl">
       {/* F11: one h1. The hero's slides are h2s because they rotate. */}
-      <h1 className="sr-only">WorldStore Marketplace: buy and sell near you</h1>
-      <LocationRow anchor={anchor} inferred={inferred} radius={radius} returnTo={returnTo} action={setLocation} />
-      {/* B1: returning buyers see what they looked at first; other rails skip those (R-013). */}
+      <h1 className="sr-only">{t("WorldStore Marketplace: buy and sell near you")}</h1>
+      <HomeBanner listings={listings.filter((l) => !hidden.listings.has(l.id) && !hidden.sellers.has(l.seller_id))} />
+      {rails.new && (
+        <ListingRail
+          id="new"
+          eyebrow={t("Newest first")}
+          title={t("Just listed")}
+          seeAll={{ href: "/search?sort=newest", srLabel: t("listings from everywhere") }}
+          listings={rails.new.listings}
+          anchor={anchor}
+        />
+      )}
+      <CategoryShowcase />
+      {/* B1: returning buyers see what they looked at; later rails skip those (R-013). */}
       {rails.recent && (
         <ListingRail
           id="recent"
-          eyebrow="Pick up where you left off"
-          title="Recently viewed"
-          seeAll={{ href: "/saved", label: "Saved", srLabel: "listings" }}
+          eyebrow={t("Pick up where you left off")}
+          title={t("Recently viewed")}
+          seeAll={{ href: "/saved", label: t("Saved"), srLabel: t("listings") }}
           listings={rails.recent.listings}
           anchor={anchor}
         />
@@ -70,9 +76,9 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {rails.near && (
         <ListingRail
           id="near"
-          eyebrow={radius === null ? `Nearest to ${place} first` : `Within ${radius} km of ${place}`}
-          title={radius === null ? "All listings" : "Near you"}
-          seeAll={{ href: search("sort=nearest"), srLabel: `listings ${scope}, nearest first` }}
+          eyebrow={radius === null ? t("Nearest to {place} first", { place }) : t("Within {radius} km of {place}", { radius, place })}
+          title={radius === null ? t("All listings") : t("Near you")}
+          seeAll={{ href: search("sort=nearest"), srLabel: t("listings {scope}, nearest first", { scope }) }}
           listings={rails.near.listings}
           anchor={anchor}
         />
@@ -80,44 +86,30 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {rails.nationwide && (
         <ListingRail
           id="nationwide"
-          eyebrow={`Nothing within ${radius} km of ${place} yet`}
-          title="From sellers across Nigeria"
-          seeAll={{ href: "/search", srLabel: "listings from everywhere" }}
+          eyebrow={t("Nothing within {radius} km of {place} yet", { radius: radius!, place })}
+          title={t("From sellers across Nigeria")}
+          seeAll={{ href: "/search", srLabel: t("listings from everywhere") }}
           listings={rails.nationwide.listings}
           anchor={anchor}
         />
       )}
-      {/* The hero sits after the first rail (owner's direction, 7 Oct): listings first. */}
-      <Highlights slides={HERO_SLIDES} />
       {rails.deals && (
         <ListingRail
           id="deals"
-          eyebrow="Price drops"
-          title={radius === null ? "Latest deals" : `Deals ${scope}`}
-          seeAll={{ href: search("sort=discount"), srLabel: `listings ${scope}, biggest discount first` }}
+          eyebrow={t("Price drops")}
+          title={radius === null ? t("Latest deals") : t("Deals {scope}", { scope })}
+          seeAll={{ href: search("sort=discount"), srLabel: t("listings {scope}, biggest discount first", { scope }) }}
           listings={rails.deals.listings}
           anchor={anchor}
         />
       )}
 
-      <SellBanner />
-
-      {rails.new && (
-        <ListingRail
-          id="new"
-          eyebrow="Newest first"
-          title={radius === null ? "Just listed" : `Just listed ${scope}`}
-          seeAll={{ href: search("sort=newest"), srLabel: `listings ${scope}, newest first` }}
-          listings={rails.new.listings}
-          anchor={anchor}
-        />
-      )}
       {total > 0 && (
         <p className="flex justify-center">
           <Button asChild variant="secondary">
             <Link to={search()}>
-              Browse all {formatCount(total)} listings{radius === null ? '' : ` ${scope}`}
-              <ArrowRightIcon />
+              {t('Browse all {count} listings', { count: formatCount(total) })}{radius === null ? '' : ` ${scope}`}
+              <ArrowRightIcon className="rtl:-scale-x-100" />
             </Link>
           </Button>
         </p>

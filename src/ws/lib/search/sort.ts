@@ -3,6 +3,7 @@ import type { ListingWithSeller } from "@ws/lib/data/types";
 import { haversineKm, type LatLng } from "@ws/lib/geo";
 import { deliveryFee, summariseDelivery } from "@ws/lib/delivery";
 import { discountPercent } from "@ws/lib/money";
+import { t } from '@/shared/i18n';
 
 /*
  * Sort orders (flows B2 "Sort", spec §6 SortMenu), eBay's set minus auctions. Every
@@ -14,12 +15,12 @@ import { discountPercent } from "@ws/lib/money";
  */
 
 export const SORTS = [
-  { key: "best", label: "Best match" },
-  { key: "price_asc", label: "Price + delivery: lowest first" },
-  { key: "price_desc", label: "Price + delivery: highest first" },
-  { key: "newest", label: "Newly listed" },
-  { key: "nearest", label: "Distance: nearest first" },
-  { key: "discount", label: "Biggest discount" },
+  { key: "best", label: t("Best match") },
+  { key: "price_asc", label: t("Price + delivery: lowest first") },
+  { key: "price_desc", label: t("Price + delivery: highest first") },
+  { key: "newest", label: t("Newly listed") },
+  { key: "nearest", label: t("Distance: nearest first") },
+  { key: "discount", label: t("Biggest discount") },
 ] as const;
 
 export type SortKey = (typeof SORTS)[number]["key"];

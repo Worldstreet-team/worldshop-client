@@ -5,6 +5,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { Review, ReviewTopic } from '@ws/lib/data/types';
 import { formatCount } from '@ws/lib/format';
 import { timeBucket, topicCounts } from '@ws/lib/reviews';
+import { locale, t } from '@/shared/i18n';
 
 type Scope = 'item' | 'seller';
 
@@ -24,11 +25,11 @@ export function Feedback({ itemReviews, sellerReviews, shopName, titles, now }: 
 
   return (
     <section id="reviews" aria-labelledby="reviews-title" className="flex flex-col gap-stack-md">
-      <h2 id="reviews-title" className="type-heading-3">Ratings and reviews</h2>
-      <ToggleGroup type="single" value={scope} onValueChange={(v) => v && setScope(v as Scope)} aria-label="Reviews to show" className="justify-start">
-        <ToggleGroupItem value="item">This item ({formatCount(itemReviews.length)})</ToggleGroupItem>
+      <h2 id="reviews-title" className="type-heading-3">{t('Ratings and reviews')}</h2>
+      <ToggleGroup type="single" value={scope} onValueChange={(v) => v && setScope(v as Scope)} aria-label={t('Reviews to show')} className="justify-start">
+        <ToggleGroupItem value="item">{t('This item')} ({formatCount(itemReviews.length)})</ToggleGroupItem>
         <ToggleGroupItem value="seller">
-          All items<span className="sr-only"> from {shopName}</span> ({formatCount(sellerReviews.length)})
+          {t('All items')}<span className="sr-only"> {t('From {name}', { name: shopName })}</span> ({formatCount(sellerReviews.length)})
         </ToggleGroupItem>
       </ToggleGroup>
       {reviews.length ? (
@@ -36,7 +37,7 @@ export function Feedback({ itemReviews, sellerReviews, shopName, titles, now }: 
         <ReviewList key={scope} reviews={reviews} scope={scope} shopName={shopName} titles={titles} now={now} />
       ) : (
         <p className="type-body-sm text-fg-muted">
-          {scope === 'item' ? 'No reviews of this item yet.' : `No reviews for ${shopName} yet.`} Only buyers who completed an order can review.
+          {scope === 'item' ? t('No reviews of this item yet.') : t('No reviews for {name} yet.', { name: shopName })} {t('Only buyers who completed an order can review.')}
         </p>
       )}
     </section>
@@ -48,9 +49,9 @@ export function ReviewList({ reviews, scope, shopName, titles, now }: { reviews:
   const filtered = topic ? reviews.filter((r) => r.topics.includes(topic)) : reviews;
   return (
     <Reviews
-      title={scope === 'item' ? 'Reviews of this item' : 'Reviews of all items'}
+      title={scope === 'item' ? t('Reviews of this item') : t('Reviews of all items')}
       titleHidden
-      locale="en-NG"
+      locale={locale}
       verifiedFilter={false}
       votes={false}
       filters={topicCounts(reviews).map((t) => (
@@ -66,7 +67,7 @@ export function ReviewList({ reviews, scope, shopName, titles, now }: { reviews:
         dateText: timeBucket(r.created_at, now),
         body: r.text,
         verified: true,
-        variant: scope === 'seller' && titles[r.listing_id] ? `Bought: ${titles[r.listing_id]}` : undefined,
+        variant: scope === 'seller' && titles[r.listing_id] ? t('Bought: {title}', { title: titles[r.listing_id] }) : undefined,
         reply: r.reply ? { by: shopName, text: r.reply.text } : undefined,
       }))}
     />

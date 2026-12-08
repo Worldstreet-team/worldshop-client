@@ -1,5 +1,6 @@
 import { rules } from "@ws/config/marketplace-rules";
 import type { ListingWithSeller } from "@ws/lib/data/types";
+import { t } from '@/shared/i18n';
 
 /*
  * The card's subtitle facts (eBay item tile, Baymard category-specific attributes): the
@@ -8,12 +9,12 @@ import type { ListingWithSeller } from "@ws/lib/data/types";
  */
 
 const WORDING: Record<string, (v: string) => string> = {
-  "Battery health": (v) => `Battery ${v}`,
-  RAM: (v) => `${v} RAM`,
-  Bedrooms: (v) => `${v} bed`,
-  Bathrooms: (v) => `${v} bath`,
-  Seats: (v) => `${v} seats`,
-  Size: (v) => (/^\d/.test(v) ? v : `Size ${v}`),
+  "Battery health": (v) => t("Battery {value}", { value: v }),
+  RAM: (v) => t("{value} RAM", { value: v }),
+  Bedrooms: (v) => t("{value} bed", { value: v }),
+  Bathrooms: (v) => t("{value} bath", { value: v }),
+  Seats: (v) => t("{value} seats", { value: v }),
+  Size: (v) => (/^\d/.test(v) ? v : t("Size {value}", { value: v })),
 };
 
 const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");

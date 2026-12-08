@@ -1,7 +1,8 @@
 import { rules } from "@ws/config/marketplace-rules";
 import type { ListingRevision } from "@ws/lib/data/types";
-import { formatCurrency, kobo } from "@ws/lib/money";
+import { formatPrice, kobo } from "@ws/lib/money";
 import { priceSeries } from "./price";
+import { locale, t, tn } from '@/shared/i18n';
 
 /*
  * PriceHistorySparkline (spec §320): the price over the last 30 days, drawn from the
@@ -9,7 +10,7 @@ import { priceSeries } from "./price";
  * the item actually cost. Nothing renders when the price hasn't changed in the window.
  */
 
-const day = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", timeZone: rules.time.zone });
+const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: rules.time.zone });
 
 export function PriceHistory({ price_minor, created_at, revisions, now }: { price_minor: number; created_at: string; revisions?: readonly ListingRevision[]; now: number }) {
   const points = priceSeries(price_minor, created_at, revisions, now);
@@ -28,8 +29,8 @@ export function PriceHistory({ price_minor, created_at, revisions, now }: { pric
         <path d={path} />
       </svg>
       <p className="type-caption text-fg-muted">
-        <strong className="block text-fg">Price history, {rules.priceHistory.days} days</strong>
-        {changed === 1 ? `${last[1] < points[0][1] ? "Lowered" : "Raised"} from ${formatCurrency(kobo(points[0][1]))} on ${day.format(last[0])}` : `${changed} changes`} · lowest {formatCurrency(kobo(lo))}
+        <strong className="block text-fg">{t("Price history, {days} days", { days: rules.priceHistory.days })}</strong>
+        {changed === 1 ? t(last[1] < points[0][1] ? "Lowered from {price} on {date}" : "Raised from {price} on {date}", { price: formatPrice(kobo(points[0][1])), date: day.format(last[0]) }) : tn(changed, "{n} change", "{n} changes")} · {t("lowest {price}", { price: formatPrice(kobo(lo)) })}
       </p>
     </div>
   );

@@ -6,12 +6,13 @@ import { getHidden } from "@ws/features/hidden/server";
 import { getAnchor } from "@ws/features/location/server";
 import { listingPath, matchListingParam, parseListingParam, repos, type ListingStatus } from "@ws/lib/data";
 import { deliveryFee, summariseDelivery } from "@ws/lib/delivery";
-import { formatCurrency } from "@ws/lib/money";
+import { formatCurrency, formatPrice } from "@ws/lib/money";
 import { availability } from "@ws/lib/availability";
 import { buyerTotal } from "@ws/lib/pricing";
 import { sellerOtherListings, similarListings } from "@ws/lib/related";
 import { dimensionAverages } from "@ws/lib/reviews";
 import { requestTime, siteOrigin } from "@ws/lib/site";
+import { t } from '@/shared/i18n';
 
 /* SCR-004 Listing detail (flows B3, spec §7), eBay's layout: gallery left, the buy box
    right from 1024px (stacked below that), with the page's one h1 in the title block.
@@ -32,7 +33,7 @@ async function load(slug: string) {
    price, condition and area. Never a phone number or an address. */
 export async function generateMetadata({ params }: PageProps<"/listing/[slug]">): Promise<Metadata> {
   const listing = (await load((await params).slug))?.listing;
-  if (!listing || availability(listing) === "gone") return { title: "Listing not found", robots: { index: false } };
+  if (!listing || availability(listing) === "gone") return { title: t("Listing not found"), robots: { index: false } };
   const price = `${formatCurrency(listing.price_minor)}${listing.price_period ? ` per ${listing.price_period}` : ""}`;
   const description = [price, listing.category.kind === "property" ? null : conditionLabel(listing.condition), `${listing.location.area}, ${listing.location.city}`]
     .filter(Boolean)
@@ -73,7 +74,7 @@ export default async function ListingPage({ params }: PageProps<"/listing/[slug]
   const summary = summariseDelivery(listing.delivery, anchor.city === listing.location.city);
   const fee = deliveryFee(summary);
   // One total for the buy box and the sticky bar (R-020).
-  const total = goods && fee !== null && fee > 0 ? `Total to ${anchor.label} ${formatCurrency(buyerTotal({ item_minor: listing.price_minor, delivery_minor: fee }))}` : undefined;
+  const total = goods && fee !== null && fee > 0 ? `${t("Total to {place}", { place: anchor.label })} ${formatPrice(buyerTotal({ item_minor: listing.price_minor, delivery_minor: fee }))}` : undefined;
   const price = `${formatCurrency(listing.price_minor)}${listing.price_period ? ` per ${listing.price_period}` : ""}`;
   const path = listingPath(listing);
 

@@ -48,11 +48,9 @@ export const rules = {
     ] as const,
   },
   home: {
-    maxHeroSlides: 3, // R-015 (stricter than spec §4, PLAN C6)
     heroAutoplayMs: 7000, // R-015: rotates only with motion allowed, pauses on hover and focus
     minRailItems: 4, // R-014
     railMax: 12, // cards per rail; "See all" opens the full search
-    moreMax: 8, // "More near you" grid after the sell block (B1 "All listings")
     recentlyViewedMax: 12, // B1 Recently viewed rail (returning buyers), newest first
   },
   card: {

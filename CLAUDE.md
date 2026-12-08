@@ -206,6 +206,18 @@ On a 401 the interceptor retries **once** with a fresh Clerk token before reject
   bookmarking, and the back button. Attribute facets only appear once a *subcategory* is
   selected, since attributes are defined per category.
 
+## Language and currency
+
+`src/shared/i18n/` holds both. English text is the key: `t('Save {title}', { title })`,
+`tn(n, '{n} result', '{n} results')`, with `fr` `es` `pt` `ar` in `locales/`. Anything
+missing shows in English. Changing either preference reloads the page.
+
+- Translated so far: header, footer, home, search, listing page. Account, inbox, saved,
+  compare, directory, seller, mall and admin screens are still English.
+- Listing prices are naira. Browsing screens use `formatPrice()` (converted, marked "≈");
+  offers, chats and anything typed stay on `formatCurrency()`.
+- Arabic is right-to-left: use `ms-`/`pe-`/`start-` classes, and `rtl:-scale-x-100` on arrows.
+
 ## Conventions
 
 - Comments explain **why**, not what — see `services/api.ts` and `router/index.tsx`. Match

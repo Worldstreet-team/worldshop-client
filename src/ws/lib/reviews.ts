@@ -1,4 +1,5 @@
 import type { Review, ReviewDimensions, ReviewTopic } from "@ws/lib/data/types";
+import { t } from '@/shared/i18n';
 
 /* Review summaries (flows B3 step 7, B11, spec §7 ReviewsSection). Everything shown is
    computed from review records, never stored separately, so the stars on a card, the
@@ -22,10 +23,10 @@ export function summariseReviews(reviews: readonly Review[]): ReviewSummary {
 }
 
 export const DIMENSIONS: readonly { key: keyof ReviewDimensions; label: string }[] = [
-  { key: "accuracy", label: "Accurate description" },
-  { key: "delivery", label: "Delivery speed" },
-  { key: "communication", label: "Communication" },
-  { key: "packaging", label: "Packaging" },
+  { key: "accuracy", label: t("Accurate description") },
+  { key: "delivery", label: t("Delivery speed") },
+  { key: "communication", label: t("Communication") },
+  { key: "packaging", label: t("Packaging") },
 ];
 
 /** Detailed seller ratings (eBay's four), averaged over the seller's reviews. */
@@ -38,12 +39,12 @@ export function dimensionAverages(reviews: readonly Review[]): ReviewDimensions 
 }
 
 export const TOPIC_LABELS: Record<ReviewTopic, string> = {
-  as_described: "As described",
-  quality: "Quality",
-  value: "Value",
-  delivery: "Delivery",
-  communication: "Communication",
-  packaging: "Packaging",
+  as_described: t("As described"),
+  quality: t("Quality"),
+  value: t("Value"),
+  delivery: t("Delivery"),
+  communication: t("Communication"),
+  packaging: t("Packaging"),
 };
 
 /** Topics mentioned, most common first (ties in label order), for the filter chips. */
@@ -60,8 +61,8 @@ const DAY = 86_400_000;
 /** eBay shows when a review was left as a bucket, not a date (B3 step 7). */
 export function timeBucket(iso: string, now: number): string {
   const days = (now - Date.parse(iso)) / DAY;
-  if (days <= 31) return "Past month";
-  if (days <= 183) return "Past 6 months";
-  if (days <= 365) return "Past year";
-  return "More than a year ago";
+  if (days <= 31) return t("Past month");
+  if (days <= 183) return t("Past 6 months");
+  if (days <= 365) return t("Past year");
+  return t("More than a year ago");
 }

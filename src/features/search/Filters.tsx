@@ -17,6 +17,7 @@ import { clearAll } from '@ws/lib/search/filter-labels';
 import { MULTI_GROUPS, WITHIN_OPTIONS, type FilterKey, type Filters } from '@ws/lib/search/filters';
 import { first, hrefSet, type SearchParams } from '@ws/lib/search/params';
 import { RADII, radiusLabel, radiusParam, type Radius } from '@ws/lib/search/radius';
+import { t, tn } from '@/shared/i18n';
 
 /* The filters, all of which end up in the URL. Beside the results on desktop, ticking
    applies straight away; in the phone sheet choices are held until "Show N results",
@@ -59,7 +60,7 @@ const changesOf = (draft: Draft) =>
 
 const nairaShort = (n: number) => (n >= 1_000_000 ? `₦${n / 1_000_000}m` : `₦${n / 1_000}k`);
 const presetLabel = ([lo, hi]: readonly [number | null, number | null]) =>
-  lo === null ? `Under ${nairaShort(hi!)}` : hi === null ? `Over ${nairaShort(lo)}` : `${nairaShort(lo)}–${nairaShort(hi)}`;
+  lo === null ? t('Under {price}', { price: nairaShort(hi!) }) : hi === null ? t('Over {price}', { price: nairaShort(lo) }) : `${nairaShort(lo)}–${nairaShort(hi)}`;
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -113,15 +114,15 @@ function FilterForm({ draft, onChange, onSubmit, categoryHref, footer, onNavigat
   );
 
   return (
-    <form onSubmit={submit} aria-label="Filters" className="flex flex-col gap-stack-lg">
-      <Group title="Category">
+    <form onSubmit={submit} aria-label={t('Filters')} className="flex flex-col gap-stack-lg">
+      <Group title={t('Category')}>
         <ul>
-          {category('All categories', null, !filters.cat)}
+          {category(t('All categories'), null, !filters.cat)}
           {catCounts.map((c) => category(c.name, c.id, filters.cat === c.id, c.n))}
         </ul>
       </Group>
 
-      <Group title="Price">
+      <Group title={t('Price')}>
         <div className="flex flex-wrap gap-stack-xs">
           {rules.search.pricePresets.map((p) => (
             <Button key={presetLabel(p)} asChild variant="secondary" size="xs">
@@ -134,20 +135,20 @@ function FilterForm({ draft, onChange, onSubmit, categoryHref, footer, onNavigat
         <div className="grid grid-cols-2 items-end gap-stack-xs">
           {(['min', 'max'] as const).map((key) => (
             <div key={key} className="flex min-w-0 flex-col gap-1">
-              <Label htmlFor={`${id}-${key}`}>{key === 'min' ? 'Min (₦)' : 'Max (₦)'}</Label>
+              <Label htmlFor={`${id}-${key}`}>{key === 'min' ? t('Min (₦)') : t('Max (₦)')}</Label>
               <Input id={`${id}-${key}`} type="number" inputMode="numeric" min={0} step={1} value={draft[key]} onChange={(e) => set(key, e.target.value, false)} />
             </div>
           ))}
-          <Button type="submit" variant="secondary" size="sm" className="col-span-2">Go</Button>
+          <Button type="submit" variant="secondary" size="sm" className="col-span-2">{t('Go')}</Button>
         </div>
       </Group>
 
-      <Group title="Distance">
-        <RadioGroup value={draft.radius} onValueChange={(v) => set('radius', v)} aria-label="Distance" className="gap-0">
+      <Group title={t('Distance')}>
+        <RadioGroup value={draft.radius} onValueChange={(v) => set('radius', v)} aria-label={t('Distance')} className="gap-0">
           {RADII.map((r) => {
             const value = radiusParam(r);
             return (
-              <Option key={value} id={`${id}-radius-${value}`} label={r === null ? 'Everywhere' : `Within ${radiusLabel(r)}`} count={radiusCounts.get(r) ?? 0}>
+              <Option key={value} id={`${id}-radius-${value}`} label={r === null ? t('Everywhere') : t('Within {distance}', { distance: radiusLabel(r) })} count={radiusCounts.get(r) ?? 0}>
                 <RadioGroupItem id={`${id}-radius-${value}`} value={value} />
               </Option>
             );
@@ -178,9 +179,9 @@ function FilterForm({ draft, onChange, onSubmit, categoryHref, footer, onNavigat
         );
       })}
 
-      <Group title="Listed within">
-        <RadioGroup value={draft.within} onValueChange={(v) => set('within', v)} aria-label="Listed within" className="gap-0">
-          <Option id={`${id}-within-any`} label="Any time">
+      <Group title={t('Listed within')}>
+        <RadioGroup value={draft.within} onValueChange={(v) => set('within', v)} aria-label={t('Listed within')} className="gap-0">
+          <Option id={`${id}-within-any`} label={t('Any time')}>
             <RadioGroupItem id={`${id}-within-any`} value="any" />
           </Option>
           {WITHIN_OPTIONS.map((o) => {
@@ -258,18 +259,18 @@ export function FilterSheet({ applied, ...props }: FilterProps & { applied: numb
       <SheetTrigger asChild>
         <Button type="button" variant="secondary" size="sm">
           <FilterIcon />
-          Filters
+          {t('Filters')}
           {applied > 0 && (
             <Badge>
               {applied}
-              <span className="sr-only"> applied</span>
+              <span className="sr-only"> {t('applied')}</span>
             </Badge>
           )}
         </Button>
       </SheetTrigger>
       <SheetContent side="right" aria-describedby={undefined} className="w-full gap-0 bg-canvas">
         <SheetHeader>
-          <SheetTitle>Filters</SheetTitle>
+          <SheetTitle>{t('Filters')}</SheetTitle>
         </SheetHeader>
         <div className="flex-1 overflow-y-auto px-card-sm">
           <FilterForm
@@ -285,10 +286,10 @@ export function FilterSheet({ applied, ...props }: FilterProps & { applied: numb
             footer={
               <div className="sticky bottom-0 flex gap-stack-sm bg-canvas py-card-sm">
                 <Button asChild variant="ghost">
-                  <Link to={hrefSet(PATH, props.params, clearAll())} onClick={close}>Clear all</Link>
+                  <Link to={hrefSet(PATH, props.params, clearAll())} onClick={close}>{t('Clear all')}</Link>
                 </Button>
                 <Button type="submit" className="flex-1">
-                  Show {formatCount(total)} {total === 1 ? 'result' : 'results'}
+                  {tn(total, 'Show {n} result', 'Show {n} results')}
                 </Button>
               </div>
             }

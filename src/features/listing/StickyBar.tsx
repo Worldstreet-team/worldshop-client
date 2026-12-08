@@ -3,6 +3,7 @@ import { FlagIcon, ShareIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { t } from '@/shared/i18n';
 
 type Props = {
   price: string;
@@ -41,8 +42,8 @@ export function StickyBar({ price, total, action, onShare, onReport }: Props) {
         <span className="truncate type-label tabular-nums">{price}</span>
         {total && <span className="truncate type-caption text-fg-muted">{total}</span>}
       </div>
-      <Button type="button" variant="ghost" size="icon" aria-label="Share" onClick={onShare}><ShareIcon /></Button>
-      <Button type="button" variant="ghost" size="icon" aria-label="Report this listing" onClick={onReport}><FlagIcon /></Button>
+      <Button type="button" variant="ghost" size="icon" aria-label={t('Share')} onClick={onShare}><ShareIcon /></Button>
+      <Button type="button" variant="ghost" size="icon" aria-label={t('Report this listing')} onClick={onReport}><FlagIcon /></Button>
       <Button asChild>
         {action.href.startsWith('#') ? <a href={action.href}>{action.label}</a> : <Link to={action.href}>{action.label}</Link>}
       </Button>

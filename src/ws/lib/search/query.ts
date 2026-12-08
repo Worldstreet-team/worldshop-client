@@ -42,7 +42,7 @@ export function parseQuery(input: string | undefined): ParsedQuery {
  */
 const FIELDS = [
   { weight: 1, get: (l: ListingWithSeller) => l.title },
-  { weight: 0.6, get: (l: ListingWithSeller) => l.category.name },
+  { weight: 0.6, get: (l: ListingWithSeller) => `${l.category.name} ${l.section ?? ""}` },
   { weight: 0.5, get: (l: ListingWithSeller) => l.attributes.map((a) => a.value).join(" ") },
 ];
 

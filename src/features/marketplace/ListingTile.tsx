@@ -15,8 +15,9 @@ import { deliveryEstimate, deliveryFee, summariseDelivery } from '@ws/lib/delive
 import { cardFacts } from '@ws/lib/facts';
 import { formatDayRange } from '@ws/lib/format';
 import { haversineKm } from '@ws/lib/geo';
-import { formatCurrency } from '@ws/lib/money';
+import { formatPrice } from '@ws/lib/money';
 import { buyerTotal } from '@ws/lib/pricing';
+import { t } from '@/shared/i18n';
 
 /* One listing: the design system's product card, filled with what a buyer compares
    (condition and key facts, rating, price, delivery and total, distance, demand).
@@ -26,17 +27,17 @@ function delivery(listing: ListingWithSeller, anchor: Anchor) {
   if (listing.category.kind === 'property' || listing.delivery.length === 0) return null;
   const summary = summariseDelivery(listing.delivery, anchor.city === listing.location.city);
   const fee = deliveryFee(summary);
-  const eta = 'option' in summary && summary.option ? ` in ${formatDayRange(deliveryEstimate(summary.option))}` : '';
+  const eta = 'option' in summary && summary.option ? ` ${t('in {time}', { time: formatDayRange(deliveryEstimate(summary.option)) })}` : '';
   const line =
-    summary.kind === 'free' ? `Free delivery${eta}`
-      : summary.kind === 'paid' ? `${formatCurrency(summary.fee_minor, { signed: true })} delivery${eta}`
-        : summary.kind === 'station' ? (summary.fee_minor === 0 ? 'Free pickup station' : `${formatCurrency(summary.fee_minor, { signed: true })} pickup station`)
-          : summary.kind === 'pickup' ? 'Pickup only'
-            : summary.kind === 'arranged' ? 'Delivery arranged with the seller'
-              : `Doesn't deliver to ${anchor.city}`;
+    summary.kind === 'free' ? `${t('Free delivery')}${eta}`
+      : summary.kind === 'paid' ? `${t('{fee} delivery', { fee: formatPrice(summary.fee_minor, { signed: true }) })}${eta}`
+        : summary.kind === 'station' ? (summary.fee_minor === 0 ? t('Free pickup station') : t('{fee} pickup station', { fee: formatPrice(summary.fee_minor, { signed: true }) }))
+          : summary.kind === 'pickup' ? t('Pickup only')
+            : summary.kind === 'arranged' ? t('Delivery arranged with the seller')
+              : t('Doesn’t deliver to {city}', { city: anchor.city });
   // A total equal to the price says nothing new, so free delivery shows none.
   const total = fee !== null && fee > 0
-    ? `${summary.kind === 'station' ? 'Total with pickup' : `Total to ${anchor.label}`} ${formatCurrency(buyerTotal({ item_minor: listing.price_minor, delivery_minor: fee }))}`
+    ? `${summary.kind === 'station' ? t('Total with pickup') : t('Total to {place}', { place: anchor.label })} ${formatPrice(buyerTotal({ item_minor: listing.price_minor, delivery_minor: fee }))}`
     : null;
   return { line, total };
 }
@@ -62,7 +63,7 @@ export function ListingTile({ listing, anchor, layout = 'medium', footer, menu }
   const facts = cardFacts(listing);
   const bestOffer = !onRequest && listing.offers_enabled;
   const { lead, note } = priceParts(listing);
-  const wasText = !onRequest && listing.was_minor !== undefined && listing.was_minor > listing.price_minor ? formatCurrency(listing.was_minor) : undefined;
+  const wasText = !onRequest && listing.was_minor !== undefined && listing.was_minor > listing.price_minor ? formatPrice(listing.was_minor) : undefined;
 
   return (
     <ProductCard
@@ -75,22 +76,22 @@ export function ListingTile({ listing, anchor, layout = 'medium', footer, menu }
       originalPrice={wasText ? listing.was_minor! / 100 : undefined}
       priceText={lead}
       priceNote={note || undefined}
-      photoAction={menu?.({ saved, toggle: () => requireAuth('save listings', () => applySave(listing.id, !saved, listing.price_minor)) })}
+      photoAction={menu?.({ saved, toggle: () => requireAuth(t('save listings'), () => applySave(listing.id, !saved, listing.price_minor)) })}
       eyebrow={
         (condition || bestOffer) && (
           <div className="flex flex-wrap items-center gap-x-stack-xs gap-y-1">
             {condition && <Badge variant="secondary">{condition}</Badge>}
-            {bestOffer && <Badge variant="info">Best offer</Badge>}
+            {bestOffer && <Badge variant="info">{t('Best offer')}</Badge>}
           </div>
         )
       }
-      photoBadge={listing.seller.top_rated ? <Badge variant="default">Top rated</Badge> : undefined}
+      photoBadge={listing.seller.top_rated ? <Badge variant="default">{t('Top rated')}</Badge> : undefined}
       originalPriceText={wasText}
       rating={listing.rating?.count ? listing.rating.average : undefined}
       reviewCount={listing.rating?.count}
       wishlisted={saved}
-      wishlistLabel={`Save ${listing.title}`}
-      onWishlistChange={(save) => requireAuth('save listings', () => applySave(listing.id, save, listing.price_minor))}
+      wishlistLabel={t('Save {title}', { title: listing.title })}
+      onWishlistChange={(save) => requireAuth(t('save listings'), () => applySave(listing.id, save, listing.price_minor))}
     >
       {/* Six levels, each quieter than the one above: title and price (in the card), then
           chips for the terms, plain words for delivery and demand, the seller as an

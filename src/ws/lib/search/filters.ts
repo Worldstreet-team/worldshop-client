@@ -4,6 +4,7 @@ import type { CategoryId, Condition, ListingWithSeller } from "@ws/lib/data/type
 import { deliveryEstimate, summariseDelivery } from "@ws/lib/delivery";
 import { toMinor, type Kobo } from "@ws/lib/money";
 import { first, type SearchParams } from "./params";
+import { t } from '@/shared/i18n';
 
 /*
  * Search filters (flows B2 "Filters (v1)", spec §6), all in the URL (R-011):
@@ -39,35 +40,35 @@ type Multi = "cond" | "fmt" | "del" | "seller";
 
 /** The checkbox groups: their options in display order, labels and tests. */
 export const MULTI_GROUPS: { key: Multi; label: string; options: { value: string; label: string }[] }[] = [
-  { key: "cond", label: "Condition", options: (Object.keys(CONDITION_LABELS) as Condition[]).map((c) => ({ value: c, label: CONDITION_LABELS[c] })) },
+  { key: "cond", label: t("Condition"), options: (Object.keys(CONDITION_LABELS) as Condition[]).map((c) => ({ value: c, label: CONDITION_LABELS[c] })) },
   {
     key: "fmt",
-    label: "Buying format",
+    label: t("Buying format"),
     options: [
-      { value: "buy_now", label: "Fixed price" },
-      { value: "offers", label: "Accepts offers" },
+      { value: "buy_now", label: t("Fixed price") },
+      { value: "offers", label: t("Accepts offers") },
     ],
   },
   {
     key: "del",
-    label: "Delivery",
+    label: t("Delivery"),
     options: [
-      { value: "free", label: "Free delivery" },
-      { value: "pickup", label: "Local pickup" },
-      { value: "fast", label: `Arrives within ${rules.search.fastDeliveryDays} days` },
+      { value: "free", label: t("Free delivery") },
+      { value: "pickup", label: t("Local pickup") },
+      { value: "fast", label: t("Arrives within {days} days", { days: rules.search.fastDeliveryDays }) },
     ],
   },
   {
     key: "seller",
-    label: "Seller",
+    label: t("Seller"),
     options: [
-      { value: "verified", label: "Verified ID" },
-      { value: "top_rated", label: "Top rated" },
+      { value: "verified", label: t("Verified ID") },
+      { value: "top_rated", label: t("Top rated") },
     ],
   },
 ];
 
-export const WITHIN_OPTIONS = rules.search.listedWithinDays.map((d) => ({ value: d, label: d === 1 ? "Last 24 hours" : `Last ${d} days` }));
+export const WITHIN_OPTIONS = rules.search.listedWithinDays.map((d) => ({ value: d, label: d === 1 ? t("Last 24 hours") : t("Last {days} days", { days: d }) }));
 
 const DAY = 86_400_000;
 

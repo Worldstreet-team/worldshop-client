@@ -7,6 +7,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { PhotoViewer3D } from '@ws/components/three/PhotoViewer3D';
 import type { ListingMedia } from '@ws/lib/data/types';
 import { judge3D, reportDevice } from '@ws/lib/three/capability';
+import { t } from '@/shared/i18n';
 
 const ON_PHOTO = 'rounded-pill bg-canvas/85 backdrop-blur-sm hover:bg-canvas';
 const noop = () => () => {};
@@ -26,30 +27,30 @@ export function Photos({ title, media, onShare, onReport, save }: Props) {
   const [fullAt, setFullAt] = useState<number | null>(null);
   const [threeD, setThreeD] = useState(false);
   const capable = useSyncExternalStore(noop, can3D, () => false);
-  const images = media.map((m, i) => ({ src: m.url, alt: m.alt && i === 0 ? m.alt : `${title}, photo ${i + 1} of ${media.length}` }));
+  const images = media.map((m, i) => ({ src: m.url, alt: m.alt && i === 0 ? m.alt : `${title}, ${t('photo {i} of {count}', { i: i + 1, count: media.length })}` }));
   const actions = (
     <>
       {save && (
-        <Button type="button" variant="secondary" size="icon" aria-label={`Save ${title}`} aria-pressed={save.saved} onClick={save.toggle} className={ON_PHOTO}>
+        <Button type="button" variant="secondary" size="icon" aria-label={t('Save {title}', { title })} aria-pressed={save.saved} onClick={save.toggle} className={ON_PHOTO}>
           <HeartIcon data-filled={save.saved} />
         </Button>
       )}
-      <Button type="button" variant="secondary" size="icon" aria-label="Share" onClick={onShare} className={ON_PHOTO}>
+      <Button type="button" variant="secondary" size="icon" aria-label={t('Share')} onClick={onShare} className={ON_PHOTO}>
         <ShareIcon />
       </Button>
     </>
   );
   const report = (
-    <Button type="button" variant="ghost" size="sm" aria-haspopup="dialog" className="ml-auto" onClick={onReport}>
+    <Button type="button" variant="ghost" size="sm" aria-haspopup="dialog" className="ms-auto" onClick={onReport}>
       <FlagIcon />
-      Report this listing
+      {t('Report this listing')}
     </Button>
   );
 
   if (!images.length) return <div className="flex flex-wrap justify-end gap-stack-xs">{actions}{report}</div>;
 
   return (
-    <section aria-label="Photos" className="flex min-w-0 flex-col items-start gap-stack-sm">
+    <section aria-label={t('Photos')} className="flex min-w-0 flex-col items-start gap-stack-sm">
       {threeD ? (
         <PhotoViewer3D media={media} />
       ) : (
@@ -58,7 +59,7 @@ export function Photos({ title, media, onShare, onReport, save }: Props) {
       <div className="flex w-full flex-wrap items-center gap-stack-sm">
         {capable && images.length >= 3 && (
           <Button type="button" variant="ghost" size="sm" aria-pressed={threeD} onClick={() => setThreeD((v) => !v)}>
-            {threeD ? 'Back to photos' : 'View in 3D'}
+            {threeD ? t('Back to photos') : t('View in 3D')}
           </Button>
         )}
         {report}
@@ -70,12 +71,12 @@ export function Photos({ title, media, onShare, onReport, save }: Props) {
             <div className="flex items-center justify-between gap-stack-md">
               <Dialog.Title className="truncate type-label">{title}</Dialog.Title>
               <Dialog.Close asChild>
-                <Button type="button" variant="ghost" size="icon" aria-label="Close photos">
+                <Button type="button" variant="ghost" size="icon" aria-label={t('Close photos')}>
                   <XIcon />
                 </Button>
               </Dialog.Close>
             </div>
-            <Carousel opts={{ startIndex: fullAt ?? 0 }} aria-label="Photos, full screen" className="my-auto flex min-h-0 flex-col items-center gap-stack-sm">
+            <Carousel opts={{ startIndex: fullAt ?? 0 }} aria-label={t('Photos, full screen')} className="my-auto flex min-h-0 flex-col items-center gap-stack-sm">
               <CarouselContent>
                 {images.map((image) => (
                   <CarouselItem key={image.src}>

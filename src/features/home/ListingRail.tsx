@@ -6,6 +6,7 @@ import type { ListingWithSeller } from '@ws/lib/data/types';
 import { useSpaLinks } from '@/features/shell/useSpaLinks';
 import { ListingTile } from '@/features/marketplace/ListingTile';
 import { SectionHead } from './SectionHead';
+import { t } from '@/shared/i18n';
 
 type Props = {
   id: string;
@@ -25,12 +26,12 @@ export function ListingRail({ id, eyebrow, title, seeAll, listings, anchor }: Pr
       <SectionHead id={titleId} eyebrow={eyebrow} title={title}>
         <Button asChild variant="ghost" size="sm">
           <Link to={seeAll.href}>
-            {seeAll.label ?? 'See all'}
+            {seeAll.label ?? t('See all')}
             <span className="sr-only"> {seeAll.srLabel}</span>
           </Link>
         </Button>
-        <CarouselPrevious variant="secondary" size="icon-sm" className="max-md:hidden" aria-label="Scroll back" />
-        <CarouselNext variant="secondary" size="icon-sm" className="max-md:hidden" aria-label="Scroll forward" />
+        <CarouselPrevious variant="secondary" size="icon-sm" className="max-md:hidden" aria-label={t('Scroll back')} />
+        <CarouselNext variant="secondary" size="icon-sm" className="max-md:hidden" aria-label={t('Scroll forward')} />
       </SectionHead>
       <CarouselContent>
         {listings.map((listing) => (

@@ -11,15 +11,16 @@ import { setView } from '@ws/features/search/view-action';
 import type { ResultsView } from '@ws/features/search/view';
 import { hrefWith, type SearchParams } from '@ws/lib/search/params';
 import { SORTS, sortLabel, type SortKey } from '@ws/lib/search/sort';
+import { t } from '@/shared/i18n';
 
 /** Each order is a link that changes ?sort=, so Back returns to the previous one. */
 export function SortMenu({ current, params }: { current: SortKey; params: SearchParams }) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
-        <Button type="button" variant="secondary" size="sm" aria-label={`Sort: ${sortLabel(current)}`}>
+        <Button type="button" variant="secondary" size="sm" aria-label={`${t('Sort')}: ${sortLabel(current)}`}>
           <ArrowLeftRightIcon />
-          <span>Sort<span className="max-md:hidden">: {sortLabel(current)}</span></span>
+          <span>{t('Sort')}<span className="max-md:hidden">: {sortLabel(current)}</span></span>
         </Button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
@@ -50,9 +51,9 @@ export function ViewToggle({ view, returnTo }: { view: ResultsView; returnTo: st
     void setView(form);
   };
   return (
-    <ToggleGroup type="single" value={view} onValueChange={choose} aria-label="View">
-      <ToggleGroupItem value="grid" aria-label="Grid view"><GridIcon className="size-icon-sm" /></ToggleGroupItem>
-      <ToggleGroupItem value="list" aria-label="List view"><MenuIcon className="size-icon-sm" /></ToggleGroupItem>
+    <ToggleGroup type="single" value={view} onValueChange={choose} aria-label={t('View')}>
+      <ToggleGroupItem value="grid" aria-label={t('Grid view')}><GridIcon className="size-icon-sm" /></ToggleGroupItem>
+      <ToggleGroupItem value="list" aria-label={t('List view')}><MenuIcon className="size-icon-sm" /></ToggleGroupItem>
     </ToggleGroup>
   );
 }
@@ -65,24 +66,24 @@ export function SaveSearchButton({ href, label }: { href: string; label: string 
       type="button"
       variant="ghost"
       size="sm"
-      aria-label="Save this search"
+      aria-label={t('Save this search')}
       aria-pressed={saved}
       onClick={() => {
         const wanted = !saved;
-        requireAuth('save searches', () => {
+        requireAuth(t('save searches'), () => {
           if (!wanted) {
             unsaveSearch(href);
-            toast('Search removed from Saved', { action: { label: 'Undo', onClick: () => saveSearch(href, label) } });
+            toast(t('Search removed from Saved'), { action: { label: t('Undo'), onClick: () => saveSearch(href, label) } });
           } else if (saveSearch(href, label) === 'full') {
-            toast.warning(`Saved searches are full (${rules.saved.maxSearches}). Remove one to save this.`);
+            toast.warning(t('Saved searches are full ({max}). Remove one to save this.', { max: rules.saved.maxSearches }));
           } else {
-            toast.success('Search saved', { action: { label: 'View', onClick: () => navigate('/saved?tab=searches') } });
+            toast.success(t('Search saved'), { action: { label: t('View'), onClick: () => navigate('/saved?tab=searches') } });
           }
         });
       }}
     >
       <HeartIcon data-filled={saved} />
-      <span className="max-md:hidden">Save this search</span>
+      <span className="max-md:hidden">{t('Save this search')}</span>
     </Button>
   );
 }

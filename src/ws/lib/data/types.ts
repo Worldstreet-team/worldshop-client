@@ -136,6 +136,8 @@ export type Listing = {
   slug: string;
   seller_id: string;
   category_id: CategoryId;
+  /** The section inside the department ("Laptops"), which search matches on. */
+  section?: string;
   title: string;
   description: string;
   /** Absent for listings the seller gave no condition (services, property). */

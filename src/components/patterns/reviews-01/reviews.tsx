@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { t, tn } from '@/shared/i18n';
 
 type Review = {
   id: string;
@@ -60,7 +61,7 @@ function ReviewItem({ review, locale, votes }: { review: Review; locale: string;
             {review.verified && (
               <span className="flex items-center gap-1 text-success-text">
                 <BadgeCheckIcon aria-hidden className="size-glyph-sm" />
-                Verified purchase
+                {t("Verified purchase")}
               </span>
             )}
           </span>
@@ -76,7 +77,7 @@ function ReviewItem({ review, locale, votes }: { review: Review; locale: string;
 
       {review.reply && (
         <div className="flex flex-col gap-1 rounded-control bg-surface-default p-card-sm">
-          <p className="type-label-sm text-fg">Reply from {review.reply.by}</p>
+          <p className="type-label-sm text-fg">{t("Reply from {name}", { name: review.reply.by })}</p>
           <p className="type-body-sm text-fg-secondary">{review.reply.text}</p>
         </div>
       )}
@@ -86,10 +87,10 @@ function ReviewItem({ review, locale, votes }: { review: Review; locale: string;
         size="sm"
         aria-pressed={voted}
         onClick={() => setVoted(!voted)}
-        className="-ml-control-x-sm self-start text-fg-muted aria-pressed:text-brand-text"
+        className="-ms-control-x-sm self-start text-fg-muted aria-pressed:text-brand-text"
       >
         <ThumbsUpIcon data-filled={voted} />
-        Helpful
+        {t("Helpful")}
         {helpful > 0 && <span className="tabular-nums">({helpful})</span>}
       </Button>}
     </li>
@@ -123,7 +124,6 @@ function Reviews({
   const [sort, setSort] = React.useState<ReviewSort>("recent");
   const [shown, setShown] = React.useState(PAGE);
 
-  const count = new Intl.NumberFormat(locale);
   const total = reviews.length;
   const average = total ? reviews.reduce((sum, r) => sum + r.rating, 0) / total : 0;
   const breakdown = [5, 4, 3, 2, 1].map((star) => ({
@@ -157,12 +157,12 @@ function Reviews({
             <div className="flex flex-col gap-1 pb-2">
               <Rating rating={average} />
               <span className="type-body-sm text-fg-muted">
-                {count.format(total)} {total === 1 ? "review" : "reviews"}
+                {tn(total, "{n} review", "{n} reviews")}
               </span>
             </div>
           </div>
 
-          <ul aria-label="Filter by stars" className="flex flex-col">
+          <ul aria-label={t("Filter by stars")} className="flex flex-col">
             {breakdown.map(({ star, count: n }) => {
               const active = stars === star;
               return (
@@ -185,11 +185,11 @@ function Reviews({
                       <StarIcon data-filled aria-hidden className="size-glyph-sm text-brand-solid" />
                     </span>
                     <Progress value={n} max={total || 1} aria-hidden className="flex-1" />
-                    <span className="w-8 shrink-0 text-right type-label-sm text-fg-muted tabular-nums">
+                    <span className="w-8 shrink-0 text-end type-label-sm text-fg-muted tabular-nums">
                       {n}
                     </span>
                     <span className="sr-only">
-                      {star} {star === 1 ? "star" : "stars"}, {n} {n === 1 ? "review" : "reviews"}
+                      {tn(star, "{n} star", "{n} stars")}, {tn(n, "{n} review", "{n} reviews")}
                     </span>
                   </button>
                 </li>
@@ -202,25 +202,25 @@ function Reviews({
           <div className="flex flex-wrap items-center justify-between gap-stack-sm">
             <div className="flex flex-wrap gap-stack-xs">
               {stars !== null && (
-                <Chip onRemove={() => setStars(null)} removeLabel={`Remove ${stars} star filter`}>
-                  {stars} stars
+                <Chip onRemove={() => setStars(null)} removeLabel={`${t("Remove filter:")} ${tn(stars, "{n} star", "{n} stars")}`}>
+                  {tn(stars, "{n} star", "{n} stars")}
                 </Chip>
               )}
               {filters}
               {verifiedFilter && (
                 <Chip selected={verifiedOnly} onClick={() => setVerifiedOnly(!verifiedOnly)}>
-                  Verified purchases
+                  {t("Verified purchases")}
                 </Chip>
               )}
             </div>
             <Select value={sort} onValueChange={(value) => setSort(value as ReviewSort)}>
-              <SelectTrigger size="sm" aria-label="Sort reviews">
+              <SelectTrigger size="sm" aria-label={t("Sort reviews")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="end">
                 {SORTS.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
-                    {option.label}
+                    {t(option.label)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -235,13 +235,13 @@ function Reviews({
             </ul>
           ) : (
             <p className="py-stack-lg type-body-sm text-fg-muted">
-              No reviews match these filters.
+              {t("No reviews match these filters.")}
             </p>
           )}
 
           {visible.length > shown && (
             <Button variant="outline" onClick={() => setShown(shown + PAGE)} className="self-start">
-              Show more reviews
+              {t("Show more reviews")}
             </Button>
           )}
         </div>

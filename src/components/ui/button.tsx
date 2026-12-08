@@ -17,6 +17,8 @@ const buttonVariants = cva(
         secondary: "bg-surface-hover text-fg hover:bg-surface-strong",
         // the neutral accent for actions that should not be gold: near white on dark, near black on light
         inverse: "bg-inverse-solid text-inverse-on-solid hover:bg-inverse-solid-hover",
+        // liquid glass, for actions floating over photos, video or scrolling content
+        glass: "liquid-glass text-fg",
         ghost: "text-fg hover:bg-surface-hover",
         link: "h-auto px-0 text-brand-text underline-offset-4 hover:underline",
       },

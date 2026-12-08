@@ -11,7 +11,7 @@ import { conditionLabel } from '@ws/lib/condition';
 import { listingPath } from '@ws/lib/data/repo';
 import type { ListingWithSeller } from '@ws/lib/data/types';
 import { formatDayRange } from '@ws/lib/format';
-import { formatCurrency } from '@ws/lib/money';
+import { formatPrice } from '@ws/lib/money';
 
 /** One column per listing, one row per fact, so differences line up. A dash means the seller didn't say. */
 export function CompareScreen({ listings }: { listings: readonly ListingWithSeller[] }) {
@@ -31,7 +31,7 @@ export function CompareScreen({ listings }: { listings: readonly ListingWithSell
   const rows: [string, (l: ListingWithSeller) => ReactNode][] = [
     ['Price', (l) => <span className={l.price_kind !== 'on_request' && l.price_minor === cheapest ? 'font-semibold text-success-text' : 'font-semibold'}>{priceText(l)}</span>],
     ['Condition', (l) => (l.condition ? conditionLabel(l.condition) : '—')],
-    ['Delivery', (l) => (l.delivery.length ? l.delivery.map((d) => `${d.fee_minor ? formatCurrency(d.fee_minor) : 'Free'} · ${formatDayRange(d.eta_days)}`).join(', ') : 'Arranged with the seller')],
+    ['Delivery', (l) => (l.delivery.length ? l.delivery.map((d) => `${d.fee_minor ? formatPrice(d.fee_minor) : 'Free'} · ${formatDayRange(d.eta_days)}`).join(', ') : 'Arranged with the seller')],
     ['Location', (l) => `${l.location.area}, ${l.location.city}`],
     ['Returns', (l) => (l.return_days ? `${l.return_days} days` : 'No returns')],
     ['Offers', (l) => (l.offers_enabled ? 'Accepts offers' : 'Fixed price')],
