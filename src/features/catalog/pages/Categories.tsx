@@ -5,6 +5,9 @@ import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { useCategories } from '@/features/catalog/hooks/useCategories';
 import { categoryImage, listingCount, subtreeCount } from '@/features/catalog/categoryTree';
 import { categoryIcon } from '@/features/shell/categoryIcons';
+import { departmentImage } from '@/features/shell/sectionArt';
+import { artClass } from '@/components/patterns/category-nav-01/art-class';
+import { cn } from '@/lib/utils';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 
 const GRID = 'grid grid-cols-2 gap-x-stack-grid gap-y-stack-lg sm:grid-cols-3 lg:grid-cols-4';
@@ -28,7 +31,7 @@ export default function Categories() {
         .map((d) => ({
           ...d,
           total: subtreeCount(categories, d.id),
-          picture: categoryImage(categories, d.id, photos),
+          picture: departmentImage(d.slug, d.image) ?? categoryImage(categories, d.id, photos),
         }))
         .sort((a, b) => Number(b.total > 0) - Number(a.total > 0) || a.sortOrder - b.sortOrder),
     [categories, photos],
@@ -49,9 +52,9 @@ export default function Categories() {
                 return (
                   <li key={d.id} className="min-w-0">
                     <Link to={`/search?cat=${d.slug}`} className="group flex flex-col gap-stack-sm rounded-panel">
-                      <AspectRatio ratio={1} className="rounded-panel bg-surface-hover">
+                      <AspectRatio ratio={1} className="overflow-hidden rounded-panel bg-surface-default">
                         {d.picture ? (
-                          <img src={d.picture} alt="" loading="lazy" className="size-full object-cover transition-transform duration-considered group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+                          <img src={d.picture} alt="" loading="lazy" className={cn('size-full p-0 transition-transform duration-considered group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100', artClass(d.picture), d.picture.startsWith('/categories/') && 'p-3')} />
                         ) : (
                           <span className="grid size-full place-items-center">
                             <Icon aria-hidden className="size-icon-lg text-fg-muted" />

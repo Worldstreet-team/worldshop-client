@@ -136,12 +136,6 @@ export const categories = [
   cat('cat-events', 'Events', 'events', 'cat-services', 5),
 ];
 
-// Departments with nothing listed have no listing photo to borrow, so they carry
-// their own, as an admin upload would (CC0 / public domain, from Openverse).
-for (const key of ['sports', 'appliances', 'jewellery', 'baby', 'books', 'instruments', 'services']) {
-  categories.find((c) => c.id === `cat-${key}`).image = photo(`cat-${key}.jpg`).url;
-}
-
 const attr = (categoryId, name, type, options, opts = {}) => ({
   id: `attr-${categoryId}-${name.toLowerCase().replace(/\s+/g, '-')}`,
   categoryId,

@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/navigation-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { CategoryDrawer } from "@/components/patterns/category-nav-01/category-drawer";
+import { TileArt, type CategoryNavTile } from "@/components/patterns/category-nav-01/tile-art";
+import { artClass } from "@/components/patterns/category-nav-01/art-class";
 import { cn } from "@/lib/utils";
 import { t } from '@/shared/i18n';
 
@@ -20,6 +22,7 @@ type CategoryNavLink = { label: string; href: string; icon?: React.ReactNode };
 type CategoryNavGroup = { title: string; href?: string; links: CategoryNavLink[] };
 
 type CategoryNavItem = {
+  tiles?: CategoryNavTile[];
   label: string;
   href: string;
   icon?: React.ReactNode;
@@ -72,7 +75,7 @@ function RailLink({
   const cancel = () => window.clearTimeout(timer.current);
   React.useEffect(() => cancel, []);
 
-  const opens = Boolean(item.groups?.length);
+  const opens = Boolean(item.groups?.length || item.tiles?.length);
 
   return (
     <NavigationMenuLink
@@ -108,7 +111,7 @@ function RailLink({
       className={cn(ROW, ROW_HEIGHT, "px-1", selected && "bg-brand-bg-subtle")}
     >
       {item.image ? (
-        <img src={item.image.src} alt="" loading="lazy" className="size-8 shrink-0 rounded-sm object-cover" />
+        <img src={item.image.src} alt="" loading="lazy" className={cn("size-8 shrink-0 rounded-sm", artClass(item.image.src))} />
       ) : (
         // kept when empty, so every name starts on the same line
         <span className="grid size-8 shrink-0 place-items-center">{item.icon}</span>
@@ -160,7 +163,7 @@ function CategoryPanel({
 
   // something is always chosen, so the panel never opens empty
   const current =
-    items.find((item) => item.label === category) ?? items.find((item) => item.groups?.length) ?? items[0];
+    items.find((item) => item.label === category) ?? items.find((item) => item.groups?.length || item.tiles?.length) ?? items[0];
 
   return (
     <div className={PANEL}>
@@ -222,6 +225,20 @@ function CategoryPanel({
               </NavigationMenuLink>
             </div>
             <ScrollArea key={current.label} type="auto" className="flex-1">
+              {Boolean(current.tiles?.length) && (
+                <section aria-label={current.label} className="mb-stack-md pe-stack-sm">
+                  <ul className="grid grid-cols-3 gap-stack-xs @xl:grid-cols-5 @3xl:grid-cols-7">
+                    {current.tiles?.map((tile) => (
+                      <li key={tile.href} className="min-w-0">
+                        <NavigationMenuLink href={tile.href} className="flex h-full flex-col items-stretch justify-start gap-stack-xs rounded-card p-1 type-body-sm text-fg hover:bg-surface-strong focus-ring-inset">
+                          <TileArt tile={tile} />
+                          <span className="px-1">{tile.label}</span>
+                        </NavigationMenuLink>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
               <div className="grid grid-cols-2 items-start gap-x-stack-sm gap-y-stack-md pe-stack-sm @2xl:grid-cols-3 @4xl:grid-cols-4">
                 {current.groups?.map((g) => (
                   <LinkGroup

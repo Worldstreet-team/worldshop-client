@@ -4,17 +4,8 @@ import { Dialog } from '@/components/app/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { LocationSwitcher } from '@/components/ui/location-switcher';
-import { useLocationChoice } from './useLocationChoice';
 import { areasByCity, nearestArea, type Anchor } from '@ws/lib/areas';
 import { t } from '@/shared/i18n';
-
-/** Where results come from, in the phone header. Wider screens have it in the region switcher. */
-export function LocationControl() {
-  const choice = useLocationChoice();
-  if (!choice) return null;
-  return <LocationSwitcher experience="website" {...choice} />;
-}
 
 type DialogProps = {
   anchor: Anchor;

@@ -226,6 +226,8 @@ function SearchBox({ defaultValue, radius, trending, suggestions }: Props & {
               name="q"
               value={value}
               submitLabel={t('Search')}
+              // the field keeps room for a wide button; phones need it for the words
+              className={value ? 'max-md:pe-32' : 'max-md:pe-24'}
               onChange={(e) => {
                 setTyped(e.target.value);
                 setValue(e.target.value);

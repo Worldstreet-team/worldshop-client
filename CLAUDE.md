@@ -71,9 +71,8 @@ the client is wrong when every page shows empty state; check the API before debu
   departments hold listings; the rest exist to show structure. Sections that had listings
   kept their old ids. `productCount` is **own listings only**, as the real API reports it:
   the client sums the subtree, so rolling children up in the mock double-counted.
-- The seven departments with no listings carry their own `image` (`cat-*.jpg`, CC0 or
-  public domain), as an admin upload would. The other five have none, so the client's
-  listing-photo fallback is exercised.
+- No category carries an `image`, so the client shows its own pictures
+  (`features/shell/sectionArt.ts`, files in `public/categories/`). An admin upload wins.
 - To re-point a listing at a different photo, change its `photoFile` in `data.mjs`.
 - `MOCK_LATENCY=0 npm run mock` removes the artificial 120ms delay; `PORT=9000` moves it.
 

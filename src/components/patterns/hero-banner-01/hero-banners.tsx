@@ -86,7 +86,7 @@ function PhotoBanner({ eyebrow, title, body, action, image }: PhotoBannerProps) 
         aria-hidden
         className="absolute inset-0 -z-1 bg-linear-to-t from-zinc-950 via-zinc-950/70 to-zinc-950/10 @3xl:bg-linear-to-r @3xl:rtl:bg-linear-to-l @3xl:from-zinc-950 @3xl:from-33% @3xl:via-zinc-950/50 @3xl:to-transparent"
       />
-      <div className="flex min-h-104 items-end p-card @3xl:items-center @3xl:py-8 @3xl:ps-10">
+      <div className="flex h-full min-h-72 items-end p-card @3xl:min-h-104 @3xl:items-center @3xl:py-8 @3xl:ps-10">
         <Copy className="@3xl:w-1/2 @5xl:w-2/5" eyebrow={eyebrow} heading={<h2 className={cn(HEADLINE, "@5xl:text-60")}>{title}</h2>} body={body}>
           <Action action={action} onTone />
         </Copy>
@@ -124,14 +124,14 @@ function CollectionBanner({ title, body, action, images, perk }: CollectionBanne
           className="px-card pt-card @3xl:pe-0 @3xl:pt-0 @3xl:ps-10"
           heading={<h2 className={HEADLINE}>{title}</h2>}
           body={body}
-          bodyClassName="text-fg-secondary"
+          bodyClassName="text-fg-secondary @max-3xl:line-clamp-2"
         >
           <Action action={action} />
         </Copy>
-        <div className={cn(TWO_THIRDS, "grid h-64 grid-cols-4 gap-stack-sm overflow-hidden px-card @3xl:h-full @3xl:ps-0")}>
-          {side(sides[0], "-mt-8")}
+        <div className={cn(TWO_THIRDS, "grid h-20 @max-3xl:mb-card grid-cols-4 grid-rows-1 gap-stack-sm overflow-hidden px-card @3xl:h-full @3xl:ps-0")}>
+          {side(sides[0], "@3xl:-mt-8")}
           {lead && (
-            <div className="relative col-span-2 my-4 overflow-hidden rounded-md">
+            <div className="relative col-span-2 overflow-hidden rounded-md @3xl:my-4">
               <Photo image={lead} className="absolute inset-0" />
               {perk && (
                 <Badge variant="success" className="absolute bottom-3 left-3">
@@ -140,7 +140,7 @@ function CollectionBanner({ title, body, action, images, perk }: CollectionBanne
               )}
             </div>
           )}
-          {side(sides[1], "pt-10")}
+          {side(sides[1], "@3xl:pt-10")}
         </div>
       </div>
     </Banner>
@@ -375,10 +375,10 @@ function SellerBanner({ title, action, image, benefits }: SellerBannerProps) {
   return (
     <Banner aria-label={title} className="bg-surface-default text-fg">
       <div className={cn(THIRDS, "h-full @3xl:min-h-104 @3xl:items-stretch")}>
-        <div className={cn(TWO_THIRDS, "relative min-h-40")}>
+        <div className={cn(TWO_THIRDS, "relative min-h-40 @max-3xl:hidden")}>
           <Photo image={image} className="absolute inset-0" />
         </div>
-        <div className="flex flex-col items-start p-card @3xl:px-8">
+        <div className="flex flex-col items-start p-card @max-3xl:justify-center @3xl:px-8">
           <h2 className={cn(BIG, "text-balance text-32")}>{title}</h2>
           <ul className="mt-4 flex flex-col gap-stack-sm">
             {benefits.map(({ icon, title: name, text }) => (
@@ -388,7 +388,7 @@ function SellerBanner({ title, action, image, benefits }: SellerBannerProps) {
                 </span>
                 <span className="flex flex-col">
                   <span className="type-label">{name}</span>
-                  <span className="type-body-sm text-fg-muted">{text}</span>
+                  <span className="type-body-sm text-fg-muted @max-3xl:hidden">{text}</span>
                 </span>
               </li>
             ))}

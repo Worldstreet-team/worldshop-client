@@ -8,10 +8,10 @@ import type { NavCategory } from '@ws/features/shell/categories';
 import { AccountMenu } from './AccountMenu';
 import { ACCOUNT_PLACES } from './accountPlaces';
 import { categoryIcon } from './categoryIcons';
-import { LocationControl } from './LocationControl';
 import { Logo } from './Logo';
 import { Notifications } from './Notifications';
 import { PreferencesControl } from './PreferencesControl';
+import { sectionImage } from './sectionArt';
 import { HeaderSearch } from './SearchBox';
 import { useSpaLinks } from './useSpaLinks';
 import { t } from '@/shared/i18n';
@@ -52,6 +52,8 @@ export function ShopHeader({ categories, trending }: Props) {
       href,
       icon: <Icon aria-hidden className="size-icon-md" />,
       image: c.photo ? { src: c.photo, alt: '' } : undefined,
+      // the department narrows it, so "Accessories" doesn't also bring car parts
+      tiles: c.sections.map((s) => ({ label: s.name, href: `${href}&q=${encodeURIComponent(s.name)}`, image: sectionImage(s.id, s.image), icon: <Icon aria-hidden className="size-icon-lg text-fg-muted" /> })),
       groups: c.listings.length
         ? [{ title: t('New in {name}', { name: c.name }), href, links: c.listings.map((l) => ({ label: `${l.title} · ${l.price}`, href: l.href })) }]
         : undefined,
@@ -83,8 +85,6 @@ export function ShopHeader({ categories, trending }: Props) {
             />
           </div>
           <Logo />
-          {/* phones have no second bar */}
-          <div className="min-w-0 flex-1 md:hidden"><LocationControl /></div>
           <div className="order-last w-full md:order-none md:flex-1">
             <HeaderSearch trending={trending} />
           </div>
@@ -97,6 +97,12 @@ export function ShopHeader({ categories, trending }: Props) {
           </div>
         </div>
       </header>
+      {/* phones have no category bar, so the region switcher gets this line; it scrolls away */}
+      {showCategories && (
+        <div className="px-gutter md:hidden">
+          <PreferencesControl location compact className="-ms-2" />
+        </div>
+      )}
       {showCategories && items.length > 0 && (
         <div className="hidden border-b border-line-subtle bg-canvas md:block" onClick={onLinkClick}>
           <CategoryNav key={key} items={items} links={SERVICE_LINKS} label={t('Categories')} allHref="/categories" end={<PreferencesControl location />} />

@@ -126,6 +126,11 @@ function Stage({
   );
 }
 
+// on phones the products tuck into the lower corner beside the button, so the banner stays short
+const PHONE_ART = "@max-3xl:pointer-events-none @max-3xl:absolute @max-3xl:end-0 @max-3xl:bottom-0 @max-3xl:h-36 @max-3xl:w-1/2";
+const PHONE_COPY = "@max-3xl:relative @max-3xl:z-1";
+const PHONE_SPLIT = "h-full min-h-72 content-center";
+
 // a name or headline at one size above every figure
 function Lockup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -151,9 +156,10 @@ type DealBannerProps = {
 function DealBanner({ eyebrow, title, figure, body, action, terms, images, tone = "orange" }: DealBannerProps) {
   return (
     <Banner aria-label={title} className={toneClass(tone)}>
-      <div className={FIGURE_SPLIT}>
+      <div className={cn(FIGURE_SPLIT, PHONE_SPLIT)}>
         <Copy
-          className={FIGURE_COPY}
+          className={cn(FIGURE_COPY, PHONE_COPY)}
+          bodyClassName="@max-3xl:hidden"
           eyebrow={eyebrow}
           body={body}
           terms={terms}
@@ -165,7 +171,7 @@ function DealBanner({ eyebrow, title, figure, body, action, terms, images, tone 
         >
           <Action action={action} onTone />
         </Copy>
-        <Stage images={images} className={FIGURE_ART} />
+        <Stage images={images} className={cn(FIGURE_ART, PHONE_ART)} />
       </div>
     </Banner>
   );
@@ -284,18 +290,18 @@ type ShowcaseBannerProps = {
 function ShowcaseBanner({ title, highlight, sticker, action, images, decor, tone = "violet" }: ShowcaseBannerProps) {
   return (
     <Banner aria-label={`${title} ${highlight}`} className={toneClass(tone)}>
-      <div className={FIGURE_SPLIT}>
+      <div className={cn(FIGURE_SPLIT, PHONE_SPLIT)}>
         <Copy
-          className={FIGURE_COPY}
+          className={cn(FIGURE_COPY, PHONE_COPY)}
           heading={
             <Lockup title={title}>
-              <span className={cn(BIG, "mt-2 text-60 leading-none @sm:text-76 @4xl:text-96")}>{highlight}</span>
+              <span className={cn(BIG, "mt-2 text-48 leading-none @lg:text-76 @4xl:text-96")}>{highlight}</span>
             </Lockup>
           }
         >
           <Action action={action} onTone />
         </Copy>
-        <Stage images={images} behind={decor && <Decor shapes={decor} />} className={cn(FIGURE_ART, "order-first @3xl:order-none")}>
+        <Stage images={images} behind={decor && <div className="@max-3xl:hidden"><Decor shapes={decor} /></div>} className={cn(FIGURE_ART, PHONE_ART)}>
           {sticker && (
             <span className="absolute right-6 bottom-6 z-2 -rotate-6 rounded-pill bg-gold-400 px-6 py-3 type-heading-2 text-gold-950 shadow-overlay">
               {sticker}

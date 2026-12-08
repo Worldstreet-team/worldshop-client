@@ -87,7 +87,13 @@ async function departments() {
     while (c?.parentId && byId.get(c.parentId)) c = byId.get(c.parentId);
     return c;
   };
-  const list = tree.filter((c) => !c.parentId && c.isActive !== false).sort((a, b) => a.sortOrder - b.sortOrder).map(toCategory);
+  const live = tree.filter((c) => c.isActive !== false).sort((a, b) => a.sortOrder - b.sortOrder);
+  const list = live
+    .filter((c) => !c.parentId)
+    .map((d) => ({
+      ...toCategory(d),
+      sections: live.filter((c) => c.parentId === d.id).map((c) => ({ id: c.slug, name: c.name, image: c.image || undefined })),
+    }));
   return { list, top };
 }
 

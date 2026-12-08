@@ -45,6 +45,15 @@ function BannerCarousel({
 
   const go = (next: number) => setIndex((next + count) % count);
 
+  const touch = React.useRef<number | null>(null);
+  const swipe = (end: number) => {
+    const moved = touch.current === null ? 0 : end - touch.current;
+    touch.current = null;
+    if (Math.abs(moved) < 40) return;
+    const forward = document.documentElement.dir === "rtl" ? moved > 0 : moved < 0;
+    go(index + (forward ? 1 : -1));
+  };
+
   return (
     <section
       data-slot="banner-carousel"
@@ -54,7 +63,11 @@ function BannerCarousel({
       {...props}
     >
       <div
-        className="grid"
+        className="grid touch-pan-y"
+        onTouchStart={(event) => {
+          touch.current = event.touches[0].clientX;
+        }}
+        onTouchEnd={(event) => swipe(event.changedTouches[0].clientX)}
         aria-live={playing ? "off" : "polite"}
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => setHovered(false)}

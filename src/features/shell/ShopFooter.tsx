@@ -2,7 +2,6 @@ import { ChevronDownIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { ESCROW } from '@ws/lib/copy/escrow';
 import { Logo } from './Logo';
-import { PreferencesControl } from './PreferencesControl';
 import { t } from '@/shared/i18n';
 
 /* Four columns on desktop; on phones each is a <details>, one open at a time. */
@@ -90,7 +89,6 @@ export function ShopFooter() {
       </div>
       <div className="flex flex-col gap-stack-sm md:flex-row md:justify-between">
         <p className="type-caption text-fg-muted">© {new Date().getFullYear()} WorldStore. {t('Sellers price in naira. Other currencies are estimates at today’s rate.')}</p>
-        <PreferencesControl className="self-start md:hidden" />
         <ul className="flex flex-wrap gap-x-stack-md gap-y-stack-xs">
           {LEGAL.map((l) => <li key={l.href}><Link to={l.href} className={LINK}>{l.label}</Link></li>)}
         </ul>

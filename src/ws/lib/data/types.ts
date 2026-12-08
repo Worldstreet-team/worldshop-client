@@ -14,6 +14,8 @@ export type CategoryId = string;
 
 export type Category = {
   id: CategoryId;
+  /** One level inside a department, for the category menus. */
+  sections?: readonly { id: string; name: string; image?: string }[];
   /** The admin-uploaded picture, when there is one. */
   image?: string;
   name: string;

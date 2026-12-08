@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { CategoryNavItem, CategoryNavLink } from "@/components/patterns/category-nav-01/category-nav";
+import { artClass } from "@/components/patterns/category-nav-01/art-class";
+import { TileArt } from "@/components/patterns/category-nav-01/tile-art";
 import { cn } from "@/lib/utils";
 import { t } from '@/shared/i18n';
 
@@ -59,7 +61,7 @@ function CategoryDrawer({
   };
 
   const opener = (item: CategoryNavItem, className: string, children: React.ReactNode) =>
-    item.groups?.length ? (
+    item.groups?.length || item.tiles?.length ? (
       <button
         ref={(el) => {
           if (el) rows.current.set(item.label, el);
@@ -126,12 +128,24 @@ function CategoryDrawer({
           {active ? (
             <div className="flex flex-col gap-stack-md pb-stack-lg transition-[opacity,translate] duration-standard ease-standard starting:translate-x-4 starting:opacity-0 motion-reduce:transition-none">
               {active.image && (
-                <img src={active.image.src} alt="" className="h-32 w-full object-cover" />
+                <img src={active.image.src} alt="" className={cn("h-32 w-full", artClass(active.image.src))} />
               )}
               <a href={active.href} className={cn(ROW, "mx-stack-xs h-control-lg w-auto type-label text-brand-text")}>
                 {t("All {name}", { name: active.label })}
                 <Chevron />
               </a>
+              {Boolean(active.tiles?.length) && (
+                <ul className="grid grid-cols-3 gap-stack-xs px-stack-sm">
+                  {active.tiles?.map((tile) => (
+                    <li key={tile.href} className="min-w-0">
+                      <a href={tile.href} className="flex flex-col gap-stack-xs rounded-card type-body-sm text-fg">
+                        <TileArt tile={tile} />
+                        {tile.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
               {active.groups?.map((group) => {
                 const all = expanded.has(group.title);
                 const shown = all ? group.links : group.links.slice(0, FIRST);
@@ -179,7 +193,7 @@ function CategoryDrawer({
                       "py-1 type-body",
                       <>
                         {item.image && (
-                          <img src={item.image.src} alt="" loading="lazy" className="size-16 shrink-0 rounded-control object-cover" />
+                          <img src={item.image.src} alt="" loading="lazy" className={cn("size-16 shrink-0 rounded-control", artClass(item.image.src))} />
                         )}
                         {item.label}
                       </>,

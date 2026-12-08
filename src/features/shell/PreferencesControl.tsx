@@ -3,13 +3,16 @@ import { CURRENCIES, LANGUAGES, currency, language, savePreferences, t, type Lan
 import { useLocationChoice } from './useLocationChoice';
 
 /** Language and display currency, and with `location` where results come from. */
-export function PreferencesControl({ location, className }: { location?: boolean; className?: string }) {
+export function PreferencesControl({ location, compact, className }: { location?: boolean; compact?: boolean; className?: string }) {
   const choice = useLocationChoice();
   const place = location ? choice : null;
 
   return (
     <RegionSwitcher
       experience="website"
+      // compact: bare text with no pill, starting at the page's edge
+      trigger={compact ? 'bar' : 'pill'}
+      align={compact ? 'start' : 'end'}
       className={className}
       sections={place ? ['location', 'language', 'currency'] : ['language', 'currency']}
       location={place?.value}
