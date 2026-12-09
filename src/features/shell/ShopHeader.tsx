@@ -10,6 +10,7 @@ import { ACCOUNT_PLACES } from './accountPlaces';
 import { categoryIcon } from './categoryIcons';
 import { PlatformSwitcher } from '@/platform-nav/nav/platform-switcher';
 import { Notifications } from './Notifications';
+import { PlatformDots } from './platform-dots';
 import { PreferencesControl } from './PreferencesControl';
 import { sectionImage } from './sectionArt';
 import { HeaderSearch } from './SearchBox';
@@ -89,10 +90,12 @@ export function ShopHeader({ categories, trending }: Props) {
             <HeaderSearch trending={trending} />
           </div>
           <div className="ml-auto flex items-center gap-1">
-            <Button asChild variant="ghost" size="icon-lg">
+            {/* phones keep the bar on one line: Saved is also in the account menu */}
+            <Button asChild variant="ghost" size="icon-lg" className="max-sm:hidden">
               <Link to="/saved" aria-label={t('Watchlist')}><HeartIcon className="size-icon-md" data-filled={pathname === '/saved'} /></Link>
             </Button>
             <Notifications className="max-md:hidden" />
+            <PlatformDots />
             <AccountMenu />
           </div>
         </div>

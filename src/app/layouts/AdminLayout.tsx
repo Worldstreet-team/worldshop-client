@@ -5,6 +5,7 @@ import {
 } from '@worldstreet/icons';
 import { useAdminAuthStore } from '@/features/auth/store/adminAuthStore';
 import { PlatformSwitcher } from '@/platform-nav/nav/platform-switcher';
+import { PlatformDots } from '@/features/shell/platform-dots';
 import { Toasts } from '@/components/app/toasts';
 import { Spinner } from '@/components/app/spinner';
 import { Button } from '@/components/ui/button';
@@ -126,6 +127,7 @@ export default function AdminLayout() {
           </div>
 
           <div className="flex shrink-0 items-center gap-stack-sm">
+            <PlatformDots />
             <span className="hidden type-caption text-fg-muted sm:inline">
               {admin?.firstName} {admin?.lastName}
             </span>

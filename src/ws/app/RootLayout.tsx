@@ -8,6 +8,7 @@ import { AlertsWatcher } from "@ws/features/alerts/AlertsWatcher";
 import { ClerkSession } from "@ws/features/auth/ClerkSession";
 import { SignInSheet } from "@ws/features/auth/SignInSheet";
 import { CompareTray } from "@ws/features/compare/CompareTray";
+import { useCanonical } from "@/app/useCanonical";
 import { ShopFooter } from "@/features/shell/ShopFooter";
 import { ShopDock } from "@/features/shell/ShopDock";
 import { ShopHeader } from "@/features/shell/ShopHeader";
@@ -34,6 +35,7 @@ function RuntimeBridge() {
 }
 
 export default function RootLayout() {
+  useCanonical();
   const { data } = useQuery({
     queryKey: ["ws-shell"],
     queryFn: async () => {

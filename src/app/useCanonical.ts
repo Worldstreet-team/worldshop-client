@@ -17,6 +17,7 @@ export function useCanonical() {
       link.rel = 'canonical';
       document.head.appendChild(link);
     }
-    link.href = `${window.location.origin}${pathname}`;
+    // always the live host, so a staging or preview copy never claims to be the original
+    link.href = `https://shop.worldstreetgold.com${pathname}`;
   }, [pathname]);
 }

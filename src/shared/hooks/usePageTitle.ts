@@ -10,9 +10,9 @@ const SITE = 'WorldStore';
  */
 export function usePageTitle(title?: string | null) {
   useEffect(() => {
-    document.title = title ? `${title} · ${SITE}` : `${SITE} — Buy & sell across Nigeria`;
+    document.title = title ? `${title} · ${SITE}` : `${SITE}: Buy and sell across Nigeria`;
     return () => {
-      document.title = `${SITE} — Buy & sell across Nigeria`;
+      document.title = `${SITE}: Buy and sell across Nigeria`;
     };
   }, [title]);
 }

@@ -7,6 +7,7 @@ import {
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { Spinner } from '@/components/app/spinner';
 import { PlatformSwitcher } from '@/platform-nav/nav/platform-switcher';
+import { PlatformDots } from '@/features/shell/platform-dots';
 import { Toasts } from '@/components/app/toasts';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -119,6 +120,7 @@ export default function MallLayout() {
             <p className="truncate type-heading-4">Mall Portal</p>
           </div>
           <div className="flex shrink-0 items-center gap-stack-sm">
+            <PlatformDots />
             <span className="hidden type-caption text-fg-muted sm:inline">{user?.firstName} {user?.lastName}</span>
             <Button variant="secondary" size="sm" onClick={handleLogout}>
               <LogoutIcon aria-hidden />
