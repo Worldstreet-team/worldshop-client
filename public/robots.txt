@@ -1,0 +1,12 @@
+User-agent: *
+Disallow: /account
+Disallow: /admin
+Disallow: /auth
+Disallow: /inbox
+Disallow: /mall/
+Disallow: /offers
+Disallow: /saved
+Disallow: /sell/
+Disallow: /vendor/
+
+Sitemap: https://shop.worldstreetgold.com/sitemap.xml

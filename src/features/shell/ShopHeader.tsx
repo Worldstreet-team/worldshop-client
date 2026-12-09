@@ -85,7 +85,8 @@ export function ShopHeader({ categories, trending }: Props) {
               trigger={<Button type="button" variant="ghost" size="icon-lg" aria-label={t('Menu')}><MenuIcon /></Button>}
             />
           </div>
-          <PlatformSwitcher variant="bar" current="shop" name="WorldStore" homeHref="/" />
+          {/* under 380px the name gives way so the dots and the account stay on the bar; the mark and its label remain */}
+          <PlatformSwitcher variant="bar" current="shop" name="WorldStore" homeHref="/" className="max-[379px]:[&_.wsn-trigger-text]:hidden" />
           <div className="order-last w-full md:order-none md:flex-1">
             <HeaderSearch trending={trending} />
           </div>

@@ -31,7 +31,9 @@ export type PageModule = {
 
 type Outcome = { kind: "page"; node: ReactNode; title: string | null } | { kind: "missing" } | { kind: "redirect"; url: string };
 
-const SITE = "WorldStore Marketplace";
+// same suffix and home title as usePageTitle and index.html
+const SITE = "WorldStore";
+const HOME_TITLE = "WorldStore: Buy and sell across Nigeria";
 
 function titleOf(meta: Metadata | undefined): string | null {
   const t = meta?.title;
@@ -91,7 +93,7 @@ export function asPage(mod: PageModule, { id, params: mapParams, loading = null,
 
     const outcome = query.data;
     useEffect(() => {
-      if (outcome?.kind === "page") document.title = outcome.title ?? SITE;
+      if (outcome?.kind === "page") document.title = outcome.title ?? HOME_TITLE;
       if (outcome?.kind === "missing") document.title = `Not found · ${SITE}`;
     }, [outcome]);
 

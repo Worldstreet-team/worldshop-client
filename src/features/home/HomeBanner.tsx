@@ -42,6 +42,7 @@ function banners(listings: readonly ListingWithSeller[]) {
         body={t('Sellers who have lowered their prices.')}
         action={{ label: t('See deals'), href: '/search?sort=discount' }}
         images={[art('cut-headphones'), art('cut-watch'), art('cut-controller')]}
+        tone="sunny"
       />
     ),
     <PhotoBanner
@@ -59,6 +60,7 @@ function banners(listings: readonly ListingWithSeller[]) {
         action={electronics}
         images={[art('cut-controller'), art('cut-handheld'), art('cut-pocket')]}
         decor={['star', 'spark', 'coin', 'plus', 'spark']}
+        tone="ink"
       />
     ),
     <CollectionBanner

@@ -82,3 +82,56 @@
     height: var(--radix-accordion-content-height);}
   to {
     height: 0;}}}
+/* WorldStore palette (Owen, 9 Dec 2026): white first, the mark's yellow second, black as the accent.
+   Overrides the foundation's semantic tokens only, so every component follows. Neutrals are achromatic
+   because the foundation's zinc ramp leans lavender, and `neutral-*` there is an alias of zinc, so the
+   greys are literal. Yellow never carries text on white: text, links, focus rings and selection are black.
+   Light only, like the app. */
+:root,
+.light {
+  --ws-bg-canvas: #ffffff;
+  --ws-bg-subtle: #fafafa;
+  --ws-surface-default: #f7f7f7;
+  --ws-surface-hover: #f2f2f2;
+  --ws-surface-elevated: #ffffff;
+  --ws-surface-strong: #e5e5e5;
+  --ws-text-primary: #0a0a0a;
+  --ws-text-secondary: #404040;
+  --ws-text-muted: #525252; /* 7.4:1 on the darkest surface it sits on */
+  --ws-text-disabled: #a3a3a3;
+  --ws-border-subtle: #f0f0f0;
+  --ws-border-default: #e5e5e5;
+  --ws-border-control: #737373;
+  /* the yellow of the WorldStore mark (public/worldstore-mark.svg) and the switcher's shop colour;
+     black on it is 14:1. The foundation's gold-500 (#EAB308) reads mustard next to the mark. */
+  --ws-brand-solid: #ffd332;
+  --ws-brand-solid-hover: #f5c400;
+  --ws-brand-on-solid: #0a0a0a;
+  --ws-brand-text: #0a0a0a;
+  --ws-brand-bg-subtle: var(--color-gold-100); /* selected rows and nav items: gold-50 barely showed on white */
+  --ws-brand-border: #0a0a0a;
+  --ws-inverse-solid: #0a0a0a;
+  --ws-inverse-solid-hover: #262626;
+  --ws-inverse-on-solid: #ffffff;
+  --ws-scrim: color-mix(in srgb, #0a0a0a 40%, transparent);
+  --ws-focus-ring: #0a0a0a;
+  /* info was blue: it becomes a yellow tint with black text ("Best offer", tips, notices) */
+  --ws-info-default: #0a0a0a;
+  --ws-info-text: #0a0a0a;
+  --ws-info-bg-subtle: var(--color-gold-100);
+  --ws-info-bg-hover: var(--color-gold-200);
+  --ws-info-border: var(--color-gold-300);
+  --ws-info-solid: #0a0a0a;
+  --ws-info-on-solid: #ffffff;
+}
+
+/* links inside sentences and detail lists are black now, so they keep an underline in the brand yellow */
+:is(p, dd, td) a.text-brand-text {
+  text-decoration-line: underline;
+  text-decoration-color: var(--ws-brand-solid-hover);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+:is(p, dd, td) a.text-brand-text:hover {
+  text-decoration-color: currentColor;
+}
