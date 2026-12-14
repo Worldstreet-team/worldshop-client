@@ -210,6 +210,7 @@ export default function HomePage() {
         title={t('Services and other listings')}
         subtitle={t('Repairs, events, lessons and more from local providers')}
         seeAll={{ href: '/search?cat=services', srLabel: t('services') }}
+        carousel
       >
         <FeedBody
           feed={feeds.services}

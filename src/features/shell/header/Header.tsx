@@ -51,16 +51,15 @@ export function Header({ categories, trending }: Props) {
         <header
           ref={bar}
           data-slot="shop-header"
-          data-tone="ink"
           data-compact={compact}
-          className="pointer-events-auto"
+          className="pointer-events-auto bg-canvas text-fg"
           onClick={onLinkClick}
         >
           <div data-header-row="top" className="mx-auto flex max-w-page flex-wrap items-center gap-x-stack-xs gap-y-stack-xs px-gutter md:flex-nowrap md:gap-x-stack-sm lg:gap-x-stack-md">
             <MobileDrawer categories={categories} className="md:hidden" />
             <PlatformSwitcher variant="bar" current="shop" name="WorldStore" homeHref="/" className="max-[379px]:[&_.wsn-trigger-text]:hidden" />
             <LocationSelector className="max-md:hidden" />
-            <div className="order-last w-full md:order-none md:flex-1">
+            <div className="order-last w-full md:order-0 md:flex-1">
               <SearchBar trending={trending} />
             </div>
             <div className="ms-auto flex items-center gap-stack-xs">

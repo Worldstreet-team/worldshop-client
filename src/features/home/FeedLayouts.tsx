@@ -13,12 +13,13 @@ import type { FeedState } from './useHomeData';
 type CardOptions = Pick<Parameters<typeof ListingCard>[0], 'emphasis' | 'showDistance' | 'anchor'>;
 
 const CAROUSEL_BASIS = {
-  four: 'basis-[72%] sm:basis-[44%] md:basis-1/3 lg:basis-1/4',
-  five: 'basis-[60%] sm:basis-[38%] md:basis-1/4 lg:basis-1/5',
-  six: 'basis-[44%] sm:basis-[30%] md:basis-1/5 lg:basis-1/6',
+  four: 'basis-1/2 md:basis-1/3 lg:basis-1/4',
+  five: 'basis-1/2 md:basis-1/4 lg:basis-1/5',
+  six: 'basis-1/2 md:basis-1/5 lg:basis-1/6',
 } as const;
 
 const GRID_COLUMNS = 'grid grid-cols-2 gap-x-stack-grid gap-y-stack-lg md:grid-cols-3 lg:grid-cols-4';
+const PHONE_PAIRS = 'grid grid-cols-2 gap-x-stack-grid gap-y-stack-lg md:hidden';
 
 export function FeedBody({ feed, loading, empty, children }: { feed: FeedState; loading: ReactNode; empty: ReactNode; children: (listings: ListingWithSeller[]) => ReactNode }) {
   if (feed.status === 'pending') {
@@ -101,57 +102,82 @@ export function ListingGrid({ listings, pageSize, ...card }: { listings: readonl
 
 export function TrendingSkeleton() {
   return (
-    <div className="grid gap-stack-lg lg:grid-cols-12">
-      <div className="lg:col-span-4"><ListingCardSkeleton /></div>
-      <div className="grid gap-stack-md sm:grid-cols-2 lg:col-span-8">
-        {Array.from({ length: 6 }, (_, i) => <ListingCardSkeleton key={i} layout="row" />)}
+    <>
+      <div className={PHONE_PAIRS}>
+        {Array.from({ length: 4 }, (_, i) => <ListingCardSkeleton key={i} />)}
       </div>
-    </div>
+      <div className="grid gap-stack-lg max-md:hidden lg:grid-cols-12">
+        <div className="lg:col-span-4"><ListingCardSkeleton /></div>
+        <div className="grid gap-stack-md sm:grid-cols-2 lg:col-span-8">
+          {Array.from({ length: 6 }, (_, i) => <ListingCardSkeleton key={i} layout="row" />)}
+        </div>
+      </div>
+    </>
   );
 }
 
 export function TrendingBoard({ listings, anchor }: { listings: readonly ListingWithSeller[]; anchor: Anchor }) {
   const [lead, ...rest] = listings;
+  const pairs = listings.slice(0, listings.length > 1 ? listings.length - (listings.length % 2) : 1);
   return (
-    <div className="grid gap-stack-lg lg:grid-cols-12">
-      <div className="lg:col-span-4">
-        <ListingCard listing={lead} anchor={anchor} rank={1} />
-      </div>
-      <ol start={2} className="grid content-start gap-stack-md sm:grid-cols-2 lg:col-span-8">
-        {rest.map((listing, i) => (
+    <>
+      <ol className={PHONE_PAIRS}>
+        {pairs.map((listing, i) => (
           <li key={listing.id} className="min-w-0">
-            <ListingCard listing={listing} anchor={anchor} layout="row" rank={i + 2} />
+            <ListingCard listing={listing} anchor={anchor} rank={i + 1} />
           </li>
         ))}
       </ol>
-    </div>
+      <div className="grid gap-stack-lg max-md:hidden lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <ListingCard listing={lead} anchor={anchor} rank={1} />
+        </div>
+        <ol start={2} className="grid content-start gap-stack-md sm:grid-cols-2 lg:col-span-8">
+          {rest.map((listing, i) => (
+            <li key={listing.id} className="min-w-0">
+              <ListingCard listing={listing} anchor={anchor} layout="row" rank={i + 2} />
+            </li>
+          ))}
+        </ol>
+      </div>
+    </>
   );
 }
 
 export function ServiceSkeleton() {
   return (
-    <div className="grid gap-stack-grid md:grid-cols-2 lg:grid-cols-3">
-      {Array.from({ length: 3 }, (_, i) => (
-        <div key={i} className="rounded-card bg-surface-default p-card-sm">
-          <ListingCardSkeleton layout="row" />
-        </div>
-      ))}
-    </div>
+    <>
+      <div className={PHONE_PAIRS}>
+        {Array.from({ length: 2 }, (_, i) => <ListingCardSkeleton key={i} />)}
+      </div>
+      <div className="grid gap-stack-grid max-md:hidden md:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 3 }, (_, i) => (
+          <div key={i} className="rounded-card bg-surface-default p-card-sm">
+            <ListingCardSkeleton layout="row" />
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 
 export function ServiceList({ listings, anchor }: { listings: readonly ListingWithSeller[]; anchor: Anchor }) {
   return (
-    <ul className="grid gap-stack-grid md:grid-cols-2 lg:grid-cols-3">
+    <CarouselContent>
       {listings.map((listing) => (
-        <li key={listing.id} className="relative flex min-w-0 flex-col gap-stack-sm rounded-card bg-surface-default p-card-sm transition-colors duration-standard hover:bg-surface-hover motion-reduce:transition-none">
-          <ListingCard listing={listing} anchor={anchor} layout="row" showDescription />
-          <span aria-hidden className="flex items-center gap-icon-gap self-end type-label text-fg">
-            {t('View details')}
-            <ArrowRightIcon className="size-glyph-sm rtl:-scale-x-100" />
-          </span>
-        </li>
+        <CarouselItem key={listing.id} className="basis-1/2 lg:basis-1/3">
+          <div className="md:hidden">
+            <ListingCard listing={listing} anchor={anchor} />
+          </div>
+          <div className="relative flex h-full min-w-0 flex-col gap-stack-sm rounded-card bg-surface-default p-card-sm transition-colors duration-standard hover:bg-surface-hover motion-reduce:transition-none max-md:hidden">
+            <ListingCard listing={listing} anchor={anchor} layout="row" showDescription />
+            <span aria-hidden className="mt-auto flex items-center gap-icon-gap self-end type-label text-fg">
+              {t('View details')}
+              <ArrowRightIcon className="size-glyph-sm rtl:-scale-x-100" />
+            </span>
+          </div>
+        </CarouselItem>
       ))}
-    </ul>
+    </CarouselContent>
   );
 }

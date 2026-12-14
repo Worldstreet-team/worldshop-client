@@ -1,0 +1,8 @@
+svg[focusable="false"]:not([data-filled="true"]) > path[opacity]:not([stroke]):has(~ path[stroke]) {
+  fill: none;
+  opacity: 1;
+  stroke: var(--ws-icon-from, currentColor);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

@@ -7,7 +7,7 @@ import { t } from '@/shared/i18n';
 import type { FeaturedSeller } from '@ws/lib/home';
 import { HomeSection, SectionMessage } from './HomeSection';
 
-const BASIS = 'basis-[62%] sm:basis-[40%] md:basis-1/3 xl:basis-1/4';
+const BASIS = 'basis-1/2 md:basis-1/3 xl:basis-1/4';
 
 type Props = { status: 'pending' | 'error' | 'success'; sellers: readonly FeaturedSeller[]; retry: () => void };
 
