@@ -1,4 +1,4 @@
-# Header redesign: yellow and black (14 Dec 2026)
+# Header redesign: yellow and white (14 Dec 2026)
 
 The marketplace header, navigation and search, rebuilt as small components in
 `src/features/shell/header/`, with the palette in `src/theme/worldstore-header.css`.
@@ -24,22 +24,13 @@ The marketplace header, navigation and search, rebuilt as small components in
 
 ## Design decisions
 
-- **Black header, yellow accents, built from tokens.** The design system's `data-tone="brand"`
-  makes a gold bar; this adds `data-tone="ink"` the same way: inside the bar it re-points the
-  semantic tokens (`--ws-text-primary` → white, `--ws-brand-text` → yellow, the hover surfaces
-  → dark greys, the focus ring → yellow). Components keep using `text-fg`, `bg-brand-solid` and
-  the rest, with no colour of their own. The search field and the mega-menu panel are "light
-  islands" that return to the page's colours.
-- **Exact brand values.** Yellow `#FFD332` (the WorldStore mark, already `--ws-brand-solid`),
-  hover `#F5C400`, black `#0A0A0A`, a raised black `#171717` for the second row, grey
-  `#A3A3A3` for secondary text on black, and a soft tint `#FFF6D1`. These replace the
-  brief's examples (`#FFC107`, `#111111`, …).
-- **Contrast.** White on black 19.8:1 (labels, icons); grey on black 8.0:1 (secondary text);
-  grey on the hover surface 6.0:1; yellow on black 13.9:1 (accents, active icons, underline,
-  pin); black on yellow 14.0:1 (search button, badges, selected rows). The lowest
-  is grey on the hover surface, 6.0:1. Yellow never carries text or icons on white: on the white
-  popovers, menus and the drawer a selected row is a yellow fill with black text, and icons
-  stay black. The only yellow text is on black (13.9:1).
+- **Light header, yellow accents (changed later on 14 Dec 2026).** The bar began the day black
+  with yellow accents (`data-tone="ink"`). The owner then asked for fewer dark colours, so it is
+  now white (`bg-canvas`) with dark text under the yellow strip, as in the homepage reference.
+  Yellow is kept for fills with black text on them (strip, search button, Sell button, count
+  badges); it never carries text or icons on white. The same pass lightened the page: the hero's
+  photo slide has a pale side, the international banner is a grey card, discount badges are red,
+  and seller cards use the grey button.
 - **Icons.** `@worldstreet/icons` throughout, not Lucide: the design system allows only that
   set (`AGENTS.md`), and it is already consistent in stroke and size. Sizes are the system's
   `size-icon-*` roles.

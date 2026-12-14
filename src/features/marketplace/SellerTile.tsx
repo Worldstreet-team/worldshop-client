@@ -33,10 +33,12 @@ export function SellerTile({ seller, listings }: { seller: SellerProfile; listin
         {seller.rating.count > 0 ? (
           <p className="flex items-center gap-1 type-body-sm tabular-nums">
             <StarIcon aria-hidden data-filled className="size-glyph-sm shrink-0 text-brand-solid" />
-            <span className="sr-only">{t('Rated')} </span>
-            <span className="font-semibold text-fg">{seller.rating.average.toFixed(1)}</span>
-            <span className="sr-only"> {t('out of 5')}</span>
-            <span className="text-fg-muted">({tn(seller.rating.count, '{n} review', '{n} reviews', { n: formatCount(seller.rating.count) })})</span>
+            <span>
+              <span className="sr-only">{t('Rated')} </span>
+              <span className="font-semibold text-fg">{seller.rating.average.toFixed(1)}</span>
+              <span className="sr-only"> {t('out of 5')}, {tn(seller.rating.count, '{n} review', '{n} reviews', { n: formatCount(seller.rating.count) })}</span>
+              <span aria-hidden className="text-fg-muted"> ({formatCount(seller.rating.count)})</span>
+            </span>
           </p>
         ) : (
           <p className="type-caption text-fg-muted">{t('No reviews yet')}</p>
@@ -48,11 +50,11 @@ export function SellerTile({ seller, listings }: { seller: SellerProfile; listin
         <p className="type-caption text-fg-muted">{tn(listings, '{n} listing', '{n} listings', { n: formatCount(listings) })}</p>
         {seller.top_rated && <Badge variant="warning" className="mt-1">{t('Top rated')}</Badge>}
       </div>
-      <Button asChild variant="inverse" size="sm" className="relative z-1 mt-auto w-full">
+      <Button asChild variant="secondary" size="sm" className="relative z-1 mt-auto w-full max-sm:px-2">
         <Link to={href}>
           {t('View profile')}
           <span className="sr-only">: {seller.shop_name}</span>
-          <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />
+          <ArrowRightIcon aria-hidden className="max-sm:hidden rtl:-scale-x-100" />
         </Link>
       </Button>
     </article>

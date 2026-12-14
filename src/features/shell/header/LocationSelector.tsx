@@ -128,7 +128,7 @@ export function LocationSelector({ variant = 'bar', className }: { variant?: 'ba
             className,
           )}
         >
-          <MapPinIcon aria-hidden data-filled className="size-icon-md shrink-0 text-brand-text" />
+          <MapPinIcon aria-hidden className="size-icon-md shrink-0 text-brand-text" />
           {variant === 'bar' ? (
             <span className="flex min-w-0 flex-col leading-none max-lg:sr-only">
               <span className="type-caption text-fg-muted">{t('Shopping near')}</span>

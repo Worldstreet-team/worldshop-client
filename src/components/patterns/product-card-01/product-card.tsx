@@ -208,6 +208,8 @@ type ProductCardProps = Omit<React.ComponentProps<"article">, "title"> & {
   priceText?: string;
   // quieter words after the price, for example "to ₦890,000" or "per month"
   priceNote?: string;
+  // keeps the title and the price on one line each, so cards in a row end up the same height
+  singleLine?: boolean;
   // marks on the photo's top left, for example "Top rated" and the verified tick
   // a line above the title, for example the condition and offer chips
   eyebrow?: React.ReactNode;
@@ -245,6 +247,7 @@ function ProductCard({
   price,
   priceText,
   priceNote,
+  singleLine = false,
   photoBadge,
   eyebrow,
   photoAction,
@@ -355,7 +358,7 @@ function ProductCard({
 
         <div className={cn("flex min-w-0 flex-1 flex-col gap-2", slots.details, surface && "p-card-sm")}>
           {eyebrow}
-          <h3 className={"line-clamp-2 type-body text-fg"}>
+          <h3 className={cn("type-body text-fg", singleLine ? "truncate" : "line-clamp-2")}>
             {href ? (
               <a href={href} className="after:absolute after:inset-0">
                 {title}
@@ -365,9 +368,9 @@ function ProductCard({
             )}
           </h3>
 
-          <p className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-16 font-semibold text-brand-text tabular-nums">{priceText ?? money.format(price)}</span>
-            {priceNote && <span className="type-body-sm text-fg-secondary">{priceNote}</span>}
+          <p className={cn("flex items-baseline gap-x-2", singleLine ? "min-w-0" : "flex-wrap")}>
+            <span className={cn("text-16 font-semibold text-brand-text tabular-nums", singleLine && "truncate")}>{priceText ?? money.format(price)}</span>
+            {priceNote && <span className={cn("type-body-sm text-fg-secondary", singleLine && "truncate")}>{priceNote}</span>}
             {discount > 0 && (
               <s className={cn("type-caption text-fg-muted tabular-nums", slots.extras)}>
                 <span className="sr-only">{t("Original price")} </span>

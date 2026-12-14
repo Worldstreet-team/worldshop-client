@@ -75,20 +75,32 @@ type PhotoBannerProps = {
   body?: string;
   action: BannerAction;
   image: BannerImage;
+  scheme?: "dark" | "light";
 };
 
-// one big moment, such as joining or a season: the photo sells it, the words stay on a dark side
-function PhotoBanner({ eyebrow, title, body, action, image }: PhotoBannerProps) {
+function PhotoBanner({ eyebrow, title, body, action, image, scheme = "dark" }: PhotoBannerProps) {
+  const light = scheme === "light";
   return (
-    <Banner aria-label={title} className={toneClass("ink")}>
-      <Photo image={image} className="absolute inset-y-0 end-0 -z-1 @3xl:w-2/3" />
+    <Banner aria-label={title} className={light ? "bg-surface-default text-fg [--banner-fill:var(--ws-brand-on-solid)] [--banner-ink:var(--ws-brand-solid)]" : toneClass("ink")}>
+      <Photo image={image} className="absolute inset-y-0 inset-end-0 -z-1 @3xl:w-2/3" />
       <div
         aria-hidden
-        className="absolute inset-0 -z-1 bg-linear-to-t from-zinc-950 via-zinc-950/70 to-zinc-950/10 @3xl:bg-linear-to-r @3xl:rtl:bg-linear-to-l @3xl:from-zinc-950 @3xl:from-33% @3xl:via-zinc-950/50 @3xl:to-transparent"
+        className={cn(
+          "absolute inset-0 -z-1 bg-linear-to-t @3xl:bg-linear-to-r @3xl:from-33% @3xl:to-transparent @3xl:rtl:bg-linear-to-l",
+          light
+            ? "from-surface-default via-surface-default/85 to-surface-default/10 @3xl:from-surface-default @3xl:via-surface-default/70"
+            : "from-zinc-950 via-zinc-950/70 to-zinc-950/10 @3xl:from-zinc-950 @3xl:via-zinc-950/50",
+        )}
       />
       <div className="flex h-full min-h-72 items-end p-card @3xl:min-h-104 @3xl:items-center @3xl:py-8 @3xl:ps-10">
         <Copy className="@3xl:w-1/2 @5xl:w-2/5" eyebrow={eyebrow} heading={<h2 className={cn(HEADLINE, "@5xl:text-60")}>{title}</h2>} body={body}>
-          <Action action={action} onTone />
+          {light ? (
+            <Button asChild size="lg">
+              <a href={action.href}>{action.label}</a>
+            </Button>
+          ) : (
+            <Action action={action} onTone />
+          )}
         </Copy>
       </div>
     </Banner>
@@ -294,7 +306,7 @@ function SpotlightBanner({
             {state === "failed" ? "It was not added to your cart. Try again." : ""}
           </p>
         </div>
-        <div className={cn(TWO_THIRDS, "relative order-first min-h-64 @3xl:order-none")}>
+        <div className={cn(TWO_THIRDS, "relative order-first min-h-64 @3xl:order-0")}>
           <Photo image={image} className="absolute inset-0" />
         </div>
       </div>
@@ -305,11 +317,9 @@ function SpotlightBanner({
 type CategoryBannerProps = {
   title: string;
   action?: BannerAction;
-  // the first is featured large, the next three are listed beside it
   categories: { label: string; note?: string; href: string; image: BannerImage }[];
 };
 
-// wayfinding at the top of a store: pick where to go, not what to buy
 function CategoryBanner({ title, action, categories }: CategoryBannerProps) {
   const [lead, ...others] = categories;
 

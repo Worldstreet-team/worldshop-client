@@ -12,11 +12,11 @@ import { APP_LINKS, hasApp } from './appLinks';
 
 export function InternationalBanner({ countries }: { countries: readonly string[] }) {
   return (
-    <section data-tone="ink" aria-labelledby="home-global-banner" className="relative isolate overflow-hidden rounded-card">
-      <EarthIcon aria-hidden className="absolute -end-10 -top-10 -z-1 size-72 text-surface-hover" />
+    <section aria-labelledby="home-global-banner" className="relative isolate overflow-hidden rounded-card bg-surface-default">
+      <EarthIcon aria-hidden className="absolute inset-end-10 -top-10 -z-1 size-72 text-surface-strong" />
       <div className="flex flex-col gap-stack-md p-card lg:flex-row lg:items-center lg:justify-between">
         <div className="flex max-w-xl flex-col gap-stack-sm">
-          <p className="type-overline text-brand-text">{t('International marketplace')}</p>
+          <p className="type-overline text-fg-muted">{t('International marketplace')}</p>
           <h2 id="home-global-banner" className="type-heading-1">{t('Shop the world from where you are')}</h2>
           <p className="type-body text-fg-secondary">
             {t('Discover listings from sellers in other countries. Every price is shown in {currency}, next to what the seller asked.', { currency })}
@@ -24,7 +24,7 @@ export function InternationalBanner({ countries }: { countries: readonly string[
           {countries.length > 0 && (
             <ul aria-label={t('Countries with listings')} className="flex flex-wrap gap-stack-xs pt-stack-xs">
               {countries.slice(0, 6).map((code) => (
-                <li key={code} className="flex h-control-sm items-center gap-icon-gap rounded-pill bg-surface-hover px-3 type-label-sm text-fg">
+                <li key={code} className="flex h-control-sm items-center gap-icon-gap rounded-pill bg-canvas px-3 type-label-sm text-fg">
                   <CountryFlag code={code} />
                   {countryName(code)}
                 </li>
@@ -48,7 +48,7 @@ const SELL_POINTS = [t('List products or services in minutes'), t('Reach buyers 
 export function SellBanner({ className }: { className?: string }) {
   return (
     <section aria-labelledby="home-sell-banner" className={cn('relative isolate flex flex-col justify-between gap-stack-md overflow-hidden rounded-card bg-brand-solid p-card-sm text-brand-on-solid md:p-card', className)}>
-      <StoreIcon aria-hidden className="absolute -end-6 -bottom-6 -z-1 size-40 text-brand-solid-hover" />
+      <StoreIcon aria-hidden className="absolute -inset-e-6 -bottom-6 -z-1 size-40 text-brand-solid-hover" />
       <div className="flex flex-col gap-stack-sm">
         <p className="type-overline">{t('For individuals and businesses')}</p>
         <h2 id="home-sell-banner" className="type-heading-1">{t('Start selling on WorldStore')}</h2>
@@ -81,10 +81,10 @@ function StoreButton({ href, icon, store }: { href?: string; icon: ReactNode; st
       </span>
     </>
   );
-  const classes = 'flex h-control-xl items-center gap-stack-sm rounded-control bg-inverse-solid px-control-x text-inverse-on-solid [&_svg]:size-icon-md';
+  const classes = 'flex h-control-xl items-center gap-stack-sm rounded-control bg-surface-hover px-control-x text-fg [&_svg]:size-icon-md';
   if (!href) return <span aria-disabled className={cn(classes, 'opacity-dim')}>{body}</span>;
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={cn(classes, 'transition-colors duration-fast hover:bg-inverse-solid-hover motion-reduce:transition-none')}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={cn(classes, 'transition-colors duration-fast hover:bg-surface-strong motion-reduce:transition-none')}>
       {body}
     </a>
   );
@@ -132,7 +132,7 @@ export function ClosingBanner({ total }: { total: number }) {
         <Button asChild variant="ghost">
           <Link to="/help/safety">{t('Safety tips')}</Link>
         </Button>
-        <Button asChild variant="inverse">
+        <Button asChild>
           <Link to="/search">
             {total > 0 ? tn(total, 'Browse {n} listing', 'Browse all {n} listings', { n: formatCount(total) }) : t('Browse all listings')}
             <ArrowRightIcon aria-hidden className="rtl:-scale-x-100" />

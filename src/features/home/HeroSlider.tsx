@@ -8,10 +8,11 @@ import { t } from '@/shared/i18n';
 import { rules } from '@ws/config/marketplace-rules';
 import type { ListingWithSeller } from '@ws/lib/data/types';
 import { discountPercent } from '@ws/lib/money';
+import { HeroCompact, type CompactSlide } from './HeroCompact';
 
 const art = (name: string, alt = '') => ({ src: `/banners/${name}.webp`, alt });
 
-function slides(listings: readonly ListingWithSeller[], place: string) {
+function content(listings: readonly ListingWithSeller[], place: string) {
   const pictured = listings.filter((l) => l.media[0]);
   const photo = (l: ListingWithSeller) => ({ src: l.media[0]!.url, alt: l.media[0]!.alt });
   const onePerCategory = pictured.filter((l, i) => pictured.findIndex((o) => o.category_id === l.category_id) === i);
@@ -19,7 +20,7 @@ function slides(listings: readonly ListingWithSeller[], place: string) {
   const topDrop = Math.max(0, ...listings.map((l) => discountPercent(l.price_minor, l.was_minor) ?? 0));
   const sellerPhoto = pictured.find((l) => !collection.includes(l)) ?? pictured[0];
 
-  return [
+  const full = [
     <PhotoBanner
       key="discover"
       eyebrow={t('Shop · Discover · Connect')}
@@ -27,6 +28,7 @@ function slides(listings: readonly ListingWithSeller[], place: string) {
       body={t('Explore listings from trusted sellers, compare offers, and talk to the seller directly.')}
       action={{ label: t('Explore listings'), href: '/search' }}
       image={art('app', t('A woman on a sofa using her phone, with a shopping bag beside her'))}
+      scheme="light"
     />,
     collection.length >= 3 && (
       <CollectionBanner
@@ -68,22 +70,77 @@ function slides(listings: readonly ListingWithSeller[], place: string) {
       action={{ label: t('Meet the sellers'), href: '/stores' }}
       images={[art('cut-controller'), art('cut-handheld'), art('cut-pocket')]}
       decor={['star', 'spark', 'coin', 'plus', 'spark']}
-      tone="ink"
+      tone="mint"
     />,
   ].filter((slide) => !!slide);
+
+  const compact: CompactSlide[] = [
+    {
+      key: 'discover',
+      eyebrow: t('Shop · Discover · Connect'),
+      title: t('Find amazing products worldwide'),
+      action: { label: t('Explore'), href: '/search' },
+      image: art('app'),
+      fit: 'cover',
+    },
+  ];
+  if (collection.length >= 3) {
+    compact.push({
+      key: 'near',
+      eyebrow: t('Near you'),
+      title: t('Shop from sellers around {place}', { place }),
+      action: { label: t('Shop near you'), href: '/search?sort=nearest' },
+      image: photo(collection[0]),
+      fit: 'cover',
+    });
+  }
+  if (topDrop > 0) {
+    compact.push({
+      key: 'deals',
+      eyebrow: t('Best offers'),
+      title: t('Up to {percent}% off', { percent: topDrop }),
+      action: { label: t('See offers'), href: '/search?sort=discount&show=deal' },
+      image: art('cut-headphones'),
+      fit: 'contain',
+      tone: 'sunny',
+    });
+  }
+  if (sellerPhoto) {
+    compact.push({
+      key: 'sell',
+      eyebrow: t('For sellers'),
+      title: t('Sell to customers worldwide'),
+      action: { label: t('Start selling'), href: '/sell/new' },
+      image: photo(sellerPhoto),
+      fit: 'cover',
+    });
+  }
+  compact.push({
+    key: 'sellers',
+    eyebrow: t('Verified shops'),
+    title: t('Connect with trusted sellers'),
+    action: { label: t('Meet sellers'), href: '/stores' },
+    image: art('cut-controller'),
+    fit: 'contain',
+    tone: 'mint',
+  });
+
+  return { full, compact };
 }
 
 export function HeroSlider({ listings, place }: { listings: readonly ListingWithSeller[]; place: string }) {
   const onLinkClick = useSpaLinks();
+  const { full, compact } = content(listings, place);
   return (
     <div onClick={onLinkClick}>
-      <BannerCarousel label={t('Highlights')} interval={rules.home.heroAutoplayMs}>
-        {slides(listings, place)}
+      <HeroCompact slides={compact} label={t('Highlights')} interval={rules.home.heroAutoplayMs} className="md:hidden" />
+      <BannerCarousel label={t('Highlights')} interval={rules.home.heroAutoplayMs} className="max-md:hidden">
+        {full}
       </BannerCarousel>
     </div>
   );
 }
 
 export function HeroSkeleton() {
-  return <Skeleton className="h-72 w-full rounded-card md:h-104" />;
+  return <Skeleton className="h-44 w-full rounded-card md:h-104" />;
 }

@@ -12,12 +12,12 @@ const POINTS = [
 
 export function TrustStrip() {
   return (
-    <ul aria-label={t('Why shop on WorldStore')} className="grid grid-cols-2 gap-stack-xs rounded-card bg-surface-default p-stack-sm md:grid-cols-3 lg:grid-cols-5">
+    <ul aria-label={t('Why shop on WorldStore')} className="no-scrollbar flex snap-x gap-stack-xs overflow-x-auto rounded-card bg-surface-default p-stack-sm md:grid md:grid-cols-3 md:overflow-visible lg:grid-cols-5">
       {POINTS.map(({ icon: Icon, title, text, href }) => (
-        <li key={title} className="min-w-0 max-md:last:col-span-2">
+        <li key={title} className="min-w-0 max-md:shrink-0 max-md:snap-start">
           <Link to={href} className="flex h-full items-center gap-stack-sm rounded-panel p-stack-sm transition-colors duration-fast hover:bg-surface-strong motion-reduce:transition-none">
             <Icon aria-hidden className="size-icon-lg shrink-0 icon-gold" />
-            <span className="flex min-w-0 flex-col">
+            <span className="flex min-w-0 flex-col max-md:whitespace-nowrap">
               <span className="type-label text-fg">{title}</span>
               <span className="type-caption text-fg-muted">{text}</span>
             </span>

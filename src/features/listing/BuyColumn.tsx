@@ -13,11 +13,11 @@ import { ESCROW, escrowLine } from '@ws/lib/copy/escrow';
 import { UNAVAILABLE } from '@ws/lib/copy/listing';
 import type { ListingWithSeller } from '@ws/lib/data/types';
 import { cardFacts } from '@ws/lib/facts';
-import { discountPercent, formatPrice, kobo } from '@ws/lib/money';
+import { discountPercent, formatCurrency, formatPrice, kobo } from '@ws/lib/money';
 import { priceParts, priceSeries } from './price';
 import { PriceHistory } from './PriceHistory';
 import { SellerLine } from './Seller';
-import { t, tn } from '@/shared/i18n';
+import { currency, nairaRate, t, tn } from '@/shared/i18n';
 
 type Props = {
   listing: ListingWithSeller;
@@ -39,11 +39,13 @@ export function BuyColumn({ listing, state, now, similarHref, messageHref, moreF
       <header className="flex flex-col gap-stack-xs">
         <h1 id="listing-title" className="type-heading-2 text-balance">{listing.title}</h1>
         {facts.length > 0 && <p className="type-body-sm text-fg-muted">{facts.join(' · ')}</p>}
-        {listing.rating && (
-          <p className="flex items-center gap-stack-xs type-body-sm">
+        {listing.rating && listing.rating.count > 0 ? (
+          <div className="flex items-center gap-stack-xs type-body-sm">
             <Rating rating={listing.rating.average} showValue size="sm" />
             <a href="#reviews" className="hover:underline">{tn(listing.rating.count, '{n} rating', '{n} ratings')}</a>
-          </p>
+          </div>
+        ) : (
+          <p className="type-body-sm text-fg-muted">{t('No reviews yet')}</p>
         )}
       </header>
 
@@ -54,6 +56,11 @@ export function BuyColumn({ listing, state, now, similarHref, messageHref, moreF
           <span className="type-heading-1">{priceParts(listing).lead}</span>
           {priceParts(listing).note && <span className="type-body text-fg-secondary">{priceParts(listing).note}</span>}
         </p>
+        {nairaRate !== null && !onRequest && (
+          <p className="type-body-sm text-fg-muted tabular-nums">
+            {t('Listed at {price}. The amount above is an estimate in {currency}.', { price: formatCurrency(listing.price_minor, { kobo: 'never' }), currency })}
+          </p>
+        )}
         {percent !== null && listing.was_minor !== undefined && (
           <p className="flex flex-wrap items-center gap-stack-xs type-body-sm text-fg-muted">
             <span>{t('Was')} <s className="tabular-nums">{formatPrice(listing.was_minor)}</s></span>

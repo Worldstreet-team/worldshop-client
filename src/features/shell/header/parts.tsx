@@ -14,7 +14,7 @@ export function HeaderTip({ label, children }: { label: string; children: ReactN
 export function CountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <Badge aria-hidden className="pointer-events-none absolute -end-0.5 top-0.5 h-5 min-w-5 px-1 tabular-nums ring-2 ring-inverse-solid">
+    <Badge aria-hidden className="pointer-events-none absolute -inset-e-0.5 top-0.5 h-5 min-w-5 px-1 tabular-nums ring-2 ring-canvas">
       {count > 99 ? '99+' : count}
     </Badge>
   );

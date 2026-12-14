@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { ArrowRightIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Carousel, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { Carousel, CarouselNext, CarouselPrevious, useCarousel } from '@/components/ui/carousel';
 import { cn } from '@/lib/utils';
 import { t } from '@/shared/i18n';
 
@@ -69,6 +69,7 @@ export function HomeSection({ id, icon, title, subtitle, seeAll, actions, carous
       <Carousel id={id} opts={{ align: 'start', slidesToScroll: 'auto', containScroll: 'trimSnaps' }} aria-labelledby={titleId} className={classes}>
         {head}
         {children}
+        <ScrollHint />
       </Carousel>
     );
   }
@@ -77,6 +78,33 @@ export function HomeSection({ id, icon, title, subtitle, seeAll, actions, carous
       {head}
       {children}
     </section>
+  );
+}
+
+function ScrollHint() {
+  const { api, canScrollPrev, canScrollNext } = useCarousel();
+  const thumb = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (!api) return;
+    const place = () => {
+      const progress = Math.min(1, Math.max(0, api.scrollProgress()));
+      if (thumb.current) thumb.current.style.insetInlineStart = `${progress * 60}%`;
+    };
+    place();
+    api.on('scroll', place);
+    api.on('reInit', place);
+    return () => {
+      api.off('scroll', place);
+      api.off('reInit', place);
+    };
+  }, [api]);
+
+  if (!canScrollPrev && !canScrollNext) return null;
+  return (
+    <span aria-hidden className="relative h-1 w-10 self-center overflow-hidden rounded-pill bg-surface-strong md:hidden">
+      <span ref={thumb} className="absolute inset-y-0 w-2/5 rounded-pill bg-fg-muted" />
+    </span>
   );
 }
 
