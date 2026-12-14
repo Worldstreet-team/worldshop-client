@@ -1,5 +1,4 @@
 import { CameraIcon, MessagesIcon, TagIcon } from '@worldstreet/icons';
-import { Skeleton } from '@/components/app/skeleton';
 import { BannerCarousel } from '@/components/patterns/hero-banner-01/banner-carousel';
 import { DealBanner, ShowcaseBanner } from '@/components/patterns/hero-banner-01/bold-banners';
 import { CollectionBanner, PhotoBanner, SellerBanner } from '@/components/patterns/hero-banner-01/hero-banners';
@@ -139,8 +138,4 @@ export function HeroSlider({ listings, place }: { listings: readonly ListingWith
       </BannerCarousel>
     </div>
   );
-}
-
-export function HeroSkeleton() {
-  return <Skeleton className="h-44 w-full rounded-card md:h-104" />;
 }

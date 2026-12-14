@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { MapPinIcon, StarIcon } from '@worldstreet/icons';
-import { Skeleton } from '@/components/app/skeleton';
 import { ProductCard } from '@/components/patterns/product-card-01/product-card';
 import { Badge } from '@/components/ui/badge';
 import { priceParts } from '@/features/listing/price';
@@ -134,28 +133,5 @@ export function ListingCard({ listing, anchor, layout = 'card', emphasis, rank, 
         </p>
       </div>
     </ProductCard>
-  );
-}
-
-export function ListingCardSkeleton({ layout = 'card' }: { layout?: Layout }) {
-  if (layout === 'row') {
-    return (
-      <div className="flex gap-card-sm">
-        <Skeleton className="aspect-square w-32 shrink-0 rounded-panel" />
-        <div className="flex flex-1 flex-col gap-stack-sm">
-          <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="h-5 w-1/3" />
-          <Skeleton className="h-3 w-1/2" />
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="flex flex-col gap-stack-sm">
-      <Skeleton className="aspect-square h-auto w-full rounded-panel" />
-      <Skeleton className="h-4 w-4/5" />
-      <Skeleton className="h-5 w-2/5" />
-      <Skeleton className="h-3 w-3/5" />
-    </div>
   );
 }

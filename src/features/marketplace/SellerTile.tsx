@@ -1,6 +1,5 @@
 import { ArrowRightIcon, MapPinIcon, StarIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
-import { Skeleton } from '@/components/app/skeleton';
 import { VerifiedBadge } from '@/components/app/verified-badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -58,16 +57,5 @@ export function SellerTile({ seller, listings }: { seller: SellerProfile; listin
         </Link>
       </Button>
     </article>
-  );
-}
-
-export function SellerTileSkeleton() {
-  return (
-    <div className="flex flex-col items-center gap-stack-sm rounded-card bg-surface-default p-card-sm">
-      <Skeleton className="size-avatar-xl rounded-pill" />
-      <Skeleton className="h-4 w-2/3" />
-      <Skeleton className="h-3 w-1/2" />
-      <Skeleton className="h-8 w-full rounded-pill" />
-    </div>
   );
 }

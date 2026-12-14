@@ -3,10 +3,13 @@ import { useAuth } from '@clerk/clerk-react';
 import AppRouter from '@/app/router';
 import ClerkTokenProvider from '@/app/providers/ClerkTokenProvider';
 import QueryProvider from '@/app/providers/QueryProvider';
-import { PageSkeleton } from '@/components/app/page-skeleton';
+import { ContentSkeleton, PageSkeleton, ShellSkeleton } from '@/components/app/page-skeleton';
+import { HomeLoading } from '@/features/home/skeletons';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import '@/index.css';
 import '@/platform-nav/nav/nav.css';
+
+const CONSOLE_PATHS = ['/admin', '/auth', '/mall', '/vendor', '/login', '/register'];
 
 function App() {
   const { isLoaded, isSignedIn, userId } = useAuth();
@@ -24,7 +27,9 @@ function App() {
   }, [isLoaded, isSignedIn, userId]);
 
    if (!isLoaded) {
-    return <PageSkeleton className="min-h-svh" />;
+    const { pathname } = window.location;
+    if (CONSOLE_PATHS.some((path) => pathname.startsWith(path))) return <PageSkeleton className="min-h-svh" />;
+    return <ShellSkeleton>{pathname === '/' ? <HomeLoading /> : <ContentSkeleton />}</ShellSkeleton>;
   }
 
   return (

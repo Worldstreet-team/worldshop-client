@@ -6,16 +6,44 @@ import { t } from '@/shared/i18n';
 
 export function ListingLoading() {
   return (
-    <div role="status" aria-busy="true" aria-label={t('Loading listing')} className="flex flex-col gap-stack-lg">
-      <Skeleton className="h-5 w-48" />
-      <div className="grid items-start gap-stack-lg lg:grid-cols-12">
-        <Skeleton className="aspect-4/3 h-auto lg:col-span-7" />
-        <div className="flex flex-col gap-stack-md lg:col-span-5">
-          <Skeleton className="h-8 w-5/6" />
-          <Skeleton className="h-5 w-1/2" />
-          <Skeleton className="h-10 w-2/5" />
-          <Skeleton className="h-12" />
-          <Skeleton className="h-12" />
+    <div role="status" aria-busy="true" aria-label={t('Loading listing')} className="flex flex-col gap-stack-md">
+      <Skeleton className="h-5 w-64 max-w-full" />
+      <div className="grid items-start gap-x-stack-lg gap-y-stack-xl lg:grid-cols-12">
+        <div className="flex min-w-0 flex-col gap-stack-sm lg:col-span-7">
+          <Skeleton className="aspect-4/3 h-auto w-full rounded-card" />
+          <div className="flex gap-stack-sm">
+            {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="size-16 rounded-panel" />)}
+          </div>
+        </div>
+        <div className="flex min-w-0 flex-col gap-stack-xl lg:col-span-5 lg:col-start-8 lg:ps-stack-lg">
+          <div className="flex flex-col gap-stack-lg">
+            <div className="flex flex-col gap-stack-xs">
+              <Skeleton className="h-7 w-5/6" />
+              <Skeleton className="h-4 w-1/3" />
+              <Skeleton className="h-4 w-2/5" />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-10 w-1/2" />
+              <Skeleton className="h-4 w-4/5" />
+              <Skeleton className="h-4 w-2/5" />
+            </div>
+            <div className="flex flex-col gap-stack-xs">
+              <Skeleton className="h-5 w-3/5" />
+              <Skeleton className="h-4 w-1/2" />
+            </div>
+            <Skeleton className="h-control-md w-1/2" />
+            <Skeleton className="h-control-lg rounded-pill" />
+            <Skeleton className="h-10" />
+          </div>
+          <div className="flex flex-col gap-stack-sm">
+            <Skeleton className="h-5 w-32" />
+            {Array.from({ length: 4 }, (_, i) => (
+              <div key={i} className="grid grid-cols-3 gap-stack-sm">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="col-span-2 h-4 w-32" />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

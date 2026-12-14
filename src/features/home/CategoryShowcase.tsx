@@ -1,6 +1,5 @@
 import { CategoriesIcon, GridIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
-import { Skeleton } from '@/components/app/skeleton';
 import { categoryIcon } from '@/features/shell/categoryIcons';
 import { sectionImage } from '@/features/shell/sectionArt';
 import { cn } from '@/lib/utils';
@@ -8,8 +7,9 @@ import { t, tn } from '@/shared/i18n';
 import { rules } from '@ws/config/marketplace-rules';
 import type { CategoryTile } from '@ws/lib/home';
 import { HomeSection, SectionMessage } from './HomeSection';
+import { CATEGORY_GRID, CategorySkeleton } from './skeletons';
 
-const GRID = 'grid grid-cols-4 gap-x-stack-sm gap-y-stack-md md:grid-cols-5 md:gap-stack-grid lg:grid-cols-9';
+const GRID = CATEGORY_GRID;
 const TILE = 'group flex flex-col gap-stack-xs rounded-card md:gap-stack-sm';
 const NAME = 'type-label-sm text-fg md:type-label';
 const PHONE_COLUMNS = 4;
@@ -30,11 +30,7 @@ export function CategoryShowcase({ status, tiles }: Props) {
       title={t('Explore by categories')}
       seeAll={{ href: '/categories', srLabel: t('categories') }}
     >
-      {status === 'pending' && (
-        <div role="status" aria-label={t('Loading categories')} className={GRID}>
-          {Array.from({ length: 9 }, (_, i) => <Skeleton key={i} className={cn('aspect-square h-auto rounded-card', i === 8 && 'max-md:hidden')} />)}
-        </div>
-      )}
+      {status === 'pending' && <CategorySkeleton />}
       {status !== 'pending' && shown.length === 0 && (
         <SectionMessage icon={<CategoriesIcon />} title={t('Categories are on their way')}>
           {t('Nothing is listed yet. Check back soon, or be the first to sell.')}

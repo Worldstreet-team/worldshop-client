@@ -42,10 +42,61 @@
   <link rel="canonical" href="https://shop.worldstreetgold.com/" />
   <meta name="twitter:image:alt" content="WorldStore: Buy and sell across Nigeria. Part of WorldStreet." />
 
+  <style>
+    .boot { display: flex; min-height: 100svh; flex-direction: column; background: var(--ws-bg-canvas, #fff); }
+    .boot-strip { height: 2.75rem; background: var(--ws-brand-solid, #ffd332); }
+    .boot-page { box-sizing: border-box; display: flex; width: 100%; max-width: var(--container-page, 80rem); margin-inline: auto; flex-direction: column; gap: 1rem; padding: 0.75rem var(--ws-space-gutter, 1.25rem); }
+    .boot-row { display: flex; align-items: center; gap: 0.75rem; }
+    .boot-bar { display: block; border-radius: 0.5rem; background: var(--ws-surface-hover, #f2f2f2); animation: boot-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    .boot-logo { width: 9rem; height: 2.5rem; flex: none; }
+    .boot-search { height: 3rem; flex: none; border-radius: 624.9375rem; }
+    .boot-row .boot-search { flex: 1; }
+    .boot-round { width: 2.5rem; height: 2.5rem; flex: none; border-radius: 624.9375rem; }
+    .boot-end { margin-inline-start: auto; }
+    .boot-hero { height: 11rem; border-radius: 1rem; }
+    .boot-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+    .boot-tile { aspect-ratio: 1; border-radius: 1rem; }
+    .boot-wide { display: none; }
+    @media (min-width: 48rem) {
+      .boot-narrow { display: none; }
+      .boot-strip { height: 2.5rem; }
+      .boot-wide { display: block; }
+      .boot-end { margin-inline-start: 0; }
+      .boot-hero { height: 26rem; }
+      .boot-grid { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 1rem; }
+    }
+    @keyframes boot-pulse { 50% { opacity: 0.5; } }
+    @media (prefers-reduced-motion: reduce) { .boot-bar { animation: none; } }
+  </style>
 </head>
 
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <div class="boot" role="status" aria-label="Loading WorldStore">
+      <div class="boot-strip"></div>
+      <div class="boot-page">
+        <div class="boot-row">
+          <span class="boot-bar boot-logo"></span>
+          <span class="boot-bar boot-search boot-wide"></span>
+          <span class="boot-bar boot-round boot-end"></span>
+          <span class="boot-bar boot-round"></span>
+        </div>
+        <span class="boot-bar boot-search boot-narrow"></span>
+        <span class="boot-bar boot-hero"></span>
+        <div class="boot-grid">
+          <span class="boot-bar boot-tile"></span>
+          <span class="boot-bar boot-tile"></span>
+          <span class="boot-bar boot-tile"></span>
+          <span class="boot-bar boot-tile"></span>
+          <span class="boot-bar boot-tile"></span>
+          <span class="boot-bar boot-tile"></span>
+          <span class="boot-bar boot-tile"></span>
+          <span class="boot-bar boot-tile"></span>
+          <span class="boot-bar boot-tile boot-wide"></span>
+        </div>
+      </div>
+    </div>
+  </div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

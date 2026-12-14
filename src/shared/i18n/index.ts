@@ -9,6 +9,12 @@ export type Dictionary = Record<string, string | Plural>;
 
 const LANGUAGE_KEY = 'ws-language';
 const CURRENCY_KEY = 'ws-currency';
+const RATES_KEY = 'ws-rates';
+const RATES_MAX_AGE = 7 * 24 * 60 * 60_000;
+const RATES_WAIT = 1500;
+const RATES_TIMEOUT = 8000;
+
+type Rates = Record<string, number>;
 
 const LOADERS: Record<Exclude<Language, 'en'>, () => Promise<{ default: Dictionary }>> = {
   fr: () => import('./locales/fr'),
@@ -41,11 +47,39 @@ export function savePreferences(next: { language: Language; currency: Currency }
   window.location.reload();
 }
 
-async function loadRate(to: Currency) {
+const rateFrom = (rates: Rates, to: Currency) =>
+  rates.NGN > 0 && rates[to] > 0 ? rates[to] / rates.NGN : null;
+
+function savedRates(): Rates | null {
+  try {
+    const saved = JSON.parse(read(RATES_KEY) ?? 'null') as { at?: unknown; rates?: unknown } | null;
+    if (!saved || typeof saved.at !== 'number' || typeof saved.rates !== 'object' || saved.rates === null) return null;
+    return Date.now() - saved.at < RATES_MAX_AGE ? (saved.rates as Rates) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchRates(): Promise<Rates> {
   const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
-  const res = await fetch(`${base}/fx/usd`, { signal: AbortSignal.timeout(4000) });
-  const { data } = (await res.json()) as { data: { rates: Record<string, number> } };
-  return data.rates.NGN && data.rates[to] ? data.rates[to] / data.rates.NGN : null;
+  const res = await fetch(`${base}/fx/usd`, { signal: AbortSignal.timeout(RATES_TIMEOUT) });
+  const { data } = (await res.json()) as { data: { rates: Rates } };
+  if (!(data.rates.NGN > 0)) throw new Error('No naira rate');
+  try {
+    localStorage.setItem(RATES_KEY, JSON.stringify({ at: Date.now(), rates: data.rates }));
+  } catch {
+    return data.rates;
+  }
+  return data.rates;
+}
+
+async function loadRate(to: Currency) {
+  const fresh = fetchRates().catch(() => null);
+  const saved = savedRates();
+  const known = saved && rateFrom(saved, to);
+  if (known) return known;
+  const rates = await Promise.race([fresh, new Promise<null>((resolve) => setTimeout(resolve, RATES_WAIT, null))]);
+  return rates && rateFrom(rates, to);
 }
 
 export async function loadPreferences() {
