@@ -15,15 +15,9 @@ import { useUIStore } from '@/shared/store/uiStore';
 interface DealModalProps {
   listing: Listing;
   onClose: () => void;
-  /** Called after a save or an end, so the list can reload. */
   onSaved: () => void;
 }
 
-/**
- * Sets, changes or ends a deal straight from the products list, without the
- * four-step editor. It sends only the price and the two deal fields; the
- * server checks them against the rest of the listing as stored.
- */
 export default function DealModal({ listing, onClose, onSaved }: DealModalProps) {
   const { api: listingService } = useListingApi();
   const addToast = useUIStore((s) => s.addToast);
@@ -31,8 +25,6 @@ export default function DealModal({ listing, onClose, onSaved }: DealModalProps)
   const live = liveDeal(listing);
 
   const [price, setPrice] = useState(listing.basePrice != null ? String(listing.basePrice) : '');
-  // A new deal starts from the current price as the "before" price, which is
-  // the usual case: the vendor is cutting what they charge today.
   const [was, setWas] = useState(
     live ? String(listing.compareAtPrice) : listing.basePrice != null ? String(listing.basePrice) : '',
   );

@@ -1,12 +1,5 @@
 import { rules } from "@ws/config/marketplace-rules";
 
-/*
- * Whether this device should get a live 3D scene or the static fallback. Pure: the
- * caller passes what the browser reports, so the rules are unit-tested without one.
- * Anything unknown (Safari has no deviceMemory) counts as capable; WebGL is the one
- * hard requirement.
- */
-
 export type DeviceReport = {
   webgl: boolean;
   reducedMotion: boolean;
@@ -28,7 +21,6 @@ export function judge3D(d: DeviceReport): Verdict {
 
 type Nav = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
 
-/** Reads the report from the browser. Client only. */
 export function reportDevice(): DeviceReport {
   const nav = navigator as Nav;
   let webgl = false;

@@ -58,7 +58,6 @@ export function PriceStep({ ed, errors }: { ed: Editor; errors: Errors }) {
   );
 }
 
-/** Per-variant attributes the category defines (sizes, colours), each with its own price if it differs. */
 function Variants({ ed, error }: { ed: Editor; error?: string }) {
   const set = (i: number, patch: Partial<Editor['variants'][number]>) => ed.setVariants((all) => all.map((v, j) => (j === i ? { ...v, ...patch } : v)));
   return (

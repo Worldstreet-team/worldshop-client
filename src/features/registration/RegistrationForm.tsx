@@ -17,7 +17,6 @@ type Props = {
   noun: 'Store' | 'Mall';
   title: string;
   intro: string;
-  /** What they are signing up to, stated before the form rather than after. Prices arrive in the picked country's money. */
   terms: (money: (minor: number) => string, converted: boolean) => ReactNode;
   descriptionHint: string;
   note?: string;
@@ -72,7 +71,6 @@ export function RegistrationForm({ noun, title, intro, terms, descriptionHint, n
           <Field label={`About your ${noun.toLowerCase()}`} htmlFor="description" error={errors.description?.message} className="sm:col-span-2">
             <Textarea id="description" placeholder={descriptionHint} aria-invalid={!!errors.description} {...register('description')} />
           </Field>
-          {/* Buyers browse by country and state, so both are required. */}
           <Field label="Country" htmlFor="country" error={errors.country?.message}>
             <Controller
               control={control}

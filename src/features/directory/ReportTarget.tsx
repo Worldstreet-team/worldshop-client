@@ -11,7 +11,6 @@ import { toast } from '@/components/ui/toast';
 import { REASONS_BY_TARGET, reportService, type ReportReason, type ReportTargetType } from '@/features/reports/api';
 import { toApiError } from '@/shared/lib/api';
 
-/** Report a mall (or any target). Understated on purpose: the queue is ranked by how many people flag a thing. */
 export function ReportTarget({ targetType, targetId, targetName, label }: { targetType: ReportTargetType; targetId: string; targetName: string; label: string }) {
   const { isSignedIn } = useAuth();
   const navigate = useNavigate();
@@ -39,7 +38,6 @@ export function ReportTarget({ targetType, targetId, targetName, label }: { targ
       toast.success('Thanks. Our team will review this.');
     } catch (err: unknown) {
       const apiError = toApiError(err, 'Could not submit your report');
-      // Already reported is the dedupe guard working, not a failure.
       if (apiError.statusCode === 409) {
         setOpen(false);
         toast('You have already reported this. Our team is looking at it.');

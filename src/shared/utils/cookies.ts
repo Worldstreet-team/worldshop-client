@@ -1,10 +1,3 @@
-/**
- * Utility functions for cookie management
- */
-
-/**
- * Get a cookie value by name
- */
 export function getCookie(name: string): string | null {
     const value = `; ${document.cookie}`;
     const parts = value.split(`; ${name}=`);
@@ -17,9 +10,6 @@ export function getCookie(name: string): string | null {
     return null;
 }
 
-/**
- * Set a cookie with optional parameters
- */
 export function setCookie(
     name: string,
     value: string,
@@ -56,30 +46,18 @@ export function setCookie(
     document.cookie = cookieString;
 }
 
-/**
- * Delete a cookie by name
- */
 export function deleteCookie(name: string, path: string = '/'): void {
     document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=${path}`;
 }
 
-/**
- * Get access token from cookies
- */
 export function getAccessToken(): string | null {
     return getCookie('accessToken');
 }
 
-/**
- * Get refresh token from cookies
- */
 export function getRefreshToken(): string | null {
     return getCookie('refreshToken');
 }
 
-/**
- * Clear all auth-related cookies
- */
 export function clearAuthCookies(): void {
     deleteCookie('accessToken', '/');
     deleteCookie('refreshToken', '/api/auth');

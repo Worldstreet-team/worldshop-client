@@ -61,7 +61,6 @@ export interface Product {
     storeName: string;
     storeSlug: string;
   };
-  /** Present on vendor-scoped responses: listing-standards check result. */
   compliance?: ListingCompliance;
   createdAt: string;
   updatedAt: string;
@@ -79,7 +78,6 @@ export interface ListingCompliance {
   problems: string[];
 }
 
-/** Listing-standard attribute a category requires/allows on its products. */
 export interface CategoryAttribute {
   id: string;
   categoryId: string;
@@ -89,7 +87,6 @@ export interface CategoryAttribute {
   isRequired: boolean;
   appliesTo: 'PRODUCT' | 'VARIANT';
   sortOrder: number;
-  /** Only controlled-vocabulary attributes make usable browse facets. */
   isFilterable?: boolean;
 }
 

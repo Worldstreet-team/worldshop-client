@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { SearchInput } from '@/components/ui/search-input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Field } from '@/components/app/field';
+import { Skeleton } from '@/components/app/skeleton';
 import type { Editor, Errors } from '../model';
 import { Choices, Group } from '../parts';
 import { AttributeInput } from './AttributeInput';
@@ -18,7 +19,6 @@ const CONDITIONS = [
 
 function Picks({ label, value, options, onPick }: { label: string; value: string; options: { id: string; name: string }[]; onPick: (id: string) => void }) {
   return (
-    // an empty value is the chosen chip being pressed again, which keeps it chosen
     <ToggleGroup type="single" aria-label={label} value={value} onValueChange={(v) => v && onPick(v)} className="flex-wrap justify-start">
       {options.map((o) => <ToggleGroupItem key={o.id} value={o.id}>{o.name}</ToggleGroupItem>)}
     </ToggleGroup>
@@ -34,7 +34,12 @@ export function DetailsStep({ ed, errors }: { ed: Editor; errors: Errors }) {
       <Group title="Category" error={ed.parentId ? undefined : errors.category}>
         <SearchInput placeholder="Find a category" aria-label="Find a category" value={query} onChange={(e) => setQuery(e.target.value)} />
         <Picks label="Category" value={ed.parentId} options={parents} onPick={(id) => { ed.setParentId(id); ed.setCategoryId(''); ed.setAttributes({}); }} />
-        {!parents.length && <p className="type-body-sm text-fg-muted">{ed.parents.length ? `No category matches “${query}”.` : 'Loading categories…'}</p>}
+        {!parents.length && ed.parents.length > 0 && <p className="type-body-sm text-fg-muted">{`No category matches “${query}”.`}</p>}
+        {!ed.parents.length && (
+          <div role="status" aria-label="Loading categories" className="flex flex-wrap gap-stack-xs">
+            {['w-24', 'w-28', 'w-20', 'w-32', 'w-24', 'w-28'].map((width, i) => <Skeleton key={i} className={`h-control-md rounded-pill ${width}`} />)}
+          </div>
+        )}
       </Group>
 
       {ed.parentId && (
@@ -69,7 +74,6 @@ export function DetailsStep({ ed, errors }: { ed: Editor; errors: Errors }) {
   );
 }
 
-/** The seller's own extra details ("Warranty: 6 months"). Shown on the listing, never filterable. */
 function CustomFields({ ed }: { ed: Editor }) {
   const set = (i: number, patch: { label?: string; value?: string }) => ed.setCustomFields((all) => all.map((f, j) => (j === i ? { ...f, ...patch } : f)));
   return (

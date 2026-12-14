@@ -20,11 +20,6 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
-/**
- * The admin console's own sign-in. Separate from the shopper flow, which
- * redirects to the WorldStreet identity hub — admins authenticate against this
- * API with a password and get a session cookie back.
- */
 export default function AdminLoginPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -51,8 +46,6 @@ export default function AdminLoginPage() {
       navigate(returnUrl || '/admin', { replace: true });
     } catch (err) {
       const apiError = err as NormalizedApiError;
-      // Not a failure from the admin's point of view — the server just mailed
-      // them a link to set the password they do not have yet.
       if (apiError.passwordSetupRequired) {
         setSetupNotice(apiError.message);
       } else {

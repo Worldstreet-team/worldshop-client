@@ -15,7 +15,6 @@ import { RowMenu, type RowMenuItem } from '@/components/app/row-menu';
 const formatDate = (dateStr: string) =>
   new Date(dateStr).toLocaleDateString('en-NG', { year: 'numeric', month: 'short', day: 'numeric' });
 
-/** "in 6h" for an invite deadline. Mirrors the timeAgo in chat/Inbox, other way round. */
 function timeUntil(iso: string): string {
   const mins = Math.round((new Date(iso).getTime() - Date.now()) / 60000);
   if (mins <= 0) return 'any moment';
@@ -31,7 +30,6 @@ const ADMIN_STATUS: Record<string, { tone: 'success' | 'warning' | 'destructive'
   INVITE_EXPIRED: { tone: 'destructive', label: 'Invite expired' },
 };
 
-/** A store's status as the vendor's subscription leaves it. */
 const STORE_STATUS: Record<string, string> = {
   DRAFT: 'Not paid yet',
   ACTIVE: 'Live',
@@ -42,11 +40,6 @@ const STORE_STATUS: Record<string, string> = {
 };
 const storeStatusLabel = (status: string) => STORE_STATUS[status] ?? status;
 
-/**
- * One filter over two independent facts: the role (can use this console) and
- * owning a store (sells). An admin who owns a store shows under both Vendors
- * and Admins; Buyers are the accounts that are neither.
- */
 type UserGroup = 'all' | 'buyers' | 'vendors' | 'admins';
 const USER_GROUPS: Record<UserGroup, Pick<AdminUserFilters, 'role' | 'vendor'>> = {
   all: { role: undefined, vendor: undefined },
@@ -74,9 +67,6 @@ export default function AdminUsers() {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const addToast = useUIStore((s) => s.addToast);
 
-  // Debounced, not live per keystroke — otherwise a fast typist fires one
-  // request per letter, and an earlier (shorter) query's response can land
-  // after a later, more specific one and overwrite it with stale results.
   useEffect(() => {
     const t = setTimeout(() => {
       setDebouncedSearch(search);
@@ -110,14 +100,10 @@ export default function AdminUsers() {
     setUpdatingId(user.id);
     try {
       const updated = await adminService.updateUserRole(user.id, role);
-      // The role endpoint does not look up the user's store, so keep the
-      // row's own store fields rather than blanking the Store column.
       setUsers((current) => current.map((item) => item.id === updated.id
         ? { ...updated, isVendor: item.isVendor, storeName: item.storeName, vendorStatus: item.vendorStatus }
         : item));
 
-      // A new admin can only sign in once they've set a password from the
-      // emailed link, so a failed send is worth flagging rather than burying.
       if (updated.setupEmailSent === false) {
         addToast({
           type: 'error',
@@ -148,7 +134,6 @@ export default function AdminUsers() {
     }
   };
 
-  /** What you can do to a row depends on whether the admin ever set a password. */
   const menuItems = (user: AdminUser): RowMenuItem[] => {
     if (user.role !== 'ADMIN') {
       return [{ label: 'Make admin', onSelect: () => updateRole(user, 'ADMIN') }];
@@ -158,9 +143,6 @@ export default function AdminUsers() {
       return [{ label: 'Remove admin', danger: true, onSelect: () => updateRole(user, 'CUSTOMER') }];
     }
 
-    // Still waiting on them. Cancelling undoes the promotion outright, which
-    // also kills the outstanding link — leaving them an admin who cannot sign
-    // in would be a worse state than not being one.
     return [
       { label: 'Resend invite', onSelect: () => resendInvite(user) },
       {

@@ -2,7 +2,6 @@ import { useId } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 
-/** Shown when a message looks like it moves the deal off WorldStore; sending needs a tick. */
 export function SafetyWarning({ checked, onChange }: { checked: boolean; onChange: (checked: boolean) => void }) {
   const id = useId();
   return (

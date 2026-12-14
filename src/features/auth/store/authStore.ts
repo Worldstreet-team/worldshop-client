@@ -4,12 +4,8 @@ import type { User } from '@/features/auth/types';
 
 const LOGIN_URL = import.meta.env.VITE_LOGIN_URL || 'https://www.worldstreetgold.com/login';
 const REGISTER_URL = import.meta.env.VITE_REGISTER_URL || 'https://www.worldstreetgold.com/register';
-// The WorldStreet sign-in page reads `redirect_url` (checked against its
-// bundle, 2026-10-05) and follows it to any https worldstreetgold.com
-// subdomain once the user is in. Under any other name it ignores the value
-// and lands the user on WorldStreet's home page instead of back on Shop.
 const RETURN_PARAM = import.meta.env.VITE_AUTH_RETURN_PARAM || 'redirect_url';
-const PROFILE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const PROFILE_TTL_MS = 10 * 60 * 1000;
 
 function withReturn(base: string, returnUrl?: string) {
   if (!returnUrl) return base;
@@ -58,8 +54,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           return;
         }
 
-        // Only called once Clerk reports a session, so the user is signed in
-        // whether or not the profile fetch below succeeds.
         set({ isAuthenticated: true, isLoading: true, error: null });
 
         try {

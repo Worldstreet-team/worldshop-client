@@ -6,7 +6,6 @@ export type Errors = Record<string, string>;
 export const STEPS = ['Photos', 'Details', 'Title', 'Price', 'Location', 'Review'] as const;
 export const TITLES = ['Add photos', 'Category and details', 'Title and description', 'Price and offers', 'Where the item is', 'Review and publish'];
 
-/** The step a field belongs to, so a rejected save opens where the problem is. */
 export function stepOf(field: string) {
   if (field === 'images') return 1;
   if (field === 'category' || field === 'condition' || field === 'customFields' || field.startsWith('attr-')) return 2;

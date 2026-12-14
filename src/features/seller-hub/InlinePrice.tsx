@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-/** The price is a button; Enter or leaving the box saves, Escape cancels. Whole naira. */
 export function InlinePrice({ label, value, onSave }: { label: string; value: number; onSave: (value: number) => void }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState('');

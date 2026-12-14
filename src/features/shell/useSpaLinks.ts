@@ -1,10 +1,6 @@
 import type { MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-/**
- * Design system patterns render plain <a href>, which would reload the app. This
- * hands same-origin clicks to the router. /auth is left alone: those leave the app.
- */
 export function useSpaLinks() {
   const navigate = useNavigate();
   return (event: MouseEvent) => {

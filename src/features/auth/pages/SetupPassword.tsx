@@ -21,11 +21,6 @@ const setupPasswordSchema = z.object({
 
 type SetupPasswordFormData = z.infer<typeof setupPasswordSchema>;
 
-/**
- * Where an emailed admin setup link lands. Same shape as the reset page, but a
- * different endpoint and different copy: this is a first password, not a
- * replacement, so nothing is being overwritten.
- */
 export default function SetupPasswordPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();

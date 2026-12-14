@@ -17,7 +17,6 @@ const percent = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
 
 const feedbackText = ({ feedback }: SellerProfile) => (feedback.count > 0 ? `${t('{percent}% positive', { percent: percent.format(feedback.positive_percent) })} (${formatCount(feedback.count)})` : null);
 
-/** The seller in one line, under the buying actions. */
 export function SellerLine({ seller }: { seller: SellerProfile }) {
   return (
     <p className="flex flex-wrap items-center gap-x-stack-sm gap-y-1 type-body-sm text-fg-muted">
@@ -34,7 +33,6 @@ export function SellerLine({ seller }: { seller: SellerProfile }) {
 type Props = {
   seller: SellerProfile;
   messageHref: string;
-  /** Detailed ratings averaged over `ratingCount` of the seller's reviews; null with none. */
   dimensions: ReviewDimensions | null;
   ratingCount: number;
 };

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
 import { useAuthStore } from '@/features/auth/store/authStore';
-import { Spinner } from '@/components/app/spinner';
+import { FormSkeleton } from '@/components/app/page-skeleton';
 
 export default function RegisterPage() {
   const { isLoaded, isSignedIn } = useAuth();
@@ -19,14 +19,11 @@ export default function RegisterPage() {
     if (!isLoaded) return;
 
     if (isSignedIn) {
-      // Already signed in, redirect to home
       navigate('/', { replace: true });
     } else {
-      // Not signed in, redirect to external register
       redirectToRegister(returnUrl);
     }
   }, [isLoaded, isSignedIn, redirectToRegister, returnUrl, navigate]);
 
-  // Like Login, this is a hand-off to the identity hub rather than a real form.
-  return <Spinner label="Redirecting to sign up…" />;
+  return <FormSkeleton label="Redirecting to sign up" />;
 }

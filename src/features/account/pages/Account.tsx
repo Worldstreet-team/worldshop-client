@@ -15,8 +15,6 @@ export default function AccountPage() {
   const unread = useUnreadCount(isAuthenticated);
   const saved = useSavedIds().length;
 
-  // Owning a store is what makes someone a seller now: the profile's
-  // `isVendor` flag is no longer set for anyone, so it cannot drive this.
   const [store, setStore] = useState<MyStore | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -26,7 +24,6 @@ export default function AccountPage() {
         if (!cancelled) setStore(res.data);
       })
       .catch(() => {
-        // 404 = no store yet, which is the common case.
       });
     return () => {
       cancelled = true;

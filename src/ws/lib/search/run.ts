@@ -6,12 +6,6 @@ import { matchListings, type ParsedQuery } from "./query";
 import { countsByRadius, filterByRadius, type Radius } from "./radius";
 import { sortListings, type SortKey } from "./sort";
 
-/*
- * One search, as the results page needs it: match → filters → radius → sort → page.
- * Also returns what ZeroResults suggests (B2): how many results each radius would
- * give, and how many each filter is costing.
- */
-
 export type SearchInput = {
   listings: readonly ListingWithSeller[];
   query: Extract<ParsedQuery, { kind: "browse" | "text" }>;
@@ -19,12 +13,9 @@ export type SearchInput = {
   anchor: LatLng;
   radius: Radius;
   sort: SortKey;
-  /** 1-based; each page adds `rules.search.pageSize` results ("Show more"). */
   page: number;
-  /** What the buyer hid ("Not interested", "Hide seller"): left out of results and counts. */
   hidden?: { listings: ReadonlySet<string>; sellers: ReadonlySet<string> };
   now?: number;
-  /** The buyer's city, for delivery filters (what reaches them). */
   city?: string;
 };
 
@@ -43,7 +34,6 @@ export function runSearch({ listings: all, query, filters, anchor, radius, sort,
     shown,
     radiusCounts: countsByRadius(filtered, anchor),
     filterCounts: new Map(activeFilterKeys(filters).map((k) => [k, filterByRadius(applyFilters(matched, withoutFilter(filters, k), ctx), anchor, radius).length])),
-    /** Counts for every filter option, inside the radius (R-016). */
     facets: facetCounts(filterByRadius(matched, anchor, radius), filters, ctx),
   };
 }

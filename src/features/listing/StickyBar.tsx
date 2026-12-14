@@ -13,12 +13,10 @@ type Props = {
   onReport: () => void;
 };
 
-/** On phones, once the buy box's buttons scroll away, the price and the main action stay at the bottom. */
 export function StickyBar({ price, total, action, onShare, onReport }: Props) {
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
-    // Scroll position, not an IntersectionObserver: a fling from below the fold to past it never "intersects".
     const check = () => {
       const target = document.getElementById('buybox-actions')?.querySelector('a, button');
       const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shop-header-h')) || 0;

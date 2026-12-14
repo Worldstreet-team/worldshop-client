@@ -13,12 +13,6 @@ interface MallOwnerRouteProps {
   children: React.ReactNode;
 }
 
-/**
- * Gate for /mall/* — the mall owner console. Mirrors VendorRoute: owning a
- * mall is what makes someone a mall operator, so the mall is fetched rather
- * than read from the session. 404 → registration; BANNED/SUSPENDED render
- * their own states.
- */
 export default function MallOwnerRoute({ children }: MallOwnerRouteProps) {
   const { isLoaded, isSignedIn } = useAuth();
   const { isLoading } = useAuthStore();
@@ -42,8 +36,6 @@ export default function MallOwnerRoute({ children }: MallOwnerRouteProps) {
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        // 404 = no mall yet — the common case. Anything else (network blip,
-        // 5xx) must not silently redirect a real owner to registration.
         const is404 = toApiError(err, '').statusCode === 404;
         setMall({ checked: true, status: null, errored: !is404 });
       });

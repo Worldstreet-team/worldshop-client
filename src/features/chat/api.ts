@@ -1,21 +1,9 @@
 import { api } from '@/shared/lib/api';
 import type { ApiResponse } from '@/shared/types/common.types';
 
-/**
- * Buyer–vendor chat.
- *
- * Contact happens here first: sales move off-platform, but the conversation is
- * what the marketplace actually provides. It also feeds three things a vendor
- * can see — inquiry counts, response rate, and whether a review is verified.
- */
-
 export type SenderRole = 'BUYER' | 'VENDOR';
 export type ConversationStatus = 'OPEN' | 'ARCHIVED' | 'BLOCKED';
 
-/**
- * Which inbox is being read. A user can be both — an inbox that mixed
- * "things I want to buy" with "customers asking about my stock" is unusable.
- */
 export type InboxSide = 'buying' | 'selling';
 
 export interface ChatMessage {
@@ -38,14 +26,7 @@ export interface ConversationSummary {
   buyerUnread: number;
   vendorUnread: number;
   vendorFirstReplyAt: string | null;
-  /** Resolved for the caller's side, so the UI does not re-derive it. */
   unread: number;
-  /**
-   * Who is asking — first name + last initial. Populated on the selling side
-   * (and on single-thread fetches); null on the buying list, where the store
-   * is the counterpart. Optional to tolerate a server deployed behind this
-   * client.
-   */
   buyer?: { id: string; name: string } | null;
   lastMessage: ChatMessage | null;
   listing: {
@@ -88,7 +69,6 @@ export const chatService = {
   get: (id: string, params?: { page?: number; limit?: number }) =>
     api.get<ApiResponse<ConversationThread>>(`/conversations/${id}`, params as Record<string, unknown>),
 
-  /** Buyers only — a vendor cannot open a thread with someone. */
   start: (data: { listingId: string; message: string }) =>
     api.post<ApiResponse<ConversationThread>>('/conversations', data),
 
@@ -99,7 +79,6 @@ export const chatService = {
 
   archive: (id: string) => api.post<ApiResponse<ConversationSummary>>(`/conversations/${id}/archive`),
 
-  /** Both sides at once, for a single header badge. */
   unread: () => api.get<ApiResponse<UnreadSummary>>('/conversations/unread'),
 };
 

@@ -1,8 +1,3 @@
-/**
- * Each country's currency, by ISO 3166-1 alpha-2 code. Generated from
- * `country-state-city` for the same countries as `locations.ts`, inlined so
- * the subscription pages do not pull the package's country dataset in.
- */
 const CURRENCY_BY_COUNTRY: Record<string, string> = {
   AF: 'AFN', AX: 'EUR', AL: 'ALL', DZ: 'DZD', AS: 'USD', AD: 'EUR', AO: 'AOA', AI: 'XCD', AQ: 'AAD',
   AG: 'XCD', AR: 'ARS', AM: 'AMD', AW: 'AWG', AU: 'AUD', AT: 'EUR', AZ: 'AZN', BH: 'BHD', BD: 'BDT',
@@ -34,15 +29,10 @@ const CURRENCY_BY_COUNTRY: Record<string, string> = {
   VG: 'USD', VI: 'USD', WF: 'XPF', EH: 'MAD', YE: 'YER', ZM: 'ZMW', ZW: 'ZWL',
 };
 
-/** The currency a store in this country thinks in; USD when unknown. */
 export function currencyOf(country: string | null | undefined): string {
   return (country && CURRENCY_BY_COUNTRY[country.toUpperCase()]) || 'USD';
 }
 
-/**
- * An amount in a currency, in the way that currency is usually written:
- * whole units for large amounts (₦15,400), cents kept for small ones ($9.99).
- */
 export function formatMoney(amount: number, currency: string): string {
   try {
     return new Intl.NumberFormat('en', {
@@ -52,7 +42,6 @@ export function formatMoney(amount: number, currency: string): string {
       maximumFractionDigits: amount >= 100 ? 0 : 2,
     }).format(amount);
   } catch {
-    // A code Intl does not know (a few territories' own units): spell it out.
     return `${currency} ${Math.round(amount).toLocaleString('en')}`;
   }
 }

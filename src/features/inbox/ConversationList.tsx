@@ -28,7 +28,6 @@ export function ConversationList({ conversations, role, mode, openId, loading, f
   const [query, setQuery] = useState('');
   const [now] = useState(Date.now);
   const q = query.trim().toLowerCase();
-  // With no offers service, an offer is a message that starts "Offer: ".
   const inMode = mode === 'offers' ? conversations.filter((c) => /^Offer: /m.test(c.lastMessage?.body ?? '')) : conversations;
   const rows = inMode.filter((c) => !q || [counterpart(c, role), c.listing?.name, c.lastMessage?.body].some((s) => s?.toLowerCase().includes(q)));
   const none = q

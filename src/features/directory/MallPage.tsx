@@ -129,7 +129,6 @@ export default function MallPage() {
           </EmptyState>
         ) : (
           <ul className={grid}>
-            {/* "Part of <this mall>" on every card is noise on the mall's own page. */}
             {mall.substores.map((s) => <li key={s.id} className="min-w-0"><StoreCard store={{ ...s, mall: null }} /></li>)}
           </ul>
         )}

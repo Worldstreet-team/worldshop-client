@@ -33,7 +33,6 @@ export interface UpdateReviewInput {
 }
 
 export const reviewService = {
-    /** Get paginated reviews for a product */
     getProductReviews: async (
         productId: string,
         options: { sortBy?: string; rating?: number } = {},
@@ -49,7 +48,6 @@ export const reviewService = {
         const payload = await api.get<{ success: boolean; data: Review[]; summary: ReviewSummary; pagination: ReviewsResponse['pagination'] }>(
             `/products/${productId}/reviews?${params.toString()}`,
         );
-        // The backend returns { success, data, summary, pagination }
         return {
             data: payload.data,
             summary: payload.summary,
@@ -57,7 +55,6 @@ export const reviewService = {
         };
     },
 
-    /** Get review summary for a product */
     getSummary: async (productId: string): Promise<ReviewSummary> => {
         const res = await api.get<{ success: boolean; summary: ReviewSummary }>(
             `/products/${productId}/reviews/summary`,
@@ -65,7 +62,6 @@ export const reviewService = {
         return res.summary;
     },
 
-    /** Get current user's review for a product */
     getMyReview: async (productId: string): Promise<Review | null> => {
         const res = await api.get<{ success: boolean; review: Review | null }>(
             `/products/${productId}/reviews/mine`,
@@ -73,7 +69,6 @@ export const reviewService = {
         return res.review;
     },
 
-    /** Create a review */
     create: async (productId: string, data: CreateReviewInput): Promise<Review> => {
         const res = await api.post<{ success: boolean; review: Review }>(
             `/products/${productId}/reviews`,
@@ -82,7 +77,6 @@ export const reviewService = {
         return res.review;
     },
 
-    /** Update own review */
     update: async (productId: string, reviewId: string, data: UpdateReviewInput): Promise<Review> => {
         const res = await api.put<{ success: boolean; review: Review }>(
             `/products/${productId}/reviews/${reviewId}`,
@@ -91,7 +85,6 @@ export const reviewService = {
         return res.review;
     },
 
-    /** Delete own review */
     delete: async (productId: string, reviewId: string): Promise<void> => {
         await api.delete(`/products/${productId}/reviews/${reviewId}`);
     },

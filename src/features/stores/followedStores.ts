@@ -1,13 +1,5 @@
 import { useSyncExternalStore } from 'react';
 
-/**
- * Stores the buyer follows, kept in this browser.
- *
- * The API has no follow endpoint, so this is local in the same way saved
- * listings are: it survives a reload and follows the buyer across tabs, but
- * not to another device, and the seller is not told.
- */
-
 const KEY = 'ws:following';
 
 let cache: string[] | null = null;

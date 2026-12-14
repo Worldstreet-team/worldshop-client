@@ -8,15 +8,12 @@ import type { ListingWithSeller } from "@ws/lib/data/types";
 import { checkItems, checkSearches } from "./model";
 import { alertsNow, updateAlerts } from "./store";
 
-/** Total for a saved search's results URL, from the same endpoint the filter sheet uses. */
 export async function searchTotal(href: string, signal?: AbortSignal) {
   const query = href.split("?")[1] ?? "";
   const res = await localFetch(`/api/search-count?${query}`, { signal });
   return ((await res.json()) as { total: number }).total;
 }
 
-/* Checks alerts when a tab opens and every few minutes while it stays open. Production
-   evaluates them on the server and sends push/email (R-012); this stands in for that. */
 export function AlertsWatcher() {
   useEffect(() => {
     if (!rules.flags.alerts) return;

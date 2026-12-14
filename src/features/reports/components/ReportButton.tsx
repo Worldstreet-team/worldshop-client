@@ -16,19 +16,6 @@ import {
 import { useUIStore } from '@/shared/store/uiStore';
 import { toApiError } from '@/shared/lib/api';
 
-/**
- * Report a listing, store or review.
- *
- * Deliberately understated — a prominent "Report" button next to every listing
- * invites idle clicking, and the queue is ranked by how many distinct people
- * flag a thing, so noise directly degrades the signal an admin works from.
- *
- * Two outcomes are not errors and are not worded as such:
- *   - **409** means you already reported this. That is the dedupe guard working;
- *     one person cannot inflate the count.
- *   - **401** means sign in first, so we send them to login rather than failing.
- */
-
 const errMessage = (err: unknown, fallback: string) => {
   const e = toApiError(err, fallback);
   const fieldError = e.errors && Object.values(e.errors)[0];
@@ -45,7 +32,6 @@ export default function ReportButton({
   targetType: ReportTargetType;
   targetId: string;
   label?: string;
-  /** Shown in the dialog so it is obvious what is being reported. */
   targetName?: string;
 }) {
   const id = useId();
@@ -90,7 +76,6 @@ export default function ReportButton({
       setDone(true);
       addToast({ type: 'success', message: 'Thanks — our team will review this.' });
     } catch (err: unknown) {
-      // Already reported is the dedupe guard working, not a failure.
       if (errStatus(err) === 409) {
         setDone(true);
         addToast({ type: 'info', message: 'You have already reported this — our team is looking at it.' });

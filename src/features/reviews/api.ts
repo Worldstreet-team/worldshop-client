@@ -1,16 +1,6 @@
 import { api } from '@/shared/lib/api';
 import type { ApiResponse } from '@/shared/types/common.types';
 
-/**
- * Listing and store reviews.
- *
- * Reviews are anchored to chat, not to a purchase — there are no purchases.
- * Reviewing requires having messaged the seller about the item; the verified
- * badge additionally requires that they replied. That split is deliberate:
- * requiring a reply to review at all would let a seller silence anyone by
- * ignoring them.
- */
-
 export interface MarketplaceReview {
   id: string;
   rating: number;
@@ -18,7 +8,6 @@ export interface MarketplaceReview {
   comment: string;
   userName: string;
   userId: string;
-  /** True when the seller actually replied to this reviewer. */
   isVerified: boolean;
   vendorReply: string | null;
   vendorRepliedAt: string | null;
@@ -26,7 +15,6 @@ export interface MarketplaceReview {
   createdAt: string;
   updatedAt: string;
   product?: { id: string; name: string; slug: string };
-  /** Not sent by the live API yet; the helpful count and photo strip appear when they are. */
   helpfulCount?: number;
   photos?: string[];
 }
@@ -61,19 +49,12 @@ export const marketplaceReviewService = {
   forStore: (slug: string, params?: { page?: number; limit?: number; verifiedOnly?: boolean }) =>
     api.get<ReviewListResponse>(`/stores/${slug}/reviews`, params as Record<string, unknown>),
 
-  /**
-   * The owner's own reviews. Separate from the public store route, which
-   * enforces visibility — a vendor whose subscription lapsed still needs to read
-   * and answer reviews.
-   */
   mineAsVendor: (params?: { page?: number; limit?: number; unrepliedOnly?: boolean }) =>
     api.get<ReviewListResponse>('/stores/me/reviews', params as Record<string, unknown>),
 
-  /** Removes the vendor's reply, leaving the review standing. */
   removeReply: (reviewId: string) =>
     api.delete<ApiResponse<MarketplaceReview>>(`/reviews/${reviewId}/reply`),
 
-  /** Lets the UI explain the rule before someone writes a review. */
   eligibility: (listingId: string) =>
     api.get<ApiResponse<ReviewEligibility>>(`/listings/${listingId}/reviews/eligibility`),
 
@@ -88,7 +69,6 @@ export const marketplaceReviewService = {
 
   remove: (reviewId: string) => api.delete<ApiResponse<null>>(`/reviews/${reviewId}`),
 
-  /** Vendor's public right of reply. */
   reply: (reviewId: string, reply: string) =>
     api.post<ApiResponse<MarketplaceReview>>(`/reviews/${reviewId}/reply`, { reply }),
 };

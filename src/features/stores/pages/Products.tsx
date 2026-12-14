@@ -28,32 +28,12 @@ import DealModal from '@/features/stores/components/vendor/DealModal';
 import BulkDealModal from '@/features/stores/components/vendor/BulkDealModal';
 import { liveDeal } from '@/features/stores/hooks/useListingEditor';
 
-/**
- * Manage a catalogue's listings: search and status, a selectable table, a pager
- * with page sizes. Used by the mall console for each of its stores.
- *
- * Two independent gates decide whether a listing is actually on the
- * marketplace: the listing must be published, and the store must be paid up.
- * A seller who has published everything and still sees nothing live needs to
- * be told which gate is closed, so the store's own state is shown here too,
- * not just per-listing status.
- *
- * Nothing is sold on the platform, so there are no sales or sold states.
- */
-
 const errMessage = (err: unknown, fallback: string) => {
   const e = toApiError(err, fallback);
   const fieldError = e.errors && Object.values(e.errors)[0];
   return fieldError || e.message;
 };
 
-/**
- * The publish endpoint reports every failed standard in one string, joined with
- * "; " behind a fixed prefix. Split back into individual problems so a rejection
- * reads as the same checklist the row already shows for a known-blocked draft,
- * rather than one long sentence. Single-gate errors (bad category, removed
- * listing) carry no prefix and pass through as a one-item list.
- */
 const REQUIREMENTS_PREFIX = 'Listing does not meet the requirements: ';
 const asProblems = (message: string): string[] =>
   message.startsWith(REQUIREMENTS_PREFIX)
@@ -77,9 +57,6 @@ const STATUS_BADGE: Record<Status, { tone: 'success' | 'warning' | 'secondary' |
   REMOVED: { tone: 'destructive', label: 'Removed by admin' },
 };
 
-// The vendor table shows a dash for an unpriced fixed listing: the
-// buyer-facing "Contact for price" would read oddly in the seller's own
-// console. ₦ formatting still comes from the shared util so it cannot drift.
 function priceLabel(l: Listing): string {
   if (l.priceType === 'ON_REQUEST') return 'On request';
   if (l.priceType === 'RANGE' && l.basePrice != null && l.maxPrice != null) {
@@ -98,7 +75,6 @@ const SORT_VALUE: Record<SortKey, (l: Listing) => number | string> = {
   posted: (l) => Date.parse(l.publishedAt ?? l.updatedAt) || 0,
 };
 
-/** Page numbers with gaps, at most seven slots: 1 … 4 5 6 … 12. */
 function pageList(page: number, count: number): Array<number | 'gap'> {
   if (count <= 7) return Array.from({ length: count }, (_, i) => i + 1);
   const out: Array<number | 'gap'> = [1];
@@ -123,8 +99,6 @@ function csvOf(rows: Listing[]): string {
 }
 
 export default function VendorListings() {
-  // Which catalogue this page manages: the personal store's by default, or a
-  // mall substore's when rendered inside a SubstoreListingApiProvider.
   const { api: listingService, productsBasePath, dashboardPath, parent, getVisibility } = useListingApi();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -132,32 +106,21 @@ export default function VendorListings() {
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
-  // A Set, not a single id: otherwise starting an action on one row while
-  // another row's action is still in flight would re-enable that row's
-  // buttons early, letting a second click race the first.
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
-  /**
-   * Why a publish attempt was rejected, per listing. Kept in state rather than
-   * left to the toast: the toast auto-dismisses, and the vendor needs the
-   * checklist to stay on screen while they go and fix it.
-   */
   const [publishErrors, setPublishErrors] = useState<Record<string, string[]>>({});
   const [storeLive, setStoreLive] = useState<boolean | null>(null);
   const [tab, setTab] = useState<Status | 'ALL'>('ALL');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  // The top bar's search lands here as ?q=.
   const [search, setSearch] = useState(() => params.get('q') ?? '');
   const [appliedSearch, setAppliedSearch] = useState(() => params.get('q') ?? '');
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  // The listing whose deal is being set or edited from its row menu.
   const [dealFor, setDealFor] = useState<Listing | null>(null);
   const [bulkDeal, setBulkDeal] = useState(false);
   const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' } | null>(null);
   const addToast = useUIStore((s) => s.addToast);
   usePageTitle('Listings');
 
-  // A new ?q= from the top bar while already on this page.
   const urlQ = params.get('q') ?? '';
   const [seenQ, setSeenQ] = useState(urlQ);
   if (seenQ !== urlQ) {
@@ -178,9 +141,6 @@ export default function VendorListings() {
       };
       const res = await listingService.list(filters);
       setListings(res.data);
-      // Pinned rejections describe the rows we are replacing, and the refetched
-      // compliance annotation supersedes them. Keeping them would show a vendor
-      // a stale reason for a problem they may have just fixed.
       setPublishErrors({});
       setSelected(new Set());
       setTotal(res.pagination.total);
@@ -190,17 +150,12 @@ export default function VendorListings() {
     } finally {
       setLoading(false);
     }
-    // listingService comes from context: navigating between two substores
-    // swaps it WITHOUT remounting this component, so omitting it here would
-    // keep serving the previous substore's catalogue.
   }, [page, pageSize, tab, appliedSearch, addToast, listingService]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  // One count per status for the segmented control. The list endpoint is the
-  // only source that works for a substore too, so each is a one-row read.
   const counts = useQuery({
     queryKey: ['vendor', 'listing-counts', productsBasePath, total],
     queryFn: async () => {
@@ -215,8 +170,6 @@ export default function VendorListings() {
     staleTime: 30_000,
   });
 
-  // Whether publishing will actually make anything visible depends on the
-  // subscription, so the answer is fetched once and shown up front.
   useEffect(() => {
     let cancelled = false;
     getVisibility()
@@ -239,11 +192,6 @@ export default function VendorListings() {
       return next;
     });
 
-  /**
-   * Publishing runs the category's listing standards server-side. A rejection
-   * is a checklist of what is missing, so it is surfaced verbatim rather than
-   * flattened into "could not publish".
-   */
   const publish = async (listing: Listing, quiet = false) => {
     markBusy(listing.id);
     try {
@@ -252,7 +200,6 @@ export default function VendorListings() {
       return true;
     } catch (err: unknown) {
       const message = errMessage(err, 'Could not publish this listing');
-      // Pinned to the row as well as toasted, so it survives the toast timeout.
       setPublishErrors((prev) => ({ ...prev, [listing.id]: asProblems(message) }));
       if (!quiet) addToast({ type: 'error', message });
       return false;
@@ -291,16 +238,13 @@ export default function VendorListings() {
 
   const one = async (action: (l: Listing) => Promise<boolean>, l: Listing) => {
     const ok = await action(l);
-    // A failed publish keeps its pinned checklist; reloading would clear it.
     if (ok) await load();
   };
 
-  // Show and Hide are greyed out when nothing selected can take them.
   const selectedRows = listings.filter((l) => selected.has(l.id));
   const canShow = selectedRows.some((l) => l.status === 'DRAFT' || l.status === 'HIDDEN');
   const canHide = selectedRows.some((l) => l.status === 'PUBLISHED');
 
-  /** Show publishes drafts and unhides hidden listings: both make them visible. */
   const bulk = async (kind: 'show' | 'hide' | 'delete') => {
     const rows = selectedRows;
     const eligible = rows.filter((l) =>
@@ -323,8 +267,6 @@ export default function VendorListings() {
         ? `${done} of ${eligible.length} ${verb}.${kind === 'show' ? ' The rest show why on their rows.' : ''}`
         : `${done} ${done === 1 ? 'listing' : 'listings'} ${verb}.`,
     });
-    // Reloading clears the pinned checklists, so a publish that left some
-    // behind keeps the rows it has and only drops the selection.
     if (kind === 'show' && failed.length) {
       const ok = new Set(eligible.filter((l) => !failed.includes(l)).map((l) => l.id));
       setListings((prev) => prev.map((l) => (ok.has(l.id) ? { ...l, status: 'PUBLISHED' } : l)));
@@ -388,8 +330,6 @@ export default function VendorListings() {
 
   return (
     <div className="flex flex-col gap-stack-lg">
-      {/* Only a substore has a parent: its listings are reached THROUGH the
-          substore list, and nothing in the sidebar leads back there. */}
       {parent && (
         <Button asChild variant="ghost" size="sm" className="self-start">
           <Link to={parent.to}><ArrowLeftIcon aria-hidden />{parent.label}</Link>
@@ -409,8 +349,6 @@ export default function VendorListings() {
         </div>
       </header>
 
-      {/* The second gate. Without this, a seller who published everything and
-          sees nothing on the marketplace has no way to know why. */}
       {storeLive === false && (
         <Alert tone="info">
           Your store is not visible to buyers yet, so published listings stay private. <Link to={dashboardPath} className="underline">Activate</Link>
@@ -461,7 +399,6 @@ export default function VendorListings() {
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
-                // Emptying the box shows everything again without a submit.
                 if (!e.target.value) {
                   applySearch('');
                   if (params.has('q')) setParams({}, { replace: true });
@@ -515,12 +452,7 @@ export default function VendorListings() {
           <TableBody>
             {rows.map((l) => {
                     const busy = busyIds.has(l.id);
-                    // A real rejection wins over the precomputed annotation:
-                    // it is both fresher and authoritative, and it covers
-                    // gates the annotation does not model.
                     const rejected = publishErrors[l.id];
-                    // Absent on older server builds: treat unknown as
-                    // publishable and let the endpoint be the authority.
                     const blockers = rejected ?? (l.compliance?.compliant === false ? l.compliance.problems : []);
                     const thumb = firstImage(l);
                     const place = formatLocation([l.city, l.state], l.country);
@@ -531,13 +463,9 @@ export default function VendorListings() {
                         ? [{ label: 'Removed by admin. Contact support', onSelect: () => {}, disabled: true }]
                         : [
                             { label: 'Edit', onSelect: () => navigate(`${productsBasePath}/${l.id}`) },
-                            // Deals need a single price to cut, so ranges and
-                            // "contact for price" listings do not get the option.
                             ...(l.priceType === 'FIXED'
                               ? [{ label: onDeal ? 'Edit deal' : 'Put on deal', onSelect: () => setDealFor(l), disabled: busy }]
                               : []),
-                            // The buyer's view of a live listing, in a new tab so
-                            // the vendor keeps their place in this list.
                             ...(l.status === 'PUBLISHED'
                               ? [{ label: 'View on marketplace', onSelect: () => window.open(listingPath(l), '_blank', 'noopener') }]
                               : []),
@@ -570,9 +498,6 @@ export default function VendorListings() {
                         <span className="block type-caption text-fg-muted max-sm:hidden">
                           {[l.condition?.toLowerCase(), l.category?.name ?? 'No category', place].filter(Boolean).join(' · ')}
                         </span>
-                        {/* Why this listing cannot go live, stated before the
-                            seller clicks Publish. Suppressed once published:
-                            it is already on the marketplace. */}
                         {blockers.length > 0 && l.status !== 'PUBLISHED' && (
                           <div className="type-caption text-warning-text">
                             {rejected && <strong>Publish failed:</strong>}

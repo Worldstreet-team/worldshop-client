@@ -17,11 +17,6 @@ const errMessage = (err: unknown, fallback: string) => {
   return fieldError || e.message;
 };
 
-/**
- * `storeSlug` widens the list to everything written about the seller. Writing
- * stays anchored to the listing either way, and the list lives under the
- * listing's query key so posting or deleting a review refreshes it.
- */
 export function useListingReviews(listingId: string, storeSlug?: string) {
   const { isSignedIn } = useAuth();
   const addToast = useUIStore((s) => s.addToast);

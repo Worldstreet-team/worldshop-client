@@ -8,12 +8,6 @@ import { kobo } from "@ws/lib/money";
 import type { DealListing } from "./data";
 import type { Message, Role, Thread } from "./model";
 
-/*
- * The inbox over the marketplace's chat API. The reference kept conversations in the
- * browser (model.ts + store.ts); here they are real threads between a buyer and a
- * shop, so the UI's Thread and Message shapes are built from the API's records.
- */
-
 export const sideOf = (role: Role): InboxSide => (role === "buyer" ? "buying" : "selling");
 
 const KEYS = {
@@ -50,7 +44,6 @@ export function toThread(c: ConversationThread): Thread {
   return { id: c.id, seller_id: c.storeId, messages };
 }
 
-/** The listing a conversation hangs off, from the thread itself when the live list no longer has it. */
 export function listingFromConversation(c: ConversationSummary): DealListing | undefined {
   if (!c.listing) return undefined;
   const photo = (c.listing.images as Array<{ url?: string; key?: string }>)[0];
@@ -72,7 +65,6 @@ export function listingFromConversation(c: ConversationSummary): DealListing | u
 export const threadHref = (id: string) => `/inbox/${id}`;
 export const listingHref = (l: Pick<DealListing, "id" | "slug">) => listingPath(l);
 
-/** Sends into an open thread, or starts one from a listing (buyers only). */
 export function useSend(onStarted: (conversationId: string) => void) {
   const client = useQueryClient();
   return useMutation({
@@ -98,7 +90,6 @@ export function useMarkRead() {
     mutationFn: (id: string) => chatService.markRead(id),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ["ws-chat", "list"] });
-      // the account's unread count and the Seller Hub overview count the same messages
       void client.invalidateQueries({ queryKey: queryKeys.unreadCount() });
       void client.invalidateQueries({ queryKey: queryKeys.vendorDashboard() });
     },

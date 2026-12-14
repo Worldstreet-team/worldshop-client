@@ -6,11 +6,6 @@ export const DIRECTORY_PAGE_SIZE = 24;
 
 export type DirectoryToken = { key: string; label: string; clear: () => void };
 
-/**
- * Location + page for the store and mall directories, kept in the URL for the
- * same reason Browse keeps its filters there: "stores in Lagos, page 2" has to
- * survive a shared link and the back button.
- */
 export function useDirectoryFilters() {
   const [params, setParams] = useSearchParams();
   const { countryOf } = useLocations();

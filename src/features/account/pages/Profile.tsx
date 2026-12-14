@@ -18,8 +18,6 @@ import { toast } from '@/shared/store/uiStore';
 import type { UserProfile, Gender } from '@/features/auth/types';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 
-// ─── Validation Schema ───────────────────────────────────────
-
 const profileSchema = z.object({
   firstName: z.string().min(2, 'First name must be at least 2 characters'),
   lastName: z.string().min(2, 'Last name must be at least 2 characters'),
@@ -30,7 +28,6 @@ const profileSchema = z.object({
 
 type ProfileFormData = z.infer<typeof profileSchema>;
 
-// A select item cannot have an empty value, so "" travels as "none".
 const genderOptions: { value: Gender | 'none'; label: string }[] = [
   { value: 'none', label: 'Not specified' },
   { value: 'MALE', label: 'Male' },
@@ -40,8 +37,6 @@ const genderOptions: { value: Gender | 'none'; label: string }[] = [
 ];
 
 const securityUrl = `${(import.meta.env.VITE_LOGIN_URL || 'https://worldstreetgold.com/login').replace(/\/login\/?$/, '')}/account/security`;
-
-// ─── Component ───────────────────────────────────────────────
 
 export default function ProfilePage() {
   usePageTitle('Profile');
@@ -69,8 +64,6 @@ export default function ProfilePage() {
     },
   });
 
-  // ─── Fetch profile on mount (wait for auth) ────────────────
-
   useEffect(() => {
     let cancelled = false;
 
@@ -82,7 +75,6 @@ export default function ProfilePage() {
         const p = res.data;
         setProfile(p);
 
-        // Get fresh auth store user for fallback if profile has empty names
         const freshUser = useAuthStore.getState().user;
 
         reset({
@@ -93,8 +85,6 @@ export default function ProfilePage() {
           gender: (p.gender as ProfileFormData['gender']) ?? '',
         });
       } catch {
-        // No profile yet or server error — show form with auth store data
-        // Read fresh user from the store to avoid stale closure
         const freshUser = useAuthStore.getState().user;
         if (!cancelled) {
           setIsNewProfile(true);
@@ -115,8 +105,6 @@ export default function ProfilePage() {
     return () => { cancelled = true; };
   }, [reset]);
 
-  // ─── Submit handler ────────────────────────────────────────
-
   const onSubmit = async (data: ProfileFormData) => {
     setIsSaving(true);
     try {
@@ -134,7 +122,6 @@ export default function ProfilePage() {
       setProfile(updated);
       setIsNewProfile(false);
 
-      // Sync first/last name back to auth store so header updates
       updateUser({ firstName: updated.firstName, lastName: updated.lastName });
 
       reset({
@@ -212,7 +199,6 @@ export default function ProfilePage() {
           <Field label="Last name" htmlFor="lastName" error={errors.lastName?.message}>
             <Input id="lastName" autoComplete="family-name" required aria-invalid={!!errors.lastName} {...register('lastName')} />
           </Field>
-          {/* Email is read only: the WorldStreet account owns it. */}
           <Field label="Email address" htmlFor="email" hint="Managed by your WorldStreet account">
             <Input id="email" type="email" value={email} disabled />
           </Field>
@@ -227,7 +213,6 @@ export default function ProfilePage() {
               control={control}
               name="gender"
               render={({ field }) => (
-                // Radix reports "" while it syncs a value set from outside; that is not a choice.
                 <Select value={field.value || 'none'} onValueChange={(v) => v && field.onChange(v === 'none' ? '' : v)}>
                   <SelectTrigger id="gender" className="w-full"><SelectValue /></SelectTrigger>
                   <SelectContent>

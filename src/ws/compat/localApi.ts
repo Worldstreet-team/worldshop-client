@@ -9,13 +9,6 @@ import { parseRadius } from "@ws/lib/search/radius";
 import { runSearch } from "@ws/lib/search/run";
 import { suggest } from "@ws/lib/search/suggest";
 
-/*
- * The reference app's three internal endpoints (app/api/*), answered in the browser.
- * Its client components fetch them; with no Next server here they call localFetch,
- * which runs the same handler code over the same repos and returns a Response, so the
- * callers' parsing stays as written.
- */
-
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
 
 function paramsOf(sp: URLSearchParams): Record<string, string | string[]> {
@@ -27,7 +20,6 @@ function paramsOf(sp: URLSearchParams): Record<string, string | string[]> {
   return out;
 }
 
-/** /api/listings?ids=a,b: device-kept lists (Saved, Recently viewed). Sold and ended come back so Saved can mark them. */
 async function listings(sp: URLSearchParams) {
   const SHOWN: ListingStatus[] = ["live", "reserved", "sold", "ended", "paused"];
   const ids = (sp.get("ids") ?? "")
@@ -38,7 +30,6 @@ async function listings(sp: URLSearchParams) {
   return json({ items: await repos.listings.list({ ids, status: SHOWN }) });
 }
 
-/** /api/search-count?…: the filter sheet's "Show N results". Same search as the page. */
 async function searchCount(sp: URLSearchParams) {
   const params = paramsOf(sp);
   const parsed = parseQuery(sp.get("q") ?? undefined);
@@ -59,7 +50,6 @@ async function searchCount(sp: URLSearchParams) {
   return json({ total: result.total });
 }
 
-/** /api/suggest?q=…&max=…: the search box's type-ahead. */
 async function suggestions(sp: URLSearchParams) {
   const typed = (sp.get("q") ?? "").slice(0, 200);
   const max = Math.min(Number(sp.get("max")) || rules.search.maxSuggestions, rules.search.maxSuggestions);

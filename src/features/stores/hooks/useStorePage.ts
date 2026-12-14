@@ -42,8 +42,6 @@ export function useStorePage(slug: string | undefined, filters: StoreListingFilt
     placeholderData: keepPreviousData,
   });
 
-  // There is no per-store category endpoint, so the chips come from one wide
-  // unfiltered read of the catalogue — stores are small enough for that.
   const catalogueQuery = useQuery({
     queryKey: queryKeys.storeCatalogue(slug ?? ''),
     queryFn: () => publicMarketplace.getStoreListings(slug as string, { page: 1, limit: CATALOGUE_LIMIT }),
@@ -81,7 +79,6 @@ export function useStorePage(slug: string | undefined, filters: StoreListingFilt
     failed: listingsQuery.isError,
     retry: () => listingsQuery.refetch(),
     catalogueTotal: catalogueQuery.data?.pagination.total ?? null,
-    /** The unfiltered first page of the catalogue, newest first. */
     catalogue: catalogueQuery.data?.data ?? NO_ROWS,
     categories,
     prefetchPage,

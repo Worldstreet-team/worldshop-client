@@ -1,19 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { toast } from "@/components/ui/toast";
 
-/*
- * The WorldStore UI's session, backed by Clerk.
- *
- * The reference kept a device-local demo session behind this API. The API stays:
- * components ask useSession() whether someone is signed in, and gated actions go
- * through requireAuth(), which asks a guest to sign in first (R-004). ClerkSession
- * (features/auth/ClerkSession.tsx) pushes Clerk's state in here.
- *
- * Signing in leaves the page: WorldStore is a Clerk satellite of worldstreetgold.com,
- * whose sign-in comes back to the page the buyer was on. The tapped action does not
- * survive that round trip, so the buyer taps it again on return.
- */
-
 export type Session = { signedIn: boolean; loaded: boolean; firstName: string | null; initials: string; avatar: string | null };
 
 let current: Session = { signedIn: false, loaded: false, firstName: null, initials: "", avatar: null };
@@ -67,7 +54,6 @@ export function useSession(): Session {
   );
 }
 
-/** Runs `action` now if signed in; otherwise asks the guest to sign in first. */
 export function requireAuth(reason: string, action: () => void) {
   if (current.signedIn) {
     action();
@@ -77,7 +63,6 @@ export function requireAuth(reason: string, action: () => void) {
   if (!document.getElementById("sign-in-sheet")) toast(`Sign in to ${reason}`, { action: { label: "Sign in", onClick: signIn } });
 }
 
-/** Hands off to the WorldStreet sign-in, which returns to this page. */
 export function signIn() {
   setPrompt(null);
   const back = window.location.pathname + window.location.search;

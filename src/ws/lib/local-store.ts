@@ -1,9 +1,3 @@
-/*
- * A tiny external store over localStorage for useSyncExternalStore (PLAN §7 Q4: no state
- * library yet). Storage can be missing or throw (private mode, blocked site data), so
- * every read and write is guarded and the store keeps working in memory. The server
- * and the first client render see `initial`, which keeps hydration consistent.
- */
 export type LocalStore<T> = {
   get(): T;
   set(next: T): void;
@@ -44,7 +38,6 @@ export function createLocalStore<T>(key: string, initial: T, parse: (raw: unknow
         window.localStorage.setItem(key, JSON.stringify(next));
       } catch {
         if (options.requirePersistence) throw new Error(options.persistenceError ?? "Could not save on this device. Browser storage may be full or blocked. Remove attachments or free space, then retry; your message has not been sent.");
-        // Optional persistence (saved items/drafts) can still work in memory.
       }
       value = next;
       loaded = true;

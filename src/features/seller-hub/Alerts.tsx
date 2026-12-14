@@ -10,7 +10,6 @@ const TONE = {
   info: 'bg-info-bg-subtle text-info-text',
 };
 
-/** What needs doing, most urgent first, each with the one action that settles it. */
 export function Alerts({ data }: { data: VendorDashboard }) {
   const pay = usePay(data);
   if (!data.alerts.length) return null;

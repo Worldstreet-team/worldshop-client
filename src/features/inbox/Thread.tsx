@@ -26,23 +26,20 @@ type Props = {
   who: { name: string; logo?: string; status?: string };
   backHref: string;
   loading: boolean;
-  /** WorldStore closed the conversation; nothing more can be sent. */
   closed: boolean;
   sending: boolean;
   error: string;
   onSend: (body: string, done: () => void) => void;
-  /** Header button for the listing and seller details, below the width that shows them. */
   details: ReactNode;
 };
 
 export function Thread({ listing, messages, role, who, backHref, loading, closed, sending, error, onSend, details }: Props) {
   const [draft, setDraft] = useDraft(`${role}:${listing.id}`);
   const [acknowledge, setAcknowledge] = useState(false);
-  const [now] = useState(Date.now); // "Today" labels; read once per mount
+  const [now] = useState(Date.now);
   const risky = unsafeMessage(draft);
   const log = useRef<HTMLDivElement>(null);
 
-  // Keep the newest message in view, but only while the reader is already at the bottom.
   const pinned = useRef(true);
   useEffect(() => {
     const el = log.current;

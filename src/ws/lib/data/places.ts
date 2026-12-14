@@ -1,16 +1,6 @@
 import { AREAS } from "@ws/lib/areas";
 import type { LatLng } from "@ws/lib/geo";
 
-/*
- * Where a listing or shop is, from the city and state the API gives as text. The
- * WorldStore UI measures distance between points, so each place gets a centroid:
- * the named area when the city is one the location picker knows ("Ikeja", "Lekki"),
- * else the state's capital. That is the same precision the reference works at (area
- * centroids, never an address); only the fallback is coarser.
- *
- * Reference data: approximate capital coordinates, one per state and the FCT.
- */
-
 const STATE_CENTROIDS: Record<string, LatLng> = {
   abia: { lat: 5.5249, lng: 7.4942 },
   adamawa: { lat: 9.2035, lng: 12.4954 },
@@ -53,7 +43,6 @@ const STATE_CENTROIDS: Record<string, LatLng> = {
 
 const key = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
 
-/** The states the API spells differently from the table ("FCT - Abuja", "Abuja"). */
 function stateKey(state: string): string {
   const s = state.toLowerCase().trim();
   if (s.startsWith("fct") || s.includes("abuja")) return "fct";
@@ -62,11 +51,6 @@ function stateKey(state: string): string {
 
 export type Located = LatLng & { area: string; city: string; state: string; known: boolean };
 
-/**
- * A place for display and distance. `known` is false when neither the city nor the
- * state could be placed; the UI then leaves the distance out rather than measure from
- * a guess.
- */
 export function locate(city: string | null | undefined, state: string | null | undefined): Located {
   const cleanState = state && state.toLowerCase() !== "unspecified" ? state.trim() : "";
   const cleanCity = city?.trim() ?? "";
@@ -76,6 +60,5 @@ export function locate(city: string | null | undefined, state: string | null | u
   const centroid = cleanState ? STATE_CENTROIDS[stateKey(cleanState)] : undefined;
   const label = cleanCity || cleanState || "Nigeria";
   if (centroid) return { ...centroid, area: label, city: cleanCity || cleanState, state: cleanState, known: true };
-  // Nowhere to put it: the middle of the country, flagged so no distance is printed.
   return { lat: 9.082, lng: 8.6753, area: label, city: label, state: cleanState, known: false };
 }

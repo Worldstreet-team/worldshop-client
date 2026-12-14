@@ -40,7 +40,6 @@ export function StoreScreen({ seller, initial, items, anchor, reviews, titles, d
   const [tab, setTab] = useState<StoreTab>(initial);
   const onLinkClick = useSpaLinks();
   const { positive_percent, count } = seller.feedback;
-  // The tab is kept in the URL so a shared or reloaded link opens the same one.
   const choose = (next: string) => {
     setTab(next as StoreTab);
     const url = new URL(window.location.href);

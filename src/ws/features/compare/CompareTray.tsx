@@ -5,7 +5,6 @@ import { rules } from "@ws/config/marketplace-rules";
 import { useListings } from "@ws/features/saved/useListings";
 import { clearCompare, compareHref, toggleCompare, useCompare } from "./store";
 
-/** Stays at the bottom of the screen while anything is picked. */
 export function CompareTray() {
   const ids = useCompare();
   const { pathname } = useLocation();

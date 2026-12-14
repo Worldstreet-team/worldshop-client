@@ -13,7 +13,6 @@ import type { ListingWithSeller } from '@ws/lib/data/types';
 import { formatDayRange } from '@ws/lib/format';
 import { formatPrice } from '@ws/lib/money';
 
-/** One column per listing, one row per fact, so differences line up. A dash means the seller didn't say. */
 export function CompareScreen({ listings }: { listings: readonly ListingWithSeller[] }) {
   const navigate = useNavigate();
 
@@ -26,7 +25,6 @@ export function CompareScreen({ listings }: { listings: readonly ListingWithSell
   }
 
   const keys = [...new Set(listings.flatMap((l) => l.attributes.map((a) => a.key)))];
-  // "Contact for price" has no number, so it can't be the cheapest.
   const cheapest = Math.min(...listings.filter((l) => l.price_kind !== 'on_request').map((l) => l.price_minor));
   const rows: [string, (l: ListingWithSeller) => ReactNode][] = [
     ['Price', (l) => <span className={l.price_kind !== 'on_request' && l.price_minor === cheapest ? 'font-semibold text-success-text' : 'font-semibold'}>{priceText(l)}</span>],

@@ -5,17 +5,6 @@ import { useSession } from "@ws/features/auth/session";
 import { useConversations } from "@ws/features/negotiation/live";
 import { createLocalStore } from "@ws/lib/local-store";
 
-/*
- * Notifications (SCR-017). The bell's count is the number of unread items in the panel,
- * read from the same list, so the two can't disagree (flows Part H guardrail: badge
- * counts equal panel contents; audit F5).
- *
- * Two sources: saved-search and price alerts, which the browser computes and keeps
- * (AlertsWatcher), and conversations with unread messages, which come from the chat
- * API on the inbox's own queries. A message notice is the thread itself, so it clears
- * when the thread is read, here or on any other device.
- */
-
 export type Notice = { id: string; title: string; body?: string; href: string; at: string; read: boolean };
 
 const store = createLocalStore<readonly Notice[]>("ws:notifications", [], (raw) =>
@@ -47,13 +36,14 @@ export function useNotices(): readonly Notice[] {
   }, [buying, selling, local]);
 }
 
-/** Marks the alerts read here and each unread conversation read on the server. */
 export function useMarkAllRead(notices: readonly Notice[]) {
   const client = useQueryClient();
-  return () => {
+  return async () => {
     markAllRead();
     const threads = notices.filter((n) => n.id.startsWith("chat:")).map((n) => n.id.slice(5));
-    if (threads.length) void Promise.allSettled(threads.map((id) => chatService.markRead(id))).then(() => client.invalidateQueries({ queryKey: ["ws-chat"] }));
+    if (!threads.length) return;
+    await Promise.allSettled(threads.map((id) => chatService.markRead(id)));
+    await client.invalidateQueries({ queryKey: ["ws-chat"] });
   };
 }
 
@@ -65,7 +55,6 @@ export function markAllRead() {
   store.set(store.get().map((n) => ({ ...n, read: true })));
 }
 
-/** For later phases (and tests): add a notice to the top of the list. */
 export function pushNotice(notice: Notice) {
   store.set([notice, ...store.get().filter((n) => n.id !== notice.id)]);
 }

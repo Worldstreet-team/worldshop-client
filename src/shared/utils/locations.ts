@@ -1,17 +1,3 @@
-/**
- * Location data for stores, malls and listings.
- *
- * Countries are ISO 3166-1 alpha-2 codes; a "state" is the display name of a
- * subdivision inside that country (state, province, region…). The country
- * list is small and inlined below (generated from `country-state-city`, kept
- * sorted by name). Subdivisions (~5k across the world) are the same package's
- * state dataset, loaded on demand through `loadStates()` so the initial bundle
- * does not carry half a megabyte of provinces. Nigeria's list is inlined too:
- * it is the default country, it renders before any lazy chunk lands, and it is
- * the exact spelling the existing rows were saved with ("FCT", not "Abuja
- * Federal Capital Territory").
- */
-
 export const DEFAULT_COUNTRY = 'NG';
 
 export interface CountryOption {
@@ -290,18 +276,15 @@ export const NIGERIAN_STATES: readonly string[] = [
   'Oyo', 'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara',
 ];
 
-/** Display name for a state (FCT reads as "FCT - Abuja"). */
 export function getStateDisplayName(state: string): string {
   return state === 'FCT' ? 'FCT - Abuja' : state;
 }
 
-/** Subdivision names of one country, or [] when the dataset has none. */
 export type StatesOf = (countryCode: string) => string[];
 
 let statesCache: StatesOf | null = null;
 let statesPending: Promise<StatesOf> | null = null;
 
-/** Synchronous view: the world dataset once loaded, Nigeria alone before that. */
 export function getLoadedStates(): StatesOf | null {
   return statesCache;
 }
@@ -312,7 +295,6 @@ export function statesOfSync(countryCode: string): string[] | null {
   return statesCache ? statesCache(key) : null;
 }
 
-/** Loads the world subdivision dataset once; later calls resolve immediately. */
 export function loadStates(): Promise<StatesOf> {
   if (statesCache) return Promise.resolve(statesCache);
   if (statesPending) return statesPending;
@@ -336,11 +318,6 @@ export function loadStates(): Promise<StatesOf> {
   return statesPending;
 }
 
-/** "Ikeja, Lagos" at home; "Harare, Harare Province, Zimbabwe" elsewhere. */
-/**
- * The value a server migration gave stores that predate the required state.
- * It means "not known", so it is never printed as if it were a place.
- */
 const UNKNOWN_STATE = 'unspecified';
 
 export function formatLocation(

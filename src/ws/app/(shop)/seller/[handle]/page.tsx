@@ -8,11 +8,6 @@ import { first } from "@ws/lib/search/params";
 import { dimensionAverages } from "@ws/lib/reviews";
 import { requestTime } from "@ws/lib/site";
 
-/* SCR-005 Seller shop (spec §13 SellerPublicProfile; flows B3 step 6): the header, then
-   Items, Reviews and About. Items are the shop's live listings; reviews are every review
-   of its items; About holds how it trades and the four detailed ratings. Seller pages
-   are public, so they're indexable. */
-
 const EVERY_STATUS: ListingStatus[] = ["draft", "in_review", "live", "rejected", "paused", "reserved", "sold", "ended", "removed"];
 const TABS: readonly StoreTab[] = ["items", "reviews", "about"];
 

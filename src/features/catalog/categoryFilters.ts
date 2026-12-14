@@ -3,16 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import type { Listing, PublicStore } from '@/features/stores/api';
 import { isVerifiedTier } from '@/features/stores/model';
 
-/**
- * The category page's filters, ported from the sandbox's /categories/:id.
- *
- * They run over the category's rows on the client rather than as API params,
- * because every option shows how many rows it would leave, and the browse
- * endpoint cannot count seller rating, free delivery or a reduced price. The
- * state still lives in the URL, as it does on Browse, so a filtered category
- * survives a share, a bookmark and the back button.
- */
-
 export type CategoryRow = Listing & { store: PublicStore };
 
 export const PRICE_BANDS = {
@@ -63,19 +53,14 @@ const EMPTY: CategoryFilterState = {
   verified: false,
 };
 
-// "Free delivery" is the delivery label the listing page shows; anything else
-// is delivery at a cost, which is not what the filter promises.
 const isFree = (r: CategoryRow) => Boolean(r.delivery && /free/i.test(r.delivery.label));
 const isReduced = (r: Listing) =>
   r.compareAtPrice != null && r.basePrice != null && r.compareAtPrice > r.basePrice;
 
-/** Share of the was-price taken off; 0 for a listing that is not reduced. */
 const discountOf = (r: Listing) =>
   isReduced(r) ? (r.compareAtPrice! - r.basePrice!) / r.compareAtPrice! : 0;
 
 function matches(r: CategoryRow, f: CategoryFilterState): boolean {
-  // "Contact for price" has no number to put in a band, so a price filter
-  // leaves it out rather than guessing which band it belongs in.
   if (f.price && (r.basePrice == null || !PRICE_BANDS[f.price].test(r.basePrice))) return false;
   if (f.rating && (r.store?.avgRating ?? 0) < RATINGS[f.rating]) return false;
   if (f.conditions.length && !(r.condition && f.conditions.includes(r.condition))) return false;
@@ -88,7 +73,6 @@ function matches(r: CategoryRow, f: CategoryFilterState): boolean {
 export const applyFilters = (rows: CategoryRow[], f: CategoryFilterState) =>
   rows.filter((r) => matches(r, f));
 
-/** How many rows the filters would leave with `patch` applied on top. */
 export const countWith = (
   rows: CategoryRow[],
   f: CategoryFilterState,
@@ -104,7 +88,6 @@ export const activeCount = (f: CategoryFilterState) =>
   (f.verified ? 1 : 0);
 
 export function sortRows<T extends Listing>(rows: T[], sort: string): T[] {
-  // Recommended is the order the API returned, newest first.
   if (!sort) return rows;
   const price = (r: T, missing: number) => r.basePrice ?? missing;
   return [...rows].sort((a, b) => {

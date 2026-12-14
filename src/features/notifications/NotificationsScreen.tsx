@@ -4,7 +4,6 @@ import { EmptyState } from '@/features/marketplace/EmptyState';
 import { unreadCount, useMarkAllRead, useNotices } from '@ws/features/notifications/store';
 import { NoticeList, NO_NOTICES } from './NoticeList';
 
-/** /notifications: the full list, for phones where the header has no bell. */
 export function NotificationsScreen() {
   const notices = useNotices();
   const unread = unreadCount(notices);

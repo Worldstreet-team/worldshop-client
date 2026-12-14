@@ -21,17 +21,6 @@ import ReportButton from '@/features/reports/components/ReportButton';
 import { useUIStore } from '@/shared/store/uiStore';
 import { toApiError } from '@/shared/lib/api';
 
-/**
- * The vendor's view of reviews on their store.
- *
- * Its real job is the right of reply. A vendor here has no refund, no
- * resolution and no way to make anything right — a public response is their
- * only answer to an unfair review, so replying is the primary action rather
- * than a buried one.
- *
- * Unanswered reviews come first by default, because that is the work.
- */
-
 const errMessage = (err: unknown, fallback: string) => {
   const e = toApiError(err, fallback);
   const fieldError = e.errors && Object.values(e.errors)[0];
@@ -41,7 +30,6 @@ const errMessage = (err: unknown, fallback: string) => {
 const initialsOf = (name: string) =>
   name.split(/\s+/).map((w) => w.charAt(0)).join('').slice(0, 2).toUpperCase();
 
-// Assembled by hand: en-GB and en-NG abbreviate September as "Sept".
 const MONTH = new Intl.DateTimeFormat('en-US', { month: 'short' });
 const formatDate = (iso: string) => {
   const d = new Date(iso);
@@ -54,14 +42,10 @@ export default function VendorReviews() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
-  // The dashboard links here with ?unreplied=1 when it reports a backlog, so
-  // arriving from that alert lands on the filtered view rather than page one of
-  // everything.
   const [searchParams] = useSearchParams();
   const [unrepliedOnly, setUnrepliedOnly] = useState(searchParams.get('unreplied') === '1');
   const [loading, setLoading] = useState(true);
 
-  // Which review is being replied to, and the draft for it.
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [saving, setSaving] = useState(false);
@@ -144,7 +128,6 @@ export default function VendorReviews() {
         </section>
       )}
 
-      {/* Stays up when the filter is empty, or there would be no way back to All. */}
       {(total > 0 || unrepliedOnly) && (
         <ToggleGroup
           type="single"
@@ -205,7 +188,6 @@ export default function VendorReviews() {
                 {r.title && <h2 className="type-label">{r.title}</h2>}
                 <p className="type-body-sm break-words whitespace-pre-wrap">{r.comment}</p>
 
-                {/* ── The reply ── */}
                 {replyingTo === r.id ? (
                   <div className="flex flex-col gap-stack-sm">
                     <Textarea
@@ -238,8 +220,6 @@ export default function VendorReviews() {
                 ) : (
                   <div className="flex flex-wrap items-center gap-stack-md">
                     <Button type="button" size="sm" onClick={() => startReply(r)}>Reply publicly</Button>
-                    {/* The seller is usually the one who spots a fake review, so
-                        this is deliberately available to them here. */}
                     <ReportButton targetType="REVIEW" targetId={r.id} targetName={`Review by ${r.userName}`} label="Report this review" />
                   </div>
                 )}

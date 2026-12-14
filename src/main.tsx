@@ -23,7 +23,6 @@ window.addEventListener('load', () => {
   sessionStorage.removeItem(RELOAD_GUARD_KEY);
 });
 
-// App is imported after the language is in place, so copy built at module level is translated.
 void loadPreferences()
   .then(() => import('./App'))
   .then(({ default: App }) => {

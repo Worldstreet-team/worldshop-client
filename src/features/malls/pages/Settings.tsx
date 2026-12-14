@@ -10,14 +10,6 @@ import StoreProfileForm from '@/features/malls/components/StoreProfileForm';
 import { useUIStore } from '@/shared/store/uiStore';
 import { toApiError } from '@/shared/lib/api';
 
-/**
- * Mall profile settings. The server has always accepted PATCH /malls/me;
- * until now nothing in the UI called it, so a mall's name, branding, contact
- * details and location were fixed at creation.
- *
- * The subscription is not here — it lives on the dashboard, same split as the
- * personal store.
- */
 export default function MallSettings() {
   const addToast = useUIStore((s) => s.addToast);
 

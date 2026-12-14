@@ -3,8 +3,6 @@ import { SavedScreen } from "@/features/saved/SavedScreen";
 import { getAnchor } from "@ws/features/location/server";
 import { first } from "@ws/lib/search/params";
 
-/* SCR-006 Saved (flows B4): Listings · Sellers · Searches. */
-
 export const metadata: Metadata = { title: "Saved", robots: { index: false, follow: false } };
 
 const TABS = ["listings", "sellers", "searches"] as const;

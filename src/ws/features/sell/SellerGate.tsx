@@ -5,19 +5,12 @@ import { Navigate } from "react-router-dom";
 import { ShopIcon, WarningIcon } from "@worldstreet/icons";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/app/alert";
-import { Spinner } from "@/components/app/spinner";
+import { ContentSkeleton } from "@/components/app/page-skeleton";
 import { EmptyState } from "@/features/marketplace/EmptyState";
 import { storeService } from "@/features/stores/api";
 import { toApiError } from "@/shared/lib/api";
 import { signIn, useSession } from "@ws/features/auth/session";
 
-/*
- * VendorRoute's rules in the WorldStore UI. Owning a store is what makes someone a
- * seller, so the store is fetched rather than read from a profile flag: it can be
- * created mid-session. No store (404) goes to registration; any other failure is not
- * "no store" and offers a retry instead, or a real seller would be bounced off their
- * own hub by a network blip.
- */
 export function SellerGate({ children }: { children: ReactNode }) {
   const { signedIn, loaded } = useSession();
   const store = useQuery({
@@ -28,7 +21,7 @@ export function SellerGate({ children }: { children: ReactNode }) {
     staleTime: 60_000,
   });
 
-  if (!loaded || (signedIn && store.isPending)) return <Spinner label="Loading your shop…" className="py-section" />;
+  if (!loaded || (signedIn && store.isPending)) return <ContentSkeleton label="Loading your shop" />;
   if (!signedIn)
     return (
       <EmptyState level="h1" icon={<ShopIcon />} title="Seller Hub" action={<Button type="button" onClick={signIn}>Sign in</Button>}>
@@ -51,7 +44,6 @@ export function SellerGate({ children }: { children: ReactNode }) {
     );
   return (
     <>
-      {/* Suspended sellers keep read-only access; this is what tells them why nothing saves. */}
       {store.data?.status === "SUSPENDED" && (
         <Alert tone="info">Your shop is suspended and hidden from buyers. You can look around, but changes won&apos;t save. Contact support.</Alert>
       )}

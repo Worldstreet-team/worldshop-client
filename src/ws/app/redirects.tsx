@@ -5,17 +5,6 @@ import { publicMarketplace } from "@/features/stores/api";
 import { NotFoundContent } from "@ws/app/not-found";
 import { listingPath } from "@ws/lib/data";
 
-/*
- * The URLs the app used before the WorldStore UI, sent to their new homes so links
- * people have shared keep working:
- *   /listings?search=&categoryId=  ->  /search?q=&cat=
- *   /listings/:slug                ->  /listing/:id-:slug
- *   /stores/:slug, /store/:slug    ->  /seller/:slug
- *   /categories/:slug              ->  /search?cat=<department>
- * The new UI files listings under departments, so a section's link lands on its
- * department.
- */
-
 async function departmentSlug(idOrSlug: string): Promise<string | null> {
   const tree = await categoryService.getCategories();
   const byId = new Map(tree.map((c) => [c.id, c]));

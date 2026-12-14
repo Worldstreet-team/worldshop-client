@@ -3,7 +3,6 @@ import { Dialog as DialogPrimitive } from 'radix-ui';
 import { XIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 
-// worldstreet ships a side sheet but no centred dialog
 export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
     <DialogPrimitive.Root open onOpenChange={(open) => !open && onClose()}>

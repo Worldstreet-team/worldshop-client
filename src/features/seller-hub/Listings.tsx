@@ -31,7 +31,6 @@ const TONE = { PUBLISHED: 'success', DRAFT: 'warning', HIDDEN: 'secondary', REMO
 export function Listings() {
   usePageTitle('Listings · Seller Hub');
   const { data, isPending, isError, error, refetch } = useMyListings();
-  // ?tab=DRAFT opens on the drafts, as the hub's "Publish a listing" task links.
   const [params, setParams] = useSearchParams();
   const tab: ListingStatus = TABS.find((t) => t.value === params.get('tab'))?.value ?? 'PUBLISHED';
   const [query, setQuery] = useState('');

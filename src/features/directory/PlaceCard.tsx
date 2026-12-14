@@ -13,7 +13,6 @@ type Props = {
   description?: string | null;
 };
 
-/** A store or a mall in a directory: its banner, who it is, and only the facts it actually has. */
 export function PlaceCard({ to, name, logo, banner, badge, lines, description }: Props) {
   return (
     <Link to={to} className="group flex flex-col gap-stack-sm">

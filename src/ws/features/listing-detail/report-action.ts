@@ -6,11 +6,6 @@ import { t } from '@/shared/i18n';
 
 export type ReportState = { status: "idle" } | { status: "sent" } | { status: "error"; field: "reason" | "details" | "form"; message: string };
 
-/*
- * The reference's reasons are finer than the moderation queue's. Counterfeit has no
- * reason of its own there; it files as prohibited with the word kept in the details,
- * so the moderator still sees what the buyer meant.
- */
 const TO_API: Record<ReportReason, ApiReason> = {
   prohibited: "PROHIBITED",
   counterfeit: "PROHIBITED",
@@ -21,7 +16,6 @@ const TO_API: Record<ReportReason, ApiReason> = {
   other: "OTHER",
 };
 
-/** ReportListingModal's submit: checked here, then filed in the moderation queue (POST /reports). */
 export async function reportListing(_prev: ReportState, form: FormData): Promise<ReportState> {
   const reason = String(form.get("reason") ?? "") as ReportReason;
   const details = String(form.get("details") ?? "").trim();
@@ -42,7 +36,6 @@ export async function reportListing(_prev: ReportState, form: FormData): Promise
     const e = toApiError(err, t("Your report didn't send. Try again."));
     if (e.statusCode === 401) return { status: "error", field: "form", message: t("Sign in to report a listing.") };
     if (e.statusCode === 404) return { status: "error", field: "form", message: t("We couldn't find this listing. It may have been removed already.") };
-    // Reporting the same listing twice is answered as a conflict; the first report stands.
     if (e.statusCode === 409) return { status: "sent" };
     return { status: "error", field: "form", message: e.message };
   }

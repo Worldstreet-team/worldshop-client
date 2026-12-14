@@ -21,7 +21,6 @@ export function useVoiceAgent() {
   const [agentState, setAgentState] = useState<VoiceAgentState>('idle');
   const [error, setError] = useState<string | null>(null);
 
-  // Create the core instance once
   useEffect(() => {
     coreRef.current = new VoiceAgentCore();
     const unsubscribe = coreRef.current.onStateChange(setAgentState);

@@ -3,7 +3,6 @@ import type { Product, Category } from '@/features/catalog/types';
 import type { Order, OrderStatus } from '@/shared/types/legacy/order.types';
 import type { ApiResponse, PaginatedResponse } from '@/shared/types/common.types';
 
-// ─── Admin Product Types ────────────────────────────────────────
 export interface AdminProductFilters {
     page?: number;
     limit?: number;
@@ -54,7 +53,6 @@ export interface ProductVariantData {
 
 export type UpdateProductData = Partial<CreateProductData>;
 
-// ─── Admin Category Types ───────────────────────────────────────
 export interface CreateCategoryData {
     name: string;
     description?: string | null;
@@ -73,7 +71,6 @@ export type AdminCategory = Omit<Category, 'parent' | 'children'> & {
     children?: { id: string; name: string; slug: string; isActive: boolean }[];
 };
 
-// ─── Dashboard Types ────────────────────────────────────────────
 export interface DashboardStats {
     totalProducts: number;
     activeProducts: number;
@@ -101,7 +98,6 @@ export interface DashboardStats {
     };
 }
 
-// ─── Admin Order Types ──────────────────────────────────────────
 export interface AdminOrderFilters {
     page?: number;
     limit?: number;
@@ -136,7 +132,6 @@ export interface UpdateOrderStatusData {
     trackingNumber?: string;
 }
 
-// ─── Admin Inventory Types ──────────────────────────────────────
 export interface AdminInventoryFilters {
     page?: number;
     limit?: number;
@@ -196,7 +191,6 @@ export interface LowStockAlert {
     categoryName: string | null;
 }
 
-// ─── Upload Types ───────────────────────────────────────────────
 export interface UploadResult {
     signedUrl: string;
     key: string;
@@ -205,7 +199,6 @@ export interface UploadResult {
     mimeType: string;
 }
 
-// ─── Admin Vendor Types ─────────────────────────────────────────
 export interface AdminVendorFilters {
     page?: number;
     limit?: number;
@@ -334,18 +327,8 @@ export interface AdminUser {
     vendorStatus: string | null;
     storeName: string | null;
     createdAt: string;
-    /**
-     * Where an admin stands with their password. A promoted admin cannot sign
-     * in until they follow their emailed link, so this distinguishes a working
-     * account from a stalled invite. Null for anyone who is not an admin.
-     */
     adminStatus: 'ACTIVE' | 'AWAITING_SETUP' | 'INVITE_EXPIRED' | null;
-    /** When the outstanding setup link lapses. Only set while awaiting setup. */
     inviteExpiresAt: string | null;
-    /**
-     * Present only on the response to a promotion: whether the new admin's
-     * password setup link actually went out. The promotion succeeds either way.
-     */
     setupEmailSent?: boolean;
 }
 
@@ -354,13 +337,10 @@ export interface AdminUserFilters {
     limit?: number;
     search?: string;
     role?: 'CUSTOMER' | 'ADMIN';
-    /** true: owns a personal store. false: does not. */
     vendor?: boolean;
 }
 
-// ─── Admin Service ──────────────────────────────────────────────
 export const adminService = {
-    // Dashboard
     getDashboardStats: async (page = 1, limit = 15): Promise<DashboardStats> => {
         const res = await api.get<ApiResponse<DashboardStats>>('/admin/dashboard/stats', {
             params: { page, limit },
@@ -368,7 +348,6 @@ export const adminService = {
         return res.data;
     },
 
-    // Products
     getProducts: async (filters?: AdminProductFilters): Promise<PaginatedResponse<Product>> => {
         const res = await api.get<{ success: boolean; data: Product[]; pagination: PaginatedResponse<Product>['pagination'] }>(
             '/admin/products', filters as Record<string, unknown>);
@@ -404,7 +383,6 @@ export const adminService = {
         return res.data;
     },
 
-    // Categories
     getCategories: async (includeInactive = true): Promise<AdminCategory[]> => {
         const res = await api.get<ApiResponse<AdminCategory[]>>('/admin/categories', { includeInactive: String(includeInactive) });
         return res.data;
@@ -429,7 +407,6 @@ export const adminService = {
         await apiClient.delete('/admin/categories/' + id, { data: { moveProductsTo } });
     },
 
-    // Image Uploads
     uploadImages: async (files: File[], folder = 'products'): Promise<UploadResult[]> => {
         const formData = new FormData();
         files.forEach((file) => formData.append('images', file));
@@ -446,7 +423,6 @@ export const adminService = {
         await apiClient.delete('/admin/upload/images', { data: { keys } });
     },
 
-    // Digital File Uploads
     uploadDigitalFiles: async (files: File[]): Promise<UploadResult[]> => {
         const formData = new FormData();
         files.forEach((file) => formData.append('files', file));
@@ -459,7 +435,6 @@ export const adminService = {
         return res.data.data;
     },
 
-    // Digital Assets for a product
     getDigitalAssets: async (productId: string) => {
         const res = await api.get<ApiResponse<unknown[]>>(`/admin/products/${productId}/digital-assets`);
         return res.data;
@@ -474,7 +449,6 @@ export const adminService = {
         await api.delete(`/admin/digital-assets/${assetId}`);
     },
 
-    // ─── Orders ─────────────────────────────────────────────────
     getOrders: async (filters?: AdminOrderFilters): Promise<PaginatedResponse<AdminOrder>> => {
         const res = await api.get<{ success: boolean; data: AdminOrder[]; pagination: PaginatedResponse<AdminOrder>['pagination'] }>(
             '/admin/orders', filters as Record<string, unknown>);
@@ -496,7 +470,6 @@ export const adminService = {
         return res.data;
     },
 
-    // ─── Inventory ──────────────────────────────────────────────
     getInventory: async (filters?: AdminInventoryFilters): Promise<PaginatedResponse<InventoryItem>> => {
         const res = await api.get<{ success: boolean; data: InventoryItem[]; pagination: PaginatedResponse<InventoryItem>['pagination'] }>(
             '/admin/inventory', filters as Record<string, unknown>);
@@ -524,7 +497,6 @@ export const adminService = {
         return res.data;
     },
 
-    // ─── Vendor Management ──────────────────────────────────────
     getVendors: async (filters?: AdminVendorFilters): Promise<PaginatedResponse<AdminVendor>> => {
         const res = await api.get<{ success: boolean; data: AdminVendor[]; pagination: PaginatedResponse<AdminVendor>['pagination'] }>(
             '/admin/vendors', filters as Record<string, unknown>);
@@ -567,7 +539,6 @@ export const adminService = {
         return res.data;
     },
 
-    // ─── Commission & Reports ───────────────────────────────────
     getCommissionReport: async (params?: { from?: string; to?: string }): Promise<CommissionReport> => {
         const res = await api.get<ApiResponse<CommissionReport>>('/admin/reports/commission', params as Record<string, unknown>);
         return res.data;
@@ -594,7 +565,6 @@ export const adminService = {
         return res.data;
     },
 
-    /** Fresh setup link for an admin whose invite was lost or has expired. */
     resendAdminSetup: async (id: string): Promise<{ sent: boolean; expiresAt: string }> => {
         const res = await api.post<ApiResponse<{ sent: boolean; expiresAt: string }>>(
             `/admin/users/${id}/resend-setup`,

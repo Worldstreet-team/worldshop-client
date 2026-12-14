@@ -7,17 +7,6 @@ import { mallService } from '@/features/malls/api';
 import { toApiError } from '@/shared/lib/api';
 import { billingInterval } from '@/features/stores/model';
 
-/**
- * "Own a mall" CTA. The mall product was reachable only by typing
- * /mall/register, so nobody found it — this is the entry point, dropped on
- * the pages where the thought occurs: the mall directory and the vendor
- * dashboard.
- *
- * The price is read from the public plans endpoint rather than hardcoded, so
- * a pricing change in the database is reflected here with no code edit.
- * Owners get "Go to your mall" instead: the same slot, never a dead CTA.
- */
-
 const formatUsd = (minor: number) => `$${(minor / 100).toFixed(2)}`;
 
 export default function MallCallout() {
@@ -40,7 +29,6 @@ export default function MallCallout() {
         setSubstoreLimit(plan.substoreLimit ?? null);
       })
       .catch(() => {
-        /* Price is a nice-to-have; the CTA still stands without it. */
       });
 
     return () => {
@@ -58,8 +46,6 @@ export default function MallCallout() {
         if (!cancelled) setOwnsMall(true);
       })
       .catch((err: unknown) => {
-        // 404 is the common case — no mall yet. Anything else leaves the CTA
-        // in its default "create" state rather than guessing.
         if (!cancelled && toApiError(err, '').statusCode !== 404) setOwnsMall(false);
       });
 
@@ -69,8 +55,6 @@ export default function MallCallout() {
   }, [isSignedIn]);
 
   const price = priceMinor === null ? null : `${formatUsd(priceMinor)} ${billing}`;
-  // Gated on isSignedIn too, so signing out flips the CTA back to "create"
-  // without the effect having to reset the flag.
   const showOwnerCta = isSignedIn && ownsMall;
 
   return (

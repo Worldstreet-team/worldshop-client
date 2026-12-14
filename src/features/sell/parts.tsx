@@ -3,7 +3,6 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Switch } from '@/components/ui/switch';
 
-/** A titled group of controls, with the problem that belongs to the group as a whole. */
 export function Group({ title, hint, error, children }: { title: string; hint?: ReactNode; error?: string; children: ReactNode }) {
   return (
     <fieldset className="flex min-w-0 flex-col gap-stack-sm">
@@ -17,7 +16,6 @@ export function Group({ title, hint, error, children }: { title: string; hint?: 
 
 type Choice = { value: string; label: string; help: string };
 
-/** One of a few options, each saying what it means. */
 export function Choices({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: Choice[] }) {
   const id = useId();
   return (

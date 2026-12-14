@@ -12,7 +12,6 @@ const NAV = [
   { href: '/vendor/settings', label: 'Shop settings', Icon: ShopIcon },
 ];
 
-/** The Seller Hub's sidebar on desktop, a scrolling row on phones. */
 export function SellerShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const activeLink = useRef<HTMLAnchorElement>(null);

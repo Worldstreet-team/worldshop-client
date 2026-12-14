@@ -5,8 +5,6 @@ const HOST = 'https://shop.worldstreetgold.com';
 const DEFAULT_DESCRIPTION =
   'Buy and sell phones, fashion, vehicles, home goods and more across Nigeria. Browse local stores, compare prices and chat with sellers directly on WorldStore.';
 
-/* A description per public section, keyed by the first path segment. Pages that are not listed
-   (listings, shops, signed-in screens) keep the site-wide one. */
 const DESCRIPTIONS: Record<string, string> = {
   search: 'Search listings from sellers across Nigeria. Filter by category, price, distance and condition on WorldStore.',
   categories: 'Every WorldStore department in one place: electronics, fashion, home, food and more.',
@@ -23,13 +21,6 @@ function setMeta(selector: string, content: string) {
   document.querySelector<HTMLMetaElement>(selector)?.setAttribute('content', content);
 }
 
-/**
- * Points the page's canonical link (and og:url) at the current path, without its query,
- * and sets the section's description.
- * Browse keeps every filter in the query string, so without this a search
- * engine could index each filter combination as a separate copy of the page.
- * index.html carries a homepage default for crawlers that run no JavaScript.
- */
 export function useCanonical() {
   const { pathname } = useLocation();
 
@@ -40,7 +31,6 @@ export function useCanonical() {
       link.rel = 'canonical';
       document.head.appendChild(link);
     }
-    // always the live host, so a staging or preview copy never claims to be the original
     link.href = `${HOST}${pathname}`;
     setMeta('meta[property="og:url"]', `${HOST}${pathname}`);
 

@@ -5,7 +5,6 @@ import { timeAgo } from '@ws/lib/format';
 
 export const NO_NOTICES = "Nothing yet. New messages from buyers and sellers, and price drops and new matches for things you've saved, will show here.";
 
-/** The notices themselves: the bell's panel and the /notifications page share it. */
 export function NoticeList({ notices, onOpen }: { notices: readonly Notice[]; onOpen?: () => void }) {
   return (
     <ul className="flex flex-col gap-1">

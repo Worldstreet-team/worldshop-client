@@ -4,12 +4,6 @@ import { formatPrice, kobo } from "@ws/lib/money";
 import { priceSeries } from "./price";
 import { locale, t, tn } from '@/shared/i18n';
 
-/*
- * PriceHistorySparkline (spec §320): the price over the last 30 days, drawn from the
- * public revision log (R-112), so a crossed-out "was" price can be checked against what
- * the item actually cost. Nothing renders when the price hasn't changed in the window.
- */
-
 const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: rules.time.zone });
 
 export function PriceHistory({ price_minor, created_at, revisions, now }: { price_minor: number; created_at: string; revisions?: readonly ListingRevision[]; now: number }) {

@@ -24,9 +24,7 @@ const errMessage = (err: unknown, fallback: string) => {
 
 const ROW = 'flex min-h-control-lg cursor-pointer items-center gap-stack-sm rounded-control py-1 hover:bg-surface-hover';
 const ROW_BODY = 'flex min-w-0 flex-1 flex-col';
-// a field's usual fill is one step from the panel it sits on, so it steps back to the page's
 const ON_SURFACE = 'bg-canvas';
-// a Radix select item cannot have an empty value
 const NO_PARENT = 'none';
 
 export default function AdminCategories() {
@@ -38,7 +36,6 @@ export default function AdminCategories() {
   const [uploadingImage, setUploadingImage] = useState(false);
   const addToast = useUIStore((s) => s.addToast);
 
-  // Form state
   const [formName, setFormName] = useState('');
   const [formDesc, setFormDesc] = useState('');
   const [formImage, setFormImage] = useState('');
@@ -46,7 +43,6 @@ export default function AdminCategories() {
   const [formParentId, setFormParentId] = useState('');
   const [formSortOrder, setFormSortOrder] = useState('0');
   const [formIsActive, setFormIsActive] = useState(true);
-  // Categories whose subcategories are showing.
   const [open, setOpen] = useState<Set<string>>(new Set());
 
   const toggle = (id: string) =>
@@ -57,11 +53,6 @@ export default function AdminCategories() {
       return next;
     });
 
-  /**
-   * The taxonomy is two levels: categories, and the subcategories listings are
-   * filed under. A subcategory whose parent is missing from the list is shown
-   * at the top level rather than dropped, so it can still be found and fixed.
-   */
   const groups = useMemo(() => {
     const ids = new Set(categories.map((c) => c.id));
     const byOrder = (a: AdminCategory, b: AdminCategory) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name);
@@ -113,7 +104,6 @@ export default function AdminCategories() {
     setFormIsActive(cat.isActive);
   };
 
-  /** With a parent: a new subcategory under it. Without: a new top-level category. */
   const handleCreate = (parentId?: string) => {
     setSelectedCategory(null);
     setIsCreating(true);
@@ -196,14 +186,11 @@ export default function AdminCategories() {
   };
 
   const showForm = isCreating || selectedCategory;
-  // What the form is about, in the admin's words: a category or a subcategory.
   const formParentName = topOptions.find((c) => c.id === formParentId)?.name;
   const kind = formParentId ? 'subcategory' : 'category';
   const formTitle = isCreating
     ? formParentName ? `New subcategory in ${formParentName}` : 'New category'
     : `Edit ${kind}: ${selectedCategory?.name}`;
-  // A category with subcategories cannot move under another; the server
-  // refuses it, so the field is locked rather than offered.
   const hasChildren = !!selectedCategory && categories.some((c) => c.parentId === selectedCategory.id);
 
   return (
@@ -221,7 +208,6 @@ export default function AdminCategories() {
         </Button>
       </PageHead>
 
-      {/* List beside the editor — the same split the detail pages use. */}
       <div className="grid items-start gap-stack-lg lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
           {loading ? (
@@ -293,7 +279,6 @@ export default function AdminCategories() {
                     {isOpen && subs.map((sub) => (
                       <div
                         key={sub.id}
-                        // indented past the parent's chevron, so the two levels read as a tree
                         className={cn(ROW, 'pr-2 pl-16', selectedCategory?.id === sub.id && 'bg-brand-bg-subtle hover:bg-brand-bg-subtle')}
                         onClick={() => handleSelectCategory(sub)}
                       >
@@ -321,7 +306,6 @@ export default function AdminCategories() {
           )}
         </div>
 
-        {/* Category Edit Panel */}
         <aside className="rounded-card bg-surface-default p-card-sm lg:sticky lg:top-header">
           {showForm ? (
             <form onSubmit={handleSubmit} className="flex flex-col gap-stack-md">
@@ -405,7 +389,6 @@ export default function AdminCategories() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={NO_PARENT}>Nothing: this is a top-level category</SelectItem>
-                    {/* Only categories can hold subcategories: two levels, no more. */}
                     {topOptions
                       .filter((c) => c.id !== selectedCategory?.id)
                       .map((c) => (

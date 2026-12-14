@@ -1,79 +1,135 @@
 import { rules } from "@ws/config/marketplace-rules";
-import type { ListingWithSeller } from "@ws/lib/data/types";
-import type { LatLng } from "@ws/lib/geo";
+import type { Category, ListingWithSeller, SellerProfile } from "@ws/lib/data/types";
+import { haversineKm, type LatLng } from "@ws/lib/geo";
 import { discountPercent } from "@ws/lib/money";
-import { filterByRadius, type Radius } from "@ws/lib/search/radius";
-import { runSearch } from "@ws/lib/search/run";
-import { sortListings } from "@ws/lib/search/sort";
-
-/*
- * What the home page shows (flows B1), worked out in one place so its rules are
- * unit-tested:
- * - A listing appears once per page (R-013). "Just listed" leads the page with the newest
- *   from the whole marketplace, whatever the radius, so it takes its listings first; then
- *   Recently viewed, a price drop to Deals, and the nearest to Near you.
- * - A rail with fewer than `rules.home.minRailItems` collapses (R-014).
- * - With nothing near the buyer, one rail from across Nigeria takes Near you's place,
- *   labelled as nationwide (audit F6: never pass far items off as near).
- */
+import { popularityScore, weightedRating } from "@ws/lib/ranking";
 
 export type Hidden = { listings: ReadonlySet<string>; sellers: ReadonlySet<string> };
 
-export type RailId = "recent" | "near" | "deals" | "new" | "nationwide";
+export const FEED_IDS = ["featured", "recent", "near", "trending", "offers", "topRated", "international", "services"] as const;
 
-export type Rail = {
-  id: RailId;
-  listings: ListingWithSeller[];
-  /** How many listings the rail drew from, for "See all". */
-  total: number;
-};
+export type FeedId = (typeof FEED_IDS)[number];
 
-type Input = {
-  listings: readonly ListingWithSeller[];
-  /** Recently viewed ids, newest first: that rail comes first and keeps its listings (B1, R-013). */
-  recent?: readonly string[];
+export type FeedContext = {
   anchor: LatLng;
-  /** The buyer's radius (`?radius=`, R-001); defaults like /search. */
-  radius?: Radius;
+  country: string;
   hidden?: Hidden;
-  now?: number;
+  now: number;
 };
 
-const browse = { kind: "browse", raw: "" } as const;
+type Feed = (listings: readonly ListingWithSeller[], context: FeedContext) => ListingWithSeller[];
 
-/** What /search shows with no query: the number in "32 listings near Lagos". */
-export function nearbyCount({ listings, anchor, radius = rules.location.defaultRadius, hidden }: Omit<Input, "now">) {
-  return runSearch({ listings, query: browse, filters: {}, anchor, radius, sort: "best", page: 1, hidden }).total;
+const DISTANCE_BAND_KM = 5;
+
+const byId = (a: ListingWithSeller, b: ListingWithSeller) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+const newestFirst = (a: ListingWithSeller, b: ListingWithSeller) => Date.parse(b.created_at) - Date.parse(a.created_at) || byId(a, b);
+const isProduct = (l: ListingWithSeller) => l.listing_type === "product";
+
+export function availableListings(listings: readonly ListingWithSeller[], hidden?: Hidden) {
+  return listings.filter((l) => l.status === "live" && l.qty > 0 && !hidden?.listings.has(l.id) && !hidden?.sellers.has(l.seller_id));
 }
 
-export function homeRails({ listings, anchor, radius = rules.location.defaultRadius, hidden, now, recent = [] }: Input): Record<RailId, Rail | null> {
-  const { minRailItems, railMax } = rules.home;
-  const visible = hidden ? listings.filter((l) => !hidden.listings.has(l.id) && !hidden.sellers.has(l.seller_id)) : listings;
-  const nearby = filterByRadius(visible, anchor, radius);
-  const used = new Set<string>();
+function ranked(listings: readonly ListingWithSeller[], score: (l: ListingWithSeller) => number) {
+  const scores = new Map(listings.map((l) => [l.id, score(l)]));
+  return [...listings].sort((a, b) => scores.get(b.id)! - scores.get(a.id)! || byId(a, b));
+}
 
-  const take = (id: RailId, pool: ListingWithSeller[], max: number): Rail | null => {
-    const fresh = pool.filter((l) => !used.has(l.id));
-    if (fresh.length < minRailItems) return null;
-    const shown = fresh.slice(0, max);
-    shown.forEach((l) => used.add(l.id));
-    return { id, listings: shown, total: fresh.length };
-  };
+const FEEDS: Record<FeedId, Feed> = {
+  featured: (listings) => listings.filter((l) => isProduct(l) && l.featured).sort(newestFirst),
 
-  const fresh = take("new", sortListings(visible, "newest", { anchor, now }), railMax);
-  // Recently viewed: wherever the listings are (it's the buyer's own history), newest first.
-  const byId = new Map(visible.map((l) => [l.id, l]));
-  const viewed = take("recent", recent.flatMap((id) => byId.get(id) ?? []), rules.home.recentlyViewedMax);
-  const deals = take(
-    "deals",
-    sortListings(
-      nearby.filter((l) => discountPercent(l.price_minor, l.was_minor) !== null),
-      "discount",
-      { anchor, now },
+  recent: (listings) => listings.filter(isProduct).sort(newestFirst),
+
+  near: (listings, { anchor, country, now }) => {
+    const local = listings.filter((l) => isProduct(l) && l.country === country && l.location.known !== false);
+    const km = new Map(local.map((l) => [l.id, haversineKm(anchor, l.location)]));
+    const band = (l: ListingWithSeller) => Math.floor(km.get(l.id)! / DISTANCE_BAND_KM);
+    return local
+      .filter((l) => km.get(l.id)! <= rules.home.nearRadiusKm)
+      .sort((a, b) => band(a) - band(b) || popularityScore(b, now) - popularityScore(a, now) || byId(a, b));
+  },
+
+  trending: (listings, { now }) =>
+    ranked(
+      listings.filter((l) => isProduct(l) && popularityScore(l, now) > 0),
+      (l) => popularityScore(l, now),
     ),
-    railMax,
-  );
-  const near = take("near", sortListings(nearby, "nearest", { anchor, now }), railMax);
-  const nationwide = near ? null : take("nationwide", sortListings(visible, "best", { anchor, now }), railMax);
-  return { recent: viewed, deals, near, new: fresh, nationwide };
+
+  offers: (listings) =>
+    ranked(
+      listings.filter((l) => isProduct(l) && discountPercent(l.price_minor, l.was_minor) !== null),
+      (l) => discountPercent(l.price_minor, l.was_minor) ?? 0,
+    ),
+
+  topRated: (listings) =>
+    ranked(
+      listings.filter((l) => isProduct(l) && l.rating !== undefined && l.rating.count >= rules.home.topRatedMinReviews && l.rating.average >= rules.home.topRatedMinAverage),
+      (l) => weightedRating(l.rating),
+    ),
+
+  international: (listings, { country }) => listings.filter((l) => isProduct(l) && l.country !== country).sort(newestFirst),
+
+  services: (listings) => listings.filter((l) => l.listing_type === "service").sort(newestFirst),
+};
+
+export function homeFeed(id: FeedId, listings: readonly ListingWithSeller[], context: FeedContext) {
+  return FEEDS[id](availableListings(listings, context.hidden), context);
+}
+
+type Arrangement = { visible: number; max: number };
+
+export function arrangeFeeds(
+  order: readonly FeedId[],
+  pools: Partial<Record<FeedId, readonly ListingWithSeller[]>>,
+  sizes: Record<FeedId, Arrangement>,
+): Partial<Record<FeedId, ListingWithSeller[]>> {
+  const { maxAppearances, minBeforeRepeats } = rules.home;
+  const appearances = new Map<string, number>();
+  const arranged: Partial<Record<FeedId, ListingWithSeller[]>> = {};
+  for (const id of order) {
+    const pool = pools[id];
+    if (!pool) continue;
+    const fresh = pool.filter((l) => (appearances.get(l.id) ?? 0) < maxAppearances);
+    const chosen = (fresh.length >= Math.min(minBeforeRepeats, pool.length) ? fresh : [...pool]).slice(0, sizes[id].max);
+    for (const l of chosen.slice(0, sizes[id].visible)) appearances.set(l.id, (appearances.get(l.id) ?? 0) + 1);
+    arranged[id] = chosen;
+  }
+  return arranged;
+}
+
+export function recentlyViewed(listings: readonly ListingWithSeller[], ids: readonly string[], hidden?: Hidden) {
+  const byListingId = new Map(availableListings(listings, hidden).map((l) => [l.id, l]));
+  return ids.flatMap((id) => byListingId.get(id) ?? []).slice(0, rules.home.recentlyViewedMax);
+}
+
+export type FeaturedSeller = { seller: SellerProfile; listings: number };
+
+export function featuredSellers(sellers: readonly SellerProfile[], listings: readonly ListingWithSeller[], hidden?: Hidden): FeaturedSeller[] {
+  const live = new Map<string, number>();
+  for (const l of availableListings(listings, hidden)) live.set(l.seller_id, (live.get(l.seller_id) ?? 0) + 1);
+  return sellers
+    .filter((s) => s.verified && (live.get(s.id) ?? 0) > 0 && !hidden?.sellers.has(s.id))
+    .map((seller) => ({ seller, listings: live.get(seller.id)! }))
+    .sort(
+      (a, b) =>
+        Number(b.seller.top_rated) - Number(a.seller.top_rated) ||
+        weightedRating(b.seller.rating) - weightedRating(a.seller.rating) ||
+        b.listings - a.listings ||
+        a.seller.id.localeCompare(b.seller.id),
+    )
+    .slice(0, rules.home.featuredSellers);
+}
+
+export type CategoryTile = { category: Category; listings: number };
+
+export function categoryTiles(categories: readonly Category[], listings: readonly ListingWithSeller[], hidden?: Hidden): CategoryTile[] {
+  const counts = new Map<string, number>();
+  for (const l of availableListings(listings, hidden)) counts.set(l.category_id, (counts.get(l.category_id) ?? 0) + 1);
+  const tiles = categories.map((category) => ({ category, listings: counts.get(category.id) ?? 0 }));
+  return [...tiles.filter((tile) => tile.listings > 0), ...tiles.filter((tile) => tile.listings === 0)];
+}
+
+export function internationalCountries(listings: readonly ListingWithSeller[]) {
+  const counts = new Map<string, number>();
+  for (const l of listings) counts.set(l.country, (counts.get(l.country) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([code]) => code);
 }

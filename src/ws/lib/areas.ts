@@ -1,13 +1,6 @@
 import type { LatLng } from "@ws/lib/geo";
 import { haversineKm } from "@ws/lib/geo";
 
-/*
- * Areas a buyer can anchor to (R-001). Reference data, not mock data: city and area
- * centroids, never addresses (PLAN F8, K10). Buyers pick an area; the city entries are
- * the IP fallback ("Showing items near Lagos").
- */
-
-/** The buyer's location anchor. `label` is what the location bar shows. */
 export type Anchor = LatLng & { id: string; label: string; city: string };
 
 const area = (id: string, label: string, city: string, lat: number, lng: number): Anchor => ({ id, label, city, lat, lng });
@@ -34,19 +27,18 @@ export const AREAS: readonly Anchor[] = [
   area("enugu", "Enugu", "Enugu", 6.4584, 7.5464),
 ];
 
-/** Until a real IP lookup exists, every visitor starts in Lagos (R-001, mock). */
 export const IP_FALLBACK_AREA = "lagos";
+
+export const HOME_COUNTRY = "NG";
 
 export function findArea(id: string | undefined): Anchor | undefined {
   return AREAS.find((a) => a.id === id);
 }
 
-/** The closest named area to a device position ("Use my location", F8). */
 export function nearestArea(point: LatLng): Anchor {
   return AREAS.reduce((best, a) => (haversineKm(point, a) < haversineKm(point, best) ? a : best));
 }
 
-/** Areas grouped by city, cities in list order, for the selector. */
 export function areasByCity() {
   const groups = new Map<string, Anchor[]>();
   for (const a of AREAS) groups.set(a.city, [...(groups.get(a.city) ?? []), a]);

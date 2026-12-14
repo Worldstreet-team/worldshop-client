@@ -13,20 +13,6 @@ import { type UpdateStorePayload, type UploadedImage } from '@/features/stores/a
 import { DEFAULT_COUNTRY } from '@/shared/utils/locations';
 import { toApiError } from '@/shared/lib/api';
 
-/**
- * The editable profile of a mall or a substore.
- *
- * Both are the same shape — identity, branding, contact, location — and both
- * PATCH the same field set, so they share one form rather than two near-copies
- * that drift. The personal-store version (vendor/Settings.tsx) is deliberately
- * left alone: it is the older, load-bearing page, and folding it in here would
- * risk it for no benefit to this change.
- *
- * One rule carried through, matching vendor/Settings: an emptied field is sent
- * as null (clear it), a filled one as its value. The payload is the whole form
- * state, so a PATCH always describes the complete profile.
- */
-
 export interface ProfileValues {
   name: string;
   slug: string;
@@ -44,31 +30,22 @@ export interface ProfileValues {
 }
 
 interface Props {
-  /** "Mall" or "Store" — used in labels and the slug warning. */
   noun: string;
   initial: ProfileValues;
-  /** Public path prefix for the entity, e.g. "/malls" or "/stores". */
   publicPathPrefix: string;
   onSave: (payload: UpdateStorePayload) => Promise<void>;
   uploadImage: (file: File) => Promise<UploadedImage>;
-  /**
-   * A substore may inherit its mall's location, so State is not required
-   * there; a mall must have one, since buyers browse malls by state.
-   */
   requireState?: boolean;
 }
 
-/** Field-level errors are more specific than the envelope's "Validation failed". */
 const errMessage = (err: unknown, fallback: string) => {
   const e = toApiError(err, fallback);
   const fieldError = e.errors && Object.values(e.errors)[0];
   return fieldError || e.message;
 };
 
-/** "" means the owner cleared the field — send null, not "". */
 const orNull = (v: string): string | null => (v.trim() === '' ? null : v.trim());
 
-/** Kept in sync with the server's mall.validator contact schema. */
 const PHONE_RE = /^\+?[0-9\s-]{7,20}$/;
 
 export default function StoreProfileForm({
@@ -86,9 +63,6 @@ export default function StoreProfileForm({
   const [name, setName] = useState(initial.name);
   const [regenerateSlug, setRegenerateSlug] = useState(false);
   const [description, setDescription] = useState(initial.description ?? '');
-  // Value/preview pairs: the value is what gets saved (a bare R2 key from a
-  // fresh upload, or whatever the server sent back), the preview is always
-  // displayable. A presigned URL expires, so it must never be the saved value.
   const [logo, setLogo] = useState<string | null>(initial.logo ?? null);
   const [logoPreview, setLogoPreview] = useState<string | null>(initial.logo ?? null);
   const [banner, setBanner] = useState<string | null>(initial.banner ?? null);
@@ -97,7 +71,6 @@ export default function StoreProfileForm({
   const [whatsapp, setWhatsapp] = useState(initial.whatsapp ?? '');
   const [email, setEmail] = useState(initial.email ?? '');
   const [website, setWebsite] = useState(initial.website ?? '');
-  // A substore may leave both blank to sit where its mall sits.
   const [country, setCountry] = useState(initial.country ?? (requireState ? DEFAULT_COUNTRY : ''));
   const [state, setState] = useState(initial.state ?? '');
   const [city, setCity] = useState(initial.city ?? '');
@@ -162,14 +135,10 @@ export default function StoreProfileForm({
         whatsapp: orNull(whatsapp),
         email: orNull(email),
         website: orNull(website),
-        // The server rejects an empty state; omit it rather than send "" when
-        // a substore is inheriting its mall's location.
         ...(country ? { country } : {}),
         ...(state.trim() ? { state: state.trim() } : {}),
         city: orNull(city),
         address: orNull(address),
-        // Only meaningful alongside a rename, and disarmed after every save so
-        // it cannot linger into a later edit.
         ...(regenerateSlug && nameChanged ? { regenerateSlug: true } : {}),
       });
       setRegenerateSlug(false);
@@ -197,7 +166,6 @@ export default function StoreProfileForm({
           <Input {...text('sp-name', name, setName)} maxLength={60} />
         </Field>
 
-        {/* The one link-breaking control on the page, armed per save. */}
         {nameChanged && (
           <div className="flex gap-stack-sm sm:col-span-2">
             <Checkbox id="sp-slug" checked={regenerateSlug} onCheckedChange={(v) => setRegenerateSlug(v === true)} />
@@ -261,7 +229,6 @@ export default function StoreProfileForm({
         <Field label="Address" htmlFor="sp-address">
           <Input {...text('sp-address', address, setAddress)} placeholder="Shown to buyers if there is a physical shop" />
         </Field>
-        {/* A store that sits where its mall sits has no way back otherwise. */}
         {!requireState && country && (
           <Button type="button" variant="link" size="sm" className="justify-self-start" onClick={() => { setCountry(''); setState(''); }}>
             Use the mall's location

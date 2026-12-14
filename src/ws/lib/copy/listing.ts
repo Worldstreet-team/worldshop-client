@@ -2,13 +2,6 @@ import { rules } from "@ws/config/marketplace-rules";
 import type { Category, Condition, DeliveryMethod } from "@ws/lib/data/types";
 import { t } from '@/shared/i18n';
 
-/*
- * Listing page copy that isn't an escrow claim (those live in ./escrow): condition
- * definitions, delivery method names, returns, payment methods, safety tips and the
- * report reasons. Plain sentences, sentence case, numbers from config.
- */
-
-/** eBay-style definitions for the condition popover (spec §7 ConditionInfo). */
 export const CONDITION_DEFINITIONS: Record<Condition, string> = {
   new: t("Unused and unopened, in the original packaging, with every accessory it came with."),
   like_new: t("Opened but barely used. No visible marks, works perfectly, may not have the original box."),
@@ -24,7 +17,6 @@ export const DELIVERY_METHOD_LABELS: Record<DeliveryMethod, string> = {
   meet_up: t("Meet-up / local pickup"),
 };
 
-/** Returns policy as the buyer reads it (flows B3 step 3, S2 step 6). */
 export function returnsCopy(days: number | null) {
   if (days === null) {
     return {
@@ -42,7 +34,6 @@ export function returnsCopy(days: number | null) {
   };
 }
 
-/** flows B9: ways to pay a seller's payment request (P2P: no checkout). Pay on delivery stays behind its flag (K5). */
 export const PAYMENT_METHODS = [
   { id: "card", label: t("Card"), detail: t("Verve, Mastercard, Visa") },
   { id: "transfer", label: t("Bank transfer"), detail: t("To a one-time account number") },
@@ -50,7 +41,6 @@ export const PAYMENT_METHODS = [
   { id: "wallet", label: t("WorldStore wallet"), detail: t("Your balance") },
 ] as const;
 
-/** flows B3 step 9 and the vehicle/property alternate: what to do, in order. */
 export function safetyTips(kind: Category["kind"]): readonly string[] {
   const pay = t("Pay only the seller's payment request, through WorldStore. Never pay a deposit to hold an item or a viewing.");
   if (kind === "goods") {
@@ -71,7 +61,6 @@ export function safetyTips(kind: Category["kind"]): readonly string[] {
   ];
 }
 
-/** ReportListingModal reasons (moderation queue codes, flows §632 and EC-034). */
 export const REPORT_REASONS = [
   { id: "prohibited", label: t("Prohibited or illegal item") },
   { id: "counterfeit", label: t("Fake or counterfeit") },
@@ -86,7 +75,6 @@ export type ReportReason = (typeof REPORT_REASONS)[number]["id"];
 
 export const REPORT_THANKS = t("Thanks. Our team reviews reports within {hours} hours. We don’t tell the seller who reported.", { hours: rules.moderation.reportReviewHours });
 
-/** Listing pages that can't be bought (R-021, R-032, R-121). */
 export const UNAVAILABLE = {
   sold: { title: t("This item has sold"), body: t("The seller has none left. Similar items are below.") },
   ended: { title: t("This listing has ended"), body: t("The seller ended it before it sold. Similar items are below.") },

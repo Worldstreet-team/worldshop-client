@@ -22,7 +22,6 @@ export function ListingLoading() {
   );
 }
 
-/** Missing, or removed by moderation: either way the buyer gets a way on. */
 export function ListingNotFound() {
   return (
     <div className="mx-auto flex w-full max-w-page flex-col items-center gap-stack-sm px-gutter py-section text-center">

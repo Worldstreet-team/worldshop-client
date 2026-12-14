@@ -1,4 +1,3 @@
-/** Part L3. Names remain explicit because buyer/seller copy maps from this state. */
 export const ESCROW_STATUSES = ["awaiting_payment", "held", "release_eligible", "seller_pending", "seller_available", "frozen", "partial_split", "cancelled_refunding", "refunding", "refund_failed", "refunded", "withdrawn", "closed"] as const;
 export type EscrowStatus = typeof ESCROW_STATUSES[number];
 export type EscrowEvent = "capture" | "payment_fail" | "cancel" | "eligible" | "freeze" | "release" | "payout_available" | "withdraw" | "seller_ruling" | "partial_ruling" | "buyer_ruling" | "refund_confirm" | "refund_fail" | "refund_retry" | "wallet_credit";

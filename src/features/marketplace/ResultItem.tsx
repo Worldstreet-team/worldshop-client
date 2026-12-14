@@ -11,9 +11,6 @@ import type { ListingWithSeller } from '@ws/lib/data/types';
 import { ListingTile } from './ListingTile';
 import { t } from '@/shared/i18n';
 
-/* A listing on a results page: the tile, who sells it, and "Not interested / Hide /
-   Compare". Something hidden just now leaves a note with Undo in its place. */
-
 const ITEM = 'flex min-h-control-md cursor-pointer items-center rounded-control px-stack-sm type-body-sm text-fg data-[highlighted]:bg-surface-strong';
 
 function CardMenu({ listing, saved, onToggleSave }: { listing: ListingWithSeller; saved: boolean; onToggleSave: () => void }) {
@@ -53,7 +50,6 @@ function CardMenu({ listing, saved, onToggleSave }: { listing: ListingWithSeller
 
 function HiddenNote({ children, onUndo }: { children: string; onUndo: () => void }) {
   const undo = useRef<HTMLButtonElement>(null);
-  // keyboard users are not dropped when the card goes
   useEffect(() => undo.current?.focus(), []);
   return (
     <div role="status" className="flex h-full flex-col items-start gap-stack-sm rounded-card bg-surface-default p-card-sm">
@@ -68,7 +64,6 @@ export function ResultItem({ listing, anchor, layout }: { listing: ListingWithSe
   const kind = hidden.listings.includes(listing.id) ? 'listing' : hidden.sellers.includes(listing.seller.id) ? 'seller' : null;
   if (kind) {
     const recent = hiddenThisVisit();
-    // hidden on an earlier visit: it simply is not there
     if (recent?.kind !== kind || recent.from !== listing.id) return null;
     return (
       <HiddenNote onUndo={() => unhide(kind, kind === 'listing' ? listing.id : listing.seller.id)}>

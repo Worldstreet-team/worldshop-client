@@ -1,7 +1,6 @@
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
-/** A number box with its unit in front of it, or behind it. */
 export function Money({ unit = '₦', after, className, ...props }: React.ComponentProps<typeof Input> & { unit?: string; after?: boolean }) {
   return (
     <div className="relative">

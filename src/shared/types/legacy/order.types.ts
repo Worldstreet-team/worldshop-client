@@ -101,8 +101,6 @@ export interface ShippingMethodSummary {
   expectedDeliveryDate: string;
 }
 
-// ─── Checkout Session Types ─────────────────────────────────────
-
 export interface CheckoutIssue {
   productId: string;
   productName: string;

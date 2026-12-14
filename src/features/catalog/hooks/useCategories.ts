@@ -10,19 +10,9 @@ import { MINUTE } from '@/app/providers/QueryProvider';
 const EMPTY: Category[] = [];
 const NO_PHOTOS: Record<string, string> = {};
 
-// The browse endpoint caps a page at 50. Twenty pages covers a thousand
-// public listings; past that the counts would want a server endpoint.
 const PAGE = 50;
 const MAX_PAGES = 20;
 
-/**
- * Public listings per category id, counted from the listings buyers can
- * actually reach, with the first photo met in each (browse is newest first).
- *
- * The category list's own `productCount` cannot be shown: the API counts
- * listings buyers never see in it (drafts, hidden ones, shops that are not
- * live), so a department read "Fashion (23)" and opened onto nothing.
- */
 async function countPublicListings() {
   const counts: Record<string, number> = {};
   const photos: Record<string, string> = {};
@@ -53,10 +43,6 @@ export function useCategories() {
     staleTime: 5 * MINUTE,
   });
 
-  // Every count the app shows reads productCount, so it is replaced here,
-  // once. Until the real counts arrive the categories are not handed out at
-  // all: showing the API's figure for a moment would flash the wrong number.
-  // If counting fails, every category reads as empty rather than inflated.
   const categories = useMemo(() => {
     if (!query.data || (!counts.data && !counts.isError)) return EMPTY;
     const known = counts.data?.counts ?? {};

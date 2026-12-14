@@ -5,7 +5,6 @@ import { EmptyState } from '@/features/marketplace/EmptyState';
 import { rules } from '@ws/config/marketplace-rules';
 import { ESCROW } from '@ws/lib/copy/escrow';
 
-/** A help topic that is linked to but not written yet. */
 export function HelpPlaceholder({ title }: { title: string }) {
   return (
     <EmptyState level="h1" icon={<InfoIcon />} title={title} action={<Button asChild variant="secondary"><Link to="/">Back to shopping</Link></Button>}>

@@ -22,7 +22,6 @@ type Props = { listing: ListingWithSeller; anchor: Anchor; total?: string; now: 
 const reaches = (o: DeliveryOption, sameCity: boolean) => o.coverage === 'nationwide' || sameCity;
 const capitalise = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
 
-/** One part of the column: a heading that opens and closes, with a line above it. */
 function Part({ value, title, summary, children, ...props }: { value: string; title: string; summary?: string; children: React.ReactNode; id?: string }) {
   return (
     <AccordionItem value={value} className="border-t border-line" {...props}>
@@ -37,7 +36,6 @@ function Part({ value, title, summary, children, ...props }: { value: string; ti
   );
 }
 
-/** Everything about the item and the sale. Details and delivery start open: buyers check them first. */
 export function ListingSections({ listing, anchor, total, now, returnTo }: Props) {
   return (
     <Accordion type="multiple" defaultValue={['item', 'delivery']}>
@@ -225,7 +223,6 @@ function About({ listing, now }: { listing: ListingWithSeller; now: number }) {
   );
 }
 
-/** The seller's text as plain paragraphs, clamped with "Read more" when it's long. */
 function Description({ text }: { text: string }) {
   const body = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -252,7 +249,6 @@ function Description({ text }: { text: string }) {
   );
 }
 
-/** What buyers quote to support. */
 function CopyNumber({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -300,7 +296,6 @@ function describe(r: ListingRevision) {
   }
 }
 
-/** Edits to a live listing are public, which cuts down bait-and-switch disputes. Newest first. */
 function Revisions({ revisions, listedAt, onClose }: { revisions: readonly ListingRevision[]; listedAt: string; onClose: () => void }) {
   const rows = [...revisions].reverse().map((r) => ({ at: r.at, text: describe(r) }));
   return (

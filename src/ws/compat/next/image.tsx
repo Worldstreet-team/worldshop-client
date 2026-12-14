@@ -1,11 +1,5 @@
 import type { CSSProperties, ImgHTMLAttributes } from "react";
 
-/*
- * next/image as a plain <img>. Vercel's optimiser is not here, so `quality` and
- * `unoptimized` have nothing to drive; `fill` keeps its layout meaning (cover the
- * positioned parent) and `priority` keeps its loading meaning.
- */
-
 type ImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "width" | "height"> & {
   src: string;
   alt: string;

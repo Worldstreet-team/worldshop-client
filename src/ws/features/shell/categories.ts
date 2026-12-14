@@ -3,10 +3,6 @@ import { listingPath } from "@ws/lib/data/repo";
 import { formatPrice } from "@ws/lib/money";
 import { sectionImage } from "@/features/shell/sectionArt";
 
-/* What the category navigation needs, shaped on the server so the client menu gets
-   small plain objects: each category with a few of its newest listings for the mega
-   menu's preview. */
-
 export type NavListing = { id: string; title: string; href: string; photo?: string; price: string };
 export type NavCategory = { id: Category["id"]; name: string; photo?: string; sections: NonNullable<Category["sections"]>; listings: NavListing[] };
 

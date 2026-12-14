@@ -11,22 +11,13 @@ import { CompareTray } from "@ws/features/compare/CompareTray";
 import { useCanonical } from "@/app/useCanonical";
 import { ShopFooter } from "@/features/shell/ShopFooter";
 import { ShopDock } from "@/features/shell/ShopDock";
-import { ShopHeader } from "@/features/shell/ShopHeader";
+import { Header } from "@/features/shell/header/Header";
 import { SkipLinks } from "@/features/shell/SkipLinks";
 import { navCategories } from "@ws/features/shell/categories";
 import { repos } from "@ws/lib/data";
 
-// The voice agent calls OpenAI from the browser, which puts the key in the page's code.
-// Local development only, until a server can hand out short-lived keys.
 const VoiceButton = import.meta.env.DEV && import.meta.env.VITE_OPENAI_API_KEY ? lazy(() => import("@/features/voice/components/VoiceButton")) : null;
 
-/*
- * app/layout.tsx as a react-router layout. The reference awaited its header data on
- * the server; here the shell renders at once and the category menu and search suggestions
- * fill in when the catalogue arrives. <html>/<body> attributes live in index.html.
- */
-
-/** Lets module code (form actions, router.refresh) reach the router and the query cache. */
 function RuntimeBridge() {
   const navigate = useNavigate();
   const client = useQueryClient();
@@ -52,11 +43,11 @@ export default function RootLayout() {
       <ScrollRestoration />
       <div className="wsn-dock-space flex min-h-svh flex-col">
         <SkipLinks />
-        <ShopHeader categories={data?.nav ?? []} trending={data?.trending ?? []} />
+        <Header categories={data?.nav ?? []} trending={data?.trending ?? []} />
         <div className="flex flex-1 flex-col">
           <Outlet />
         </div>
-        <ShopFooter />
+        <ShopFooter categories={data?.nav ?? []} />
       </div>
       <ShopDock />
       <CompareTray />
