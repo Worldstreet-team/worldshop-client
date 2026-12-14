@@ -16,9 +16,10 @@ import { internationalCountries } from '@ws/lib/home';
 import { CategoryShowcase } from './CategoryShowcase';
 import { FeaturedSellers } from './FeaturedSellers';
 import { CarouselSkeleton, FeedBody, GridSkeleton, ListingCarousel, ListingGrid, ServiceList, ServiceSkeleton, TrendingBoard, TrendingSkeleton } from './FeedLayouts';
-import { HeroSkeleton, HeroSlider } from './HeroSlider';
+import { HeroSlider } from './HeroSlider';
 import { HomeSection, SectionMessage } from './HomeSection';
 import { AppBanner, ClosingBanner, InternationalBanner, SellBanner } from './PromoBanners';
+import { HeroSkeleton } from './skeletons';
 import { TrustStrip } from './TrustStrip';
 import { useFeaturedSellers, useHomeCatalogue, useHomeCategories, useHomeFeeds, useHomeScope, useRecentlyViewedListings } from './useHomeData';
 
@@ -151,7 +152,7 @@ export default function HomePage() {
       >
         <FeedBody
           feed={feeds.offers}
-          loading={<CarouselSkeleton per="four" />}
+          loading={<CarouselSkeleton per="four" extraLine />}
           empty={<SectionMessage icon={<FlashSaleIcon />} title={t('No offers are running right now')} action={browseAll}>{t('When a seller drops a price, it shows up here.')}</SectionMessage>}
         >
           {(listings) => <ListingCarousel listings={listings} per="four" emphasis="offer" anchor={anchor} />}

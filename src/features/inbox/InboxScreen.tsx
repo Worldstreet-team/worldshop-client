@@ -185,12 +185,3 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
     </div>
   );
 }
-
-export function InboxLoading() {
-  return (
-    <div className="flex flex-col gap-stack-md" aria-busy="true">
-      <Skeleton className="h-10 w-48" />
-      <Skeleton className="h-96" />
-    </div>
-  );
-}

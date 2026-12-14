@@ -2,12 +2,14 @@ import { useState, type ReactNode } from 'react';
 import { ArrowRightIcon, CircleXIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { CarouselContent, CarouselItem } from '@/components/ui/carousel';
-import { ListingCard, ListingCardSkeleton } from '@/features/marketplace/ListingCard';
+import { ListingCard } from '@/features/marketplace/ListingCard';
+import { ListingCardSkeleton } from '@/features/marketplace/skeletons';
 import { cn } from '@/lib/utils';
 import { t } from '@/shared/i18n';
 import type { Anchor } from '@ws/lib/areas';
 import type { ListingWithSeller } from '@ws/lib/data/types';
 import { SectionMessage } from './HomeSection';
+import { ScrollHintSkeleton } from './skeletons';
 import type { FeedState } from './useHomeData';
 
 type CardOptions = Pick<Parameters<typeof ListingCard>[0], 'emphasis' | 'showDistance' | 'anchor'>;
@@ -44,15 +46,18 @@ export function FeedBody({ feed, loading, empty, children }: { feed: FeedState; 
   return <>{children(feed.listings)}</>;
 }
 
-export function CarouselSkeleton({ per = 'five' }: { per?: keyof typeof CAROUSEL_BASIS }) {
+export function CarouselSkeleton({ per = 'five', extraLine = false }: { per?: keyof typeof CAROUSEL_BASIS; extraLine?: boolean }) {
   const count = per === 'four' ? 4 : per === 'five' ? 5 : 6;
   return (
-    <div className="flex gap-stack-grid overflow-hidden">
-      {Array.from({ length: count }, (_, i) => (
-        <div key={i} className={cn('min-w-0 shrink-0 grow-0', CAROUSEL_BASIS[per])}>
-          <ListingCardSkeleton />
-        </div>
-      ))}
+    <div className="flex flex-col gap-stack-md">
+      <div className="-ms-stack-grid flex overflow-hidden">
+        {Array.from({ length: count }, (_, i) => (
+          <div key={i} className={cn('min-w-0 shrink-0 grow-0 ps-stack-grid', CAROUSEL_BASIS[per])}>
+            <ListingCardSkeleton extraLine={extraLine} />
+          </div>
+        ))}
+      </div>
+      <ScrollHintSkeleton />
     </div>
   );
 }
@@ -104,7 +109,7 @@ export function TrendingSkeleton() {
   return (
     <>
       <div className={PHONE_PAIRS}>
-        {Array.from({ length: 4 }, (_, i) => <ListingCardSkeleton key={i} />)}
+        {Array.from({ length: 6 }, (_, i) => <ListingCardSkeleton key={i} />)}
       </div>
       <div className="grid gap-stack-lg max-md:hidden lg:grid-cols-12">
         <div className="lg:col-span-4"><ListingCardSkeleton /></div>
@@ -146,18 +151,21 @@ export function TrendingBoard({ listings, anchor }: { listings: readonly Listing
 
 export function ServiceSkeleton() {
   return (
-    <>
-      <div className={PHONE_PAIRS}>
-        {Array.from({ length: 2 }, (_, i) => <ListingCardSkeleton key={i} />)}
-      </div>
-      <div className="grid gap-stack-grid max-md:hidden md:grid-cols-2 lg:grid-cols-3">
+    <div className="flex flex-col gap-stack-md">
+      <div className="-ms-stack-grid flex overflow-hidden">
         {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="rounded-card bg-surface-default p-card-sm">
-            <ListingCardSkeleton layout="row" />
+          <div key={i} className="min-w-0 shrink-0 grow-0 basis-1/2 ps-stack-grid lg:basis-1/3">
+            <div className="md:hidden">
+              <ListingCardSkeleton />
+            </div>
+            <div className="flex h-full flex-col gap-stack-sm rounded-card bg-surface-default p-card-sm max-md:hidden">
+              <ListingCardSkeleton layout="row" />
+            </div>
           </div>
         ))}
       </div>
-    </>
+      <ScrollHintSkeleton />
+    </div>
   );
 }
 

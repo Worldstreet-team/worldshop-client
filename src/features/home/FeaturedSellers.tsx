@@ -2,10 +2,12 @@ import { StoreIcon, TopSellerIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { CarouselContent, CarouselItem } from '@/components/ui/carousel';
-import { SellerTile, SellerTileSkeleton } from '@/features/marketplace/SellerTile';
+import { SellerTile } from '@/features/marketplace/SellerTile';
+import { SellerTileSkeleton } from '@/features/marketplace/skeletons';
 import { t } from '@/shared/i18n';
 import type { FeaturedSeller } from '@ws/lib/home';
 import { HomeSection, SectionMessage } from './HomeSection';
+import { ScrollHintSkeleton } from './skeletons';
 
 const BASIS = 'basis-1/2 md:basis-1/3 xl:basis-1/4';
 
@@ -22,10 +24,13 @@ export function FeaturedSellers({ status, sellers, retry }: Props) {
       carousel
     >
       {status === 'pending' && (
-        <div role="status" aria-label={t('Loading sellers')} className="flex gap-stack-grid overflow-hidden">
-          {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className={`min-w-0 shrink-0 grow-0 ${BASIS}`}><SellerTileSkeleton /></div>
-          ))}
+        <div role="status" aria-label={t('Loading sellers')} className="flex flex-col gap-stack-md">
+          <div className="-ms-stack-grid flex overflow-hidden">
+            {Array.from({ length: 4 }, (_, i) => (
+              <div key={i} className={`min-w-0 shrink-0 grow-0 ps-stack-grid ${BASIS}`}><SellerTileSkeleton /></div>
+            ))}
+          </div>
+          <ScrollHintSkeleton />
         </div>
       )}
       {status === 'error' && (

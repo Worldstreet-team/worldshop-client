@@ -216,6 +216,10 @@ missing shows in English. Changing either preference reloads the page.
 - Listing prices are naira. Browsing screens use `formatPrice()` (converted, marked "≈");
   offers, chats and anything typed stay on `formatCurrency()`.
 - Arabic is right-to-left: use `ms-`/`pe-`/`start-` classes, and `rtl:-scale-x-100` on arrows.
+- The app does not draw until `loadPreferences()` returns. The exchange rates are kept in
+  `localStorage` (`ws-rates`, used for up to 7 days and refreshed on every load), so a returning
+  visitor starts without waiting. A first visit waits at most 1.5 s, then shows naira for that
+  visit. `index.html` carries a static skeleton inside `#root` for the time before React draws.
 
 ## Conventions
 

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { CommentIcon } from '@worldstreet/icons';
 import { VerifiedBadge } from '@/components/app/verified-badge';
 import { Link } from 'react-router-dom';
-import { Skeleton } from '@/components/app/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -125,18 +124,6 @@ export function StoreScreen({ seller, initial, items, anchor, reviews, titles, d
           <p className="text-fg-muted">{ESCROW.strip}</p>
         </TabsContent>
       </Tabs>
-    </div>
-  );
-}
-
-export function StoreLoading() {
-  return (
-    <div role="status" aria-label="Loading shop" className="flex flex-col gap-stack-lg">
-      <Skeleton className="h-16 w-80 max-w-full" />
-      <Skeleton className="h-8 w-64" />
-      <div className="grid grid-cols-2 gap-stack-grid md:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="aspect-square h-auto" />)}
-      </div>
     </div>
   );
 }
