@@ -2,15 +2,6 @@ import { useMemo } from "react";
 import { useLocation, useNavigate, useParams as useRouterParams } from "react-router-dom";
 import { navigateFromOutside, refreshPages } from "../runtime";
 
-/*
- * next/navigation on react-router.
- *
- * notFound() and redirect() keep Next's meaning. Inside a page's data function (see
- * compat/page.tsx) they throw, and the page wrapper renders the 404 or the redirect.
- * Called anywhere else, which in this app means a form action finishing its work,
- * redirect() navigates straight away, the way a Server Action's redirect lands.
- */
-
 export class NotFoundSignal extends Error {
   constructor() {
     super("NEXT_NOT_FOUND");
@@ -27,7 +18,6 @@ export class RedirectSignal extends Error {
 
 let renderingPage = 0;
 
-/** Marks the span in which a page's data function runs. */
 export async function withinPage<T>(run: () => Promise<T>): Promise<T> {
   renderingPage += 1;
   try {
@@ -44,7 +34,6 @@ export function notFound(): never {
 export function redirect(url: string): never {
   if (renderingPage > 0) throw new RedirectSignal(url);
   navigateFromOutside(url);
-  // An action's redirect is its last statement; nothing after it runs in Next either.
   return undefined as never;
 }
 
@@ -73,7 +62,6 @@ export function useRouter() {
       replace: (href: string, opts?: NavOptions) => navigate(href, { replace: true, preventScrollReset: opts?.scroll === false }),
       back: () => navigate(-1),
       forward: () => navigate(1),
-      // Next re-runs the server components; here those are the pages' data functions.
       refresh: () => refreshPages(),
       prefetch: () => undefined,
     }),

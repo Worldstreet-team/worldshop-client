@@ -3,11 +3,8 @@ import { EyeIcon, EyeOffIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-// @worldstreet/password-input keeps its own visibility and has no invalid state;
-// these forms show both fields from one button and need the field to read as invalid
 export function PasswordField({ visible, onToggle, ...props }: Omit<ComponentProps<'input'>, 'type'> & {
   visible: boolean;
-  /** Leave out for a field that follows another field's button. */
   onToggle?: () => void;
 }) {
   return (

@@ -19,32 +19,14 @@ import { useUIStore } from '@/shared/store/uiStore';
 import { toApiError } from '@/shared/lib/api';
 import { queryKeys } from '@/shared/lib/queryKeys';
 
-/**
- * Shop settings: titled sections of fields, and a sticky bar that says
- * whether anything is unsaved.
- *
- * Everything here is what buyers see: identity, location, contact channels
- * and branding. There is nothing financial on this page; the subscription
- * lives on the Overview. There are no fulfilment defaults or notification toggles: the API stores
- * neither.
- *
- * One rule carried through the whole form: an emptied field is sent as null
- * (clear it), a filled one as its value; the payload is the full form state.
- * The only dangerous control is `regenerateSlug`, so it is opt-in per save and
- * worded as the link-breaking action it is.
- */
-
 const errMessage = (err: unknown, fallback: string) => {
   const e = toApiError(err, fallback);
   const fieldError = e.errors && Object.values(e.errors)[0];
   return fieldError || e.message;
 };
 
-/** "" in a text input means the vendor cleared it: send null, not "". */
 const orNull = (v: string): string | null => (v.trim() === '' ? null : v.trim());
 
-/** Same pattern Registration enforces when a store is first created, kept in
- * sync so a number rejected there cannot be saved unchecked here later. */
 const PHONE_RE = /^\+?[0-9\s-]{7,20}$/;
 
 const BIO_MAX = 1000;
@@ -52,9 +34,6 @@ const BIO_MAX = 1000;
 type Form = {
   name: string;
   description: string;
-  // The value saved: a bare storage key from a fresh upload, or whatever the
-  // server sent back. The preview is held apart, since a presigned URL
-  // expires and must never be the saved value when a key is available.
   logo: string | null;
   banner: string | null;
   phone: string;
@@ -120,8 +99,6 @@ export default function VendorSettings() {
         if (cancelled) return;
         setStore(res.data);
         setForm(fromStore(res.data));
-        // The server signs stored keys into display URLs on read; use them for
-        // both value and preview. It collapses URLs back to keys on save.
         setPreviews({ logo: res.data.logo ?? null, banner: res.data.banner ?? null });
       })
       .catch((err: unknown) => {
@@ -159,8 +136,6 @@ export default function VendorSettings() {
     try {
       const res = await storeService.uploadBranding(files[0]);
       const uploaded = res.data[0];
-      // Persist the stable key; show the signed URL (falls back to the key
-      // for old servers that only returned one of the two).
       const value = String(uploaded.key || uploaded.cloudflareId || uploaded.url || '');
       const preview = String(uploaded.url || uploaded.key || '');
       set(kind, value);
@@ -206,8 +181,6 @@ export default function VendorSettings() {
         state: form.state.trim(),
         city: orNull(form.city),
         address: orNull(form.address),
-        // Only meaningful alongside a rename, and disarmed after every save so
-        // it cannot linger across later edits.
         ...(regenerateSlug && nameChanged ? { regenerateSlug: true } : {}),
       });
       setStore(res.data);
@@ -270,7 +243,6 @@ export default function VendorSettings() {
             <Input {...text('name', f('name'))} maxLength={60} required />
           </Field>
 
-          {/* The one link-breaking control on the page, armed per save. */}
           {nameChanged && (
             <div className="flex gap-stack-sm sm:col-span-2">
               <Checkbox id={f('slug')} checked={regenerateSlug} onCheckedChange={(v) => setRegenerateSlug(v === true)} />
@@ -390,7 +362,6 @@ export default function VendorSettings() {
         </section>
 
         <div className="sticky bottom-0 z-sticky flex flex-col gap-stack-xs bg-canvas py-stack-sm">
-          {/* Beside the Save button, so a rejected save is seen where it was pressed. */}
           {error && <Alert tone="error">{error}</Alert>}
           <div className="flex flex-wrap items-center justify-end gap-stack-sm">
             <span className={cn('mr-auto type-body-sm', saved && !dirty ? 'text-success-text' : 'text-fg-muted')} aria-live="polite">

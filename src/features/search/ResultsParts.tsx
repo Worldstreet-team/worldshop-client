@@ -14,9 +14,7 @@ import { t, tn } from '@/shared/i18n';
 const PATH = '/search';
 const LINK = 'text-brand-text hover:underline';
 
-/** The page's one h1 says what was found and where. */
 export function ResultsHeading({ query, anchor, total, shown, radius = null }: { query: string; anchor: Anchor; total: number; shown: number; radius?: Radius }) {
-  // "near" only when the buyer asked for a distance; by default the results are from everywhere
   const near = radius === null ? '' : ` ${t('near {place}', { place: anchor.label })}`;
   const title =
     total === 0
@@ -27,7 +25,6 @@ export function ResultsHeading({ query, anchor, total, shown, radius = null }: {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <h1 className="type-heading-2">{title}</h1>
-      {/* always there and polite, so "Show more" is announced */}
       <p aria-live="polite" className="type-body-sm text-fg-muted empty:hidden">
         {shown < total ? t('Showing {shown} of {total}', { shown: formatCount(shown), total: formatCount(total) }) : null}
       </p>
@@ -35,7 +32,6 @@ export function ResultsHeading({ query, anchor, total, shown, radius = null }: {
   );
 }
 
-/** One removable chip per chosen value, then Clear all. */
 export function ActiveFilters({ filters, categories, params }: { filters: Filters; categories: readonly Category[]; params: SearchParams }) {
   const chips = filterChips(filters, categories);
   if (chips.length === 0) return null;
@@ -65,8 +61,6 @@ export function ActiveFilters({ filters, categories, params }: { filters: Filter
 
 const radiusHref = (params: SearchParams, r: Radius) => hrefWith(PATH, params, 'radius', r === rules.location.defaultRadius ? null : radiusParam(r));
 
-/** Nothing found: widen the area, drop a filter, or try another way in. Only
- *  suggestions that find something are offered. */
 export function NoResults({ anchor, radius, radiusCounts, filterCounts, filters, categories, params }: {
   anchor: Anchor;
   radius: Radius;
@@ -115,7 +109,6 @@ export function NoResults({ anchor, radius, radiusCounts, filterCounts, filters,
   );
 }
 
-/** After the last result: say the list is complete, and offer a wider area if it has more. */
 export function EndOfResults({ total, radius, radiusCounts, params }: { total: number; radius: Radius; radiusCounts: ReadonlyMap<Radius, number>; params: SearchParams }) {
   const wider = widerRadius(radius, radiusCounts, total);
   const showAll = total > rules.search.pageSize;

@@ -41,7 +41,6 @@ export function post(ledger: Ledger, input: PostingInput): Ledger {
 export function captureToEscrow(ledger: Ledger, key: string, at: number) {
   return post(ledger, { idempotency_key: key, debit_account: "provider_clearing", credit_account: "escrow_held", amount_minor: ledger.captured_minor, reason_code: "payment_captured", actor: "system", created_at: at });
 }
-/** Fees taken at release (S2 step 7, R-152): final value on the item, payment on item + delivery. */
 export function sellerFees(itemMinor: number, deliveryMinor: number) {
   const final_value_minor = Math.floor(itemMinor * rules.fees.finalValuePercent / 100);
   const payment_minor = Math.floor((itemMinor + deliveryMinor) * rules.fees.paymentPercent / 100);
@@ -55,7 +54,6 @@ export function releaseToSeller(ledger: Ledger, itemMinor: number, deliveryMinor
   next = post(next, { idempotency_key: `${key}:seller`, debit_account: "escrow_held", credit_account: "seller_pending", amount_minor: gross - fee, reason_code: "escrow_released", actor: "system", created_at: at });
   return next;
 }
-/** R-260: corrections never edit a row; they post the mirror entry, once per posting. */
 export function reversePosting(ledger: Ledger, postingId: string, at: number, reason: string) {
   const row = ledger.postings.find((p) => p.id === postingId);
   if (!row) throw new Error("Posting not found.");

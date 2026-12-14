@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
 import { useAuthStore } from '@/features/auth/store/authStore';
-import { Spinner } from '@/components/app/spinner';
+import { FormSkeleton } from '@/components/app/page-skeleton';
 
 export default function LoginPage() {
   const location = useLocation();
@@ -23,15 +23,11 @@ export default function LoginPage() {
     if (!isLoaded) return;
 
     if (isSignedIn) {
-      // Already signed in, redirect to return URL or home
       navigate(returnUrlParam || from || '/', { replace: true });
     } else {
-      // Not signed in, redirect to external login
       redirectToLogin(returnUrl);
     }
   }, [isLoaded, isSignedIn, redirectToLogin, returnUrl, navigate, from, returnUrlParam]);
 
-  // This page never renders a form — it hands off to the identity hub — so the
-  // only state it has is "on the way there".
-  return <Spinner label="Redirecting to sign in…" />;
+  return <FormSkeleton label="Redirecting to sign in" />;
 }

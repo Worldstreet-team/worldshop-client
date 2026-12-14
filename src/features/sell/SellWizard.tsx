@@ -19,19 +19,6 @@ import { PriceStep } from './steps/Price';
 import { ReviewStep } from './steps/Review';
 import { TitleStep } from './steps/Title';
 
-/*
- * The listing wizard on the listing API, through the same editor hook the mall console's
- * product pages use, so a listing saves and publishes by one set of rules wherever it is
- * written. /sell/new starts a listing; /sell/:id continues a draft or edits a live one.
- *
- * - There is a Location step and no delivery or returns step: nothing ships through
- *   WorldStore, so what a buyer needs is where the item is.
- * - Item specifics are the category's own attributes from the API, and variants appear
- *   where a category defines per-variant attributes.
- * - Prices are whole naira and can be fixed, a range, or "Contact for price".
- * - A draft is saved to the shop, not the device, so it needs the basics first.
- */
-
 const column = 'mx-auto flex w-full max-w-2xl flex-col gap-stack-lg';
 
 export function SellWizard({ anchor }: { anchor: Anchor }) {
@@ -65,7 +52,6 @@ function Wizard({ ed, store, anchor }: { ed: Editor; store?: VendorDashboard['st
   const summary = useRef<HTMLDivElement>(null);
   const errors: Errors = { ...ed.fieldErrors, ...stepErrors };
 
-  // A country is asked of every listing; start where the shop is.
   const { country, setCountry, state, setState, city, setCity } = ed;
   useEffect(() => {
     if (ed.isNew && store && !country) {
@@ -85,15 +71,12 @@ function Wizard({ ed, store, anchor }: { ed: Editor; store?: VendorDashboard['st
     });
   };
 
-  // A save the hook or the server rejected opens the first step at fault, once per new
-  // set of errors (set while rendering, so the step and its errors arrive together).
   const { fieldErrors } = ed;
   const [handled, setHandled] = useState(fieldErrors);
   if (handled !== fieldErrors) {
     setHandled(fieldErrors);
     const fields = Object.keys(fieldErrors);
     if (fields.length) {
-      // an earlier step's own checks (the confirm box, say) do not belong on this one
       setStepErrors({});
       setStep(Math.min(...fields.map(stepOf)));
     }
@@ -102,7 +85,6 @@ function Wizard({ ed, store, anchor }: { ed: Editor; store?: VendorDashboard['st
     if (Object.keys(fieldErrors).length) requestAnimationFrame(() => summary.current?.focus());
   }, [fieldErrors]);
 
-  /** The checks a step must pass before Continue; the server has the last word on Publish. */
   const check = (s: number): Errors => {
     const e: Errors = {};
     if (s === 1 && !ed.images.length) e.images = 'Add at least one photo.';

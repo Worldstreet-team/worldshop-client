@@ -70,7 +70,6 @@ export function BuyColumn({ listing, state, now, similarHref, messageHref, moreF
         <SellerLine seller={listing.seller} />
         <p className="flex flex-wrap gap-x-stack-md type-body-sm">
           {moreFromSeller && <a href="#rail-seller-items" className="text-brand-text hover:underline">{t('Seller’s other items')}</a>}
-          {/* Reserved has a button for this below; so does anything that isn't goods. */}
           {state !== 'reserved' && !(state === 'available' && !goods) && <Link to={messageHref} className="text-brand-text hover:underline">{t('Message seller')}</Link>}
         </p>
       </div>
@@ -93,7 +92,6 @@ export function BuyColumn({ listing, state, now, similarHref, messageHref, moreF
   );
 }
 
-/** No cart: an offer or a message opens the chat with the seller. One main action; saving is on the photo. */
 function Actions({ listing }: { listing: ListingWithSeller }) {
   const [qty, setQty] = useState(1);
   const goods = listing.category.kind === 'goods';
@@ -119,7 +117,6 @@ function Actions({ listing }: { listing: ListingWithSeller }) {
           <Button asChild size="lg">
             <Link to={`/inbox?listing=${listing.id}`}><CommentIcon />{t('Contact seller')}</Link>
           </Button>
-          {/* the lesser ways in are links, so only one thing looks like the button */}
           {(listing.category.kind === 'property' || listing.offers_enabled) && (
             <div className="flex flex-wrap justify-center gap-stack-md">
               {listing.category.kind === 'property' && (
@@ -134,7 +131,6 @@ function Actions({ listing }: { listing: ListingWithSeller }) {
   );
 }
 
-/** Real counts only: watchers show past the threshold and when the seller allows it. */
 function Demand({ listing }: { listing: ListingWithSeller }) {
   const parts: string[] = [];
   if (listing.seller.show_watchers && (listing.watchers ?? 0) > rules.demand.watchersThreshold) parts.push(tn(listing.watchers!, '{n} person watching', '{n} people watching'));
@@ -148,7 +144,6 @@ function Demand({ listing }: { listing: ListingWithSeller }) {
   );
 }
 
-/** In place of the buying actions once a listing sold, ended, ran out or is reserved. The page stays, so shared links work. */
 function Unavailable({ listing, state, similarHref, messageHref }: { listing: ListingWithSeller; state: Exclude<Availability, 'available' | 'gone'>; similarHref: string; messageHref: string }) {
   const copy = UNAVAILABLE[state];
   return (

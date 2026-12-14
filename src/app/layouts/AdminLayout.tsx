@@ -7,7 +7,7 @@ import { useAdminAuthStore } from '@/features/auth/store/adminAuthStore';
 import { PlatformSwitcher } from '@/platform-nav/nav/platform-switcher';
 import { PlatformDots } from '@/features/shell/platform-dots';
 import { Toasts } from '@/components/app/toasts';
-import { Spinner } from '@/components/app/spinner';
+import { ContentSkeleton } from '@/components/app/page-skeleton';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
@@ -15,10 +15,6 @@ import { cn } from '@/lib/utils';
 type NavItem = { path: string; label: string; Icon: ComponentType<{ weight?: 'Outline' | 'Filled'; className?: string }> };
 
 const navItems: NavItem[] = [
-  // Products, orders, inventory, vendors and withdrawals were ecommerce
-  // surfaces — listings belong to stores now, and moderation happens through
-  // the report queue. What the platform does charge is the vendor
-  // subscription: Pricing sets it, Revenue shows what it brings in.
   { path: '/admin', label: 'Dashboard', Icon: DashboardIcon },
   { path: '/admin/categories', label: 'Categories', Icon: FolderTreeIcon },
   { path: '/admin/users', label: 'Users', Icon: UsersIcon },
@@ -45,7 +41,6 @@ function NavItems({ items, collapsed, onNavigate }: { items: NavItem[]; collapse
           {({ isActive }) => (
             <>
               <Icon aria-hidden data-filled={isActive} className="size-icon-sm shrink-0" />
-              {/* hidden from sight only, so a collapsed link keeps its name */}
               <span className={collapsed ? 'sr-only' : undefined}>{label}</span>
             </>
           )}
@@ -60,8 +55,6 @@ const storeItem: NavItem[] = [{ path: '/', label: 'View Store', Icon: ShopIcon }
 export default function AdminLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  // The console has its own session, separate from any Clerk session the same
-  // browser may hold as a shopper — signing out here leaves that one alone.
   const { admin, logout } = useAdminAuthStore();
   const navigate = useNavigate();
 
@@ -139,7 +132,7 @@ export default function AdminLayout() {
         </header>
 
         <main className="min-w-0 flex-1 px-gutter py-stack-lg">
-          <Suspense fallback={<Spinner label="Loading…" className="py-section" />}>
+          <Suspense fallback={<ContentSkeleton />}>
             <Outlet />
           </Suspense>
         </main>

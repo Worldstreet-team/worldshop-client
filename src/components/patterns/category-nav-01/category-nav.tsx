@@ -23,6 +23,8 @@ type CategoryNavGroup = { title: string; href?: string; links: CategoryNavLink[]
 
 type CategoryNavItem = {
   tiles?: CategoryNavTile[];
+  // on the bar's item, for example to drop a shortcut on narrower screens
+  className?: string;
   label: string;
   href: string;
   icon?: React.ReactNode;
@@ -330,6 +332,7 @@ function CategoryNav({
   end,
   label = "Categories",
   allHref,
+  isActive,
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
@@ -344,6 +347,8 @@ function CategoryNav({
   label?: string;
   // a pinned link under the list to a page with every category
   allHref?: string;
+  // marks the bar's link for the page being viewed (aria-current, and the line variant's underline)
+  isActive?: (href: string) => boolean;
 }) {
   const [openPanel, setOpenPanel] = React.useState("");
   const trigger = (text: string) => (
@@ -385,7 +390,7 @@ function CategoryNav({
                 </NavigationMenuContent>
               </NavigationMenuItem>
               {menus.map((item) => (
-                <NavigationMenuItem key={item.label} value={item.label}>
+                <NavigationMenuItem key={item.label} value={item.label} className={item.className}>
                   {item.groups?.length ? (
                     <>
                       {trigger(item.label)}
@@ -394,7 +399,13 @@ function CategoryNav({
                       </NavigationMenuContent>
                     </>
                   ) : (
-                    <NavigationMenuLink href={item.href} variant="trigger" className={TRIGGER}>
+                    <NavigationMenuLink
+                      href={item.href}
+                      variant="trigger"
+                      active={isActive?.(item.href)}
+                      aria-current={isActive?.(item.href) ? "page" : undefined}
+                      className={TRIGGER}
+                    >
                       {item.label}
                     </NavigationMenuLink>
                   )}
@@ -406,7 +417,11 @@ function CategoryNav({
               <ul className="hidden items-center gap-stack-md lg:flex">
                 {links.map((link) => (
                   <li key={link.label}>
-                    <a href={link.href} className="rounded-xs type-body-sm whitespace-nowrap text-fg hover:underline">
+                    <a
+                      href={link.href}
+                      aria-current={isActive?.(link.href) ? "page" : undefined}
+                      className="rounded-xs type-body-sm whitespace-nowrap text-fg hover:underline"
+                    >
                       {link.label}
                     </a>
                   </li>

@@ -24,26 +24,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 
-/**
- * Subscription pricing: what stores and malls pay to be visible. Vendors see
- * these plans as they are saved here (registration, their dashboard, the
- * renewal charge), so there is no separate publish step.
- *
- * A price change reaches each subscriber at their next renewal. A period
- * already paid, or one being retried in grace, keeps the price it started at.
- */
-
 type Draft = {
   code: string;
   kind: PlanKind;
   name: string;
-  price: string; // dollars, as typed
+  price: string;
   billing: 'months' | 'days';
   every: string;
   graceDays: string;
-  listingLimit: string; // blank = unlimited
-  substoreLimit: string; // blank = unlimited
-  perks: string; // one per line
+  listingLimit: string;
+  substoreLimit: string;
+  perks: string;
   sortOrder: string;
   isActive: boolean;
 };
@@ -67,7 +58,6 @@ function toDraft(plan?: AdminPlan, kind: PlanKind = 'STORE'): Draft {
 
 const int = (v: string) => (v.trim() === '' ? null : Number(v));
 
-/** Returns the payload, or an error message for the first bad field. */
 function fromDraft(d: Draft): { input: AdminPlanCreateInput } | { error: string } {
   const amount = Number(d.price);
   if (!d.name.trim()) return { error: 'Give the plan a name.' };
@@ -92,7 +82,6 @@ function fromDraft(d: Draft): { input: AdminPlanCreateInput } | { error: string 
       name: d.name.trim(),
       amountMinor: Math.round(amount * 100),
       intervalMonths: d.billing === 'months' ? every : null,
-      // The server's day-based fallback; a monthly plan still carries one.
       intervalDays: d.billing === 'days' ? every : 30,
       graceDays: grace,
       listingLimit,
@@ -143,7 +132,6 @@ function PlanDialog({
     setSaving(true);
     setError(null);
     try {
-      // Code and kind are fixed once a plan exists, so an edit sends neither.
       const changes: Partial<AdminPlanCreateInput> = { ...parsed.input };
       delete changes.code;
       delete changes.kind;
@@ -268,7 +256,6 @@ function PlanDialog({
 function PlanCard({ plan, onEdit }: { plan: AdminPlan; onEdit: () => void }) {
   const subs = subscriberCount(plan);
   return (
-    // a hidden plan still bills its subscribers, so it stays legible; the badge says it is hidden
     <Card className="gap-stack-sm p-card-sm">
       <header className="flex items-start justify-between gap-stack-sm">
         <div>
@@ -311,7 +298,6 @@ function PlanCard({ plan, onEdit }: { plan: AdminPlan; onEdit: () => void }) {
         type="button"
         variant="secondary"
         size="sm"
-        // the card is a surface already, so the tonal button steps up one inside it
         className="mt-auto self-start bg-surface-strong"
         onClick={onEdit}
       >
@@ -352,8 +338,6 @@ export default function AdminPricing() {
       message: dialog?.plan ? `${saved.name} updated` : `${saved.name} created`,
       description: dialog?.plan ? 'A new price applies to each subscriber from their next renewal.' : undefined,
     });
-    // Reload rather than patch in place: subscriber counts and the default
-    // flag are computed by the server.
     load();
   };
 

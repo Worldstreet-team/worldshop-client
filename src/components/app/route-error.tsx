@@ -1,13 +1,6 @@
 import { useRouteError, isRouteErrorResponse } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 
-/**
- * Route-level error fallback. Replaces react-router's raw "Unexpected
- * Application Error" screen. A failed dynamic import (a stale chunk after a
- * new deploy) is the common case here — `vite:preloadError` in main.tsx
- * reloads once automatically, and this is the friendly backstop if that guard
- * has already fired.
- */
 export default function RouteError() {
   const error = useRouteError();
 

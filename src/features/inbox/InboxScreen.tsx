@@ -21,11 +21,6 @@ import { Thread } from './Thread';
 
 const SIDE_PANEL = '(min-width: 80rem)';
 
-/**
- * Inbox and Offers: conversations, the open thread, and the deal beside it, all over the
- * chat API. What is open lives in the URL (/inbox/:id, ?listing= to ask about a listing
- * with no thread yet, ?as=seller for the shop's side), so links and back work.
- */
 export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; listings: DealListing[] }) {
   const title = mode === 'offers' ? 'Offers' : 'Inbox';
   usePageTitle(title);
@@ -37,13 +32,11 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
   const chosen = id ?? params.get('conversation') ?? undefined;
   const asked: Role = params.get('as') === 'seller' ? 'seller' : 'buyer';
 
-  // A thread knows which side the reader is on, whatever the link said.
   const chosenDetail = useThread(chosen, signedIn);
   const role: Role = chosenDetail.data ? (chosenDetail.data.myRole === 'VENDOR' ? 'seller' : 'buyer') : asked;
 
   const list = useConversations(role, signedIn);
   const conversations = list.data ?? [];
-  // Asking about a listing reuses the buyer's thread about it, when there is one.
   const existing = listingId && role === 'buyer' ? conversations.find((c) => c.listing?.id === listingId) : undefined;
   const openId = chosen ?? existing?.id;
   const existingDetail = useThread(chosen ? undefined : existing?.id, signedIn);
@@ -66,12 +59,9 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
   const unread = summary?.unread ?? 0;
   useEffect(() => {
     if (openId && unread > 0) markRead.mutate(openId);
-    // markRead is a new object each render; the id and count are what matter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openId, unread]);
 
-  // From the live catalogue where it still is (it has the seller's profile), else from
-  // the conversation's own copy.
   const key = summary?.listing?.id ?? listingId;
   const listing = listings.find((l) => l.id === key) ?? (summary ? listingFromConversation(summary) : undefined);
 
@@ -87,7 +77,6 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
     });
   };
 
-  // On Offers, arriving from a listing's "Make offer" opens the form where there is no side panel.
   const [detailsOpen, setDetailsOpen] = useState(() => mode === 'offers' && !!listingId && !window.matchMedia(SIDE_PANEL).matches);
 
   const offer = (amountMinor: number, note: string) => {
@@ -116,7 +105,6 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
 
   return (
     <div className="flex flex-col gap-stack-md">
-      {/* On a phone an open conversation takes the screen; the list's heading goes with it. */}
       <header className={cn('flex flex-wrap items-center justify-between gap-stack-md', active && 'max-md:sr-only')}>
         <h1 className="type-heading-1">{title}</h1>
         <Tabs value={role} onValueChange={(next) => navigate(next === 'seller' ? `${base}?as=seller` : base)}>

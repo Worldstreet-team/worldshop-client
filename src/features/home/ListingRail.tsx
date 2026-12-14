@@ -17,7 +17,6 @@ type Props = {
   anchor: Anchor;
 };
 
-/** A row of listings that swipes, with arrows on desktop. */
 export function ListingRail({ id, eyebrow, title, seeAll, listings, anchor }: Props) {
   const onLinkClick = useSpaLinks();
   const titleId = `rail-${id}`;

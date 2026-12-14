@@ -219,8 +219,11 @@ missing shows in English. Changing either preference reloads the page.
 
 ## Conventions
 
-- Comments explain **why**, not what — see `services/api.ts` and `router/index.tsx`. Match
-  that bar: document the non-obvious constraint, skip the narration.
+- App code has no comments (cleared 14 Dec 2026 on request): write code that reads without
+  them and put the why in `docs/` or the commit message. What stays: tool directives
+  (`eslint-disable`, `@ts-expect-error`), the note inside an otherwise empty `catch`, and the
+  upstream comments in design-system source (`components/ui`, `components/patterns`,
+  `platform-nav`).
 - Conventional Commits (`feat:`, `fix:`, `refactor:`, `style:`, `chore:`).
 - Icons are `@worldstreet/icons` (named imports ending in `Icon`; `data-filled` for selected).
 

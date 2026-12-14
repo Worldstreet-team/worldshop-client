@@ -16,36 +16,26 @@ import { mapServerFieldPath } from '@/features/stores/listingRules';
 import { useUIStore } from '@/shared/store/uiStore';
 import { toApiError } from '@/shared/lib/api';
 
-/** Matches the server: a deal may end at most this many days out. */
 export const MAX_DEAL_DAYS = 30;
 
-/** YYYY-MM-DD in the vendor's own time zone, as a date input wants it. */
 export function toLocalDate(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-/**
- * The last day a deal may be set to end on. A deal runs to the end of its day,
- * so a date MAX_DEAL_DAYS out would run past the server's limit by up to a day
- * and be refused on save. Today counts as day one.
- */
 export function lastDealDay(): string {
   return toLocalDate(new Date(Date.now() + (MAX_DEAL_DAYS - 1) * 86_400_000));
 }
 
-/** Whether a listing as stored carries a deal that is still running. */
 export function liveDeal(l: { priceType: string; compareAtPrice?: number | null; dealEndsAt?: string | null }): boolean {
   return l.priceType === 'FIXED' && l.compareAtPrice != null && !!l.dealEndsAt && Date.parse(l.dealEndsAt) > Date.now();
 }
 
-/** A deal "ends on the 12th" means it runs through the 12th, local time. */
 export function endOfDay(date: string): Date {
   const [y, m, d] = date.split('-').map(Number);
   return new Date(y, m - 1, d, 23, 59, 59);
 }
 
-/** The first problem with a deal as entered, or null. Mirrors the API's dealProblem. */
 export function dealError(v: {
   priceType: string;
   basePrice: string;
@@ -93,10 +83,9 @@ export function useListingEditor() {
   const [basePrice, setBasePrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [isNegotiable, setIsNegotiable] = useState(true);
-  // A vendor-set deal: the price before it and the last day it runs.
   const [onDeal, setOnDeal] = useState(false);
   const [compareAtPrice, setCompareAtPrice] = useState('');
-  const [dealEndsOn, setDealEndsOn] = useState(''); // YYYY-MM-DD, local
+  const [dealEndsOn, setDealEndsOn] = useState('');
   const [condition, setCondition] = useState('');
   const [country, setCountry] = useState('');
   const [state, setState] = useState('');
@@ -149,7 +138,6 @@ export function useListingEditor() {
         setBasePrice(l.basePrice != null ? String(l.basePrice) : '');
         setMaxPrice(l.maxPrice != null ? String(l.maxPrice) : '');
         setIsNegotiable(l.isNegotiable);
-        // An ended deal loads as no deal, so re-saving does not resubmit it.
         const live = l.compareAtPrice != null && !!l.dealEndsAt && new Date(l.dealEndsAt) > new Date();
         setOnDeal(live);
         setCompareAtPrice(live ? String(l.compareAtPrice) : '');
@@ -282,7 +270,6 @@ export function useListingEditor() {
         basePrice: basePrice === '' ? undefined : Number(basePrice),
         maxPrice: maxPrice === '' ? undefined : Number(maxPrice),
         isNegotiable,
-        // Sent as null when off, so turning a deal off clears it on the server.
         ...(priceType === 'FIXED' && onDeal
           ? { compareAtPrice: Number(compareAtPrice), dealEndsAt: endOfDay(dealEndsOn).toISOString() }
           : { compareAtPrice: null, dealEndsAt: null }),

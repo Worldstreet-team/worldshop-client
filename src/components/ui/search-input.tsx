@@ -14,6 +14,10 @@ type SearchInputProps = Omit<React.ComponentProps<"input">, "type" | "size" | "v
   submitLabel?: string;
   // the submit button is a magnifier at the end of the field, named by submitLabel
   iconSubmit?: boolean;
+  // drawn before submitLabel in the labelled submit button; the label can then hide on small screens
+  submitIcon?: React.ReactNode;
+  // classes for the labelled submit button's text, for example "max-sm:sr-only"
+  submitLabelClassName?: string;
   wrapperClassName?: string;
 };
 
@@ -25,6 +29,8 @@ function SearchInput({
   defaultValue = "",
   submitLabel,
   iconSubmit = false,
+  submitIcon,
+  submitLabelClassName,
   onChange,
   disabled,
   ...props
@@ -93,7 +99,8 @@ function SearchInput({
         ) : (
           submitLabel && (
             <Button type="submit" size="sm" disabled={disabled} className="h-full rounded-pill">
-              {submitLabel}
+              {submitIcon}
+              <span className={submitLabelClassName}>{submitLabel}</span>
             </Button>
           )
         )}

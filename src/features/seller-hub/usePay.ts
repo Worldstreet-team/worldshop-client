@@ -6,17 +6,12 @@ import { toast } from '@/shared/store/uiStore';
 import { errorText, useSubscriptionActions } from '@ws/features/sell/live';
 import { when } from './format';
 
-/**
- * Activating charges the seller's real wallet, so the amount is stated and confirmed
- * first. A 402 is an expected answer, "top up", and is worded that way.
- */
 export function usePay(data: VendorDashboard) {
   const { money, short } = useLocalMoney(data.store.country);
   const actions = useSubscriptionActions();
   const sub = data.subscription;
   const wallet = data.wallet;
   const due = wallet?.dueMinor ?? sub?.plan.amountMinor ?? 0;
-  // A cancelled subscription whose paid period is over needs paying too.
   const needsPayment = sub != null && (['PENDING_PAYMENT', 'GRACE', 'LAPSED'].includes(sub.status) || (sub.status === 'CANCELLED' && !data.store.publiclyVisible));
   const canResume = sub?.status === 'CANCELLED' && data.store.publiclyVisible;
   const until = sub?.currentPeriodEnd ? ` until ${when(sub.currentPeriodEnd)}` : '';
@@ -34,7 +29,6 @@ export function usePay(data: VendorDashboard) {
       onError: (err) => toast.error(toApiError(err, '').statusCode === 402 ? 'Not enough balance in your dollar wallet. Top up and try again.' : errorText(err, "Couldn't complete the payment.")),
     });
   };
-  // Stopping renewal is not a refund: the shop stays up to the end of the paid period.
   const cancel = () => {
     if (!window.confirm(`Stop auto-renewal? Your shop stays visible${until}, then goes offline. You can turn it back on any time before then.`)) return;
     actions.cancel.mutate(undefined, {

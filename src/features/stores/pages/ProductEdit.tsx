@@ -25,16 +25,6 @@ import { cn } from '@/lib/utils';
 import { dealError, lastDealDay, MAX_DEAL_DAYS, toLocalDate, useListingEditor } from '@/features/stores/hooks/useListingEditor';
 import { formatLocation } from '@/shared/utils/locations';
 
-/**
- * The mall console's listing editor, in four steps: Photos, Details, Pricing,
- * Review. A store inside a mall has its own catalogue, so this saves through
- * the same editor hook as the sell wizard, pointed at that store.
- *
- * There are no delivery options, since nothing ships through the platform;
- * location takes that slot, as where the buyer collects. Save as draft is
- * offered on every step, so a draft without photos can still be kept.
- */
-
 const STEPS = ['Photos', 'Details', 'Pricing & location', 'Review'] as const;
 const TITLES = ['Add photos', 'Describe the item', 'Price and location', 'Review and publish'];
 const CONDITIONS = [
@@ -50,14 +40,12 @@ const PRICING: Array<{ value: PriceType; label: string }> = [
 const MAX_CUSTOM_FIELDS = 30;
 const TITLE_MAX = 100;
 
-/** Which step owns a field, so a rejected save opens where the problem is. */
 function stepOf(field: string): number {
   if (field === 'images') return 0;
   if (['basePrice', 'maxPrice', 'priceType', 'compareAtPrice', 'dealEndsAt', 'dealEndsOn', 'variants', 'country', 'state', 'city'].includes(field)) return 2;
   return 1;
 }
 
-/** A single choice from a list. Radix reports "" while syncing a value set from outside; that is not a choice. */
 function Pick({ id, value, placeholder, onChange, options, invalid }: {
   id: string;
   value: string;
@@ -109,7 +97,6 @@ export default function ListingEdit() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   usePageTitle(ed.isNew ? 'New listing' : 'Edit listing');
 
-  // What was loaded, to tell a changed listing from an untouched one.
   const snapshot = JSON.stringify({ name, description, categoryId, priceType, basePrice, maxPrice, isNegotiable, onDeal, compareAtPrice, dealEndsOn, condition, country, state, city, tags, images, attributes, customFields, variants });
   const initial = useRef<string | null>(null);
   if (!loading && initial.current === null) initial.current = snapshot;
@@ -123,14 +110,12 @@ export default function ListingEdit() {
     setReached((r) => Math.max(r, next));
   };
 
-  // Focus follows the step, so a keyboard or screen reader user lands on it.
   const moved = useRef(false);
   useEffect(() => {
     if (moved.current) headingRef.current?.focus({ preventScroll: true });
     moved.current = true;
   }, [step]);
 
-  // A save the hook or the server rejected opens the first step at fault.
   useEffect(() => {
     const fields = Object.keys(fieldErrors);
     if (fields.length === 0) return;
@@ -138,10 +123,8 @@ export default function ListingEdit() {
     setStepErrors({});
     setStep(target);
     setReached((r) => Math.max(r, target));
-    // Only when a new set of errors arrives, not as the vendor moves on.
   }, [fieldErrors]);
 
-  /** The checks a step must pass before Next; the rest wait for Save. */
   const check = (s: number): Record<string, string> => {
     const e: Record<string, string> = {};
     if (s === 0 && images.length === 0) e.images = 'Add at least one photo.';
@@ -218,7 +201,6 @@ export default function ListingEdit() {
     );
   }
 
-  // ── Steps ──
   const setVariant = (i: number, patch: Partial<(typeof variants)[number]>) =>
     setVariants((all) => all.map((x, idx) => (idx === i ? { ...x, ...patch } : x)));
   const setDetail = (i: number, patch: Partial<(typeof customFields)[number]>) =>
@@ -265,7 +247,6 @@ export default function ListingEdit() {
       </div>
 
       <Field label="Condition" hint="Optional. Choose it again to clear it.">
-        {/* Choosing the chosen one again reports "", which clears it. */}
         <ToggleGroup type="single" aria-label="Condition" className="self-start" value={condition} onValueChange={setCondition}>
           {CONDITIONS.map((c) => <ToggleGroupItem key={c.value} value={c.value}>{c.label}</ToggleGroupItem>)}
         </ToggleGroup>
@@ -346,8 +327,6 @@ export default function ListingEdit() {
 
       <Toggle label="Accept offers" help="The price is negotiable, and buyers can propose a lower one." checked={isNegotiable} onChange={setIsNegotiable} />
 
-      {/* A deal is the seller's own: the home page's Deals rail and the
-          category "Reduced price" filter show only listings set up here. */}
       {priceType === 'FIXED' && (
         <>
           <Toggle
@@ -357,7 +336,6 @@ export default function ListingEdit() {
             onChange={(on) => {
               setOnDeal(on);
               setStepErrors({});
-              // Default to a week, the length most sales run.
               if (on && !dealEndsOn) setDealEndsOn(toLocalDate(new Date(Date.now() + 7 * 86_400_000)));
             }}
           />
@@ -574,7 +552,6 @@ export default function ListingEdit() {
             <Button type="button" variant="ghost" onClick={cancel}>Cancel</Button>
           )}
           <Button type="button" variant="ghost" className="ml-auto" disabled={saving || readOnly} onClick={saveDraft}>{saving ? 'Saving…' : 'Save as draft'}</Button>
-          {/* Keyed, so the click that reaches the last step cannot land on a button that has just become Publish. */}
           {step === STEPS.length - 1 ? (
             <Button key="publish" type="submit" disabled={saving || readOnly}>{saving ? 'Publishing…' : isNew ? 'Publish listing' : 'Update and publish'}</Button>
           ) : (

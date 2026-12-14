@@ -2,8 +2,6 @@ import { useSyncExternalStore } from "react";
 import { rules } from "@ws/config/marketplace-rules";
 import { createLocalStore } from "@ws/lib/local-store";
 
-/* Recent searches (B2 step 1), on this device only, newest first. */
-
 const MAX = rules.search.recentStored;
 const store = createLocalStore<readonly string[]>("ws:recent-searches", [], (raw) =>
   Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string").slice(0, MAX) : [],

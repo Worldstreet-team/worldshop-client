@@ -25,7 +25,6 @@ import { formatPrice, kobo } from '@ws/lib/money';
 
 export type SavedTab = 'listings' | 'sellers' | 'searches';
 
-/** Kept on this device until accounts exist. */
 export function SavedScreen({ tab, anchor }: { tab: SavedTab; anchor: Anchor }) {
   const navigate = useNavigate();
   return (
@@ -84,7 +83,6 @@ function Listings({ anchor }: { anchor: Anchor }) {
               </li>
             );
           }
-          // Sold and ended listings stay, marked, so the buyer knows what became of them.
           const ended = l.status === 'sold' ? 'Sold' : l.status === 'ended' ? 'Ended' : l.status === 'paused' ? 'Paused by the seller' : null;
           const drop = e.price_minor !== undefined && e.price_minor > l.price_minor ? e.price_minor - l.price_minor : 0;
           return (
@@ -102,7 +100,6 @@ function Listings({ anchor }: { anchor: Anchor }) {
   );
 }
 
-/** Opt-in: price drop while it's live, back in stock while it isn't. */
 function ItemAlertSwitch({ listing }: { listing: ListingWithSeller }) {
   const alert = useAlerts().items.find((a) => a.id === listing.id);
   const kind = listing.status === 'live' ? 'price_drop' : 'back_in_stock';

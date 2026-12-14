@@ -2,13 +2,6 @@ import type { Notice } from "@ws/features/notifications/store";
 import type { ListingStatus } from "@ws/lib/data/types";
 import { formatCurrency, kobo } from "@ws/lib/money";
 
-/*
- * Alerts (flows B4 step 4): opt-in per saved item (price drop, back in stock) or saved
- * search (new matching listings). Each alert keeps the last value it told the buyer
- * about, so a change fires once and the next change fires again. Notice ids carry the
- * new value, so re-running a check never duplicates a notice.
- */
-
 export type ItemAlert = { id: string; price_drop: boolean; back_in_stock: boolean; last_price: number; last_status: ListingStatus };
 export type SearchAlert = { href: string; label: string; last_total: number };
 export type AlertsState = { items: ItemAlert[]; searches: SearchAlert[] };

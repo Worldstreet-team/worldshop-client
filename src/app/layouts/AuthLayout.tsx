@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { Outlet, Link } from 'react-router-dom';
-import { Spinner } from '@/components/app/spinner';
+import { FormSkeleton } from '@/components/app/page-skeleton';
 import { Toasts } from '@/components/app/toasts';
 
 export default function AuthLayout() {
@@ -8,7 +8,6 @@ export default function AuthLayout() {
     <div className="grid min-h-dvh scheme-light place-items-center bg-canvas px-gutter py-section font-sans text-fg">
       <div className="flex w-full max-w-sm flex-col items-center gap-stack-lg">
         <div className="flex w-full flex-col gap-stack-lg">
-          {/* Every page under this layout is the admin's, hence the eyebrow. */}
           <Link to="/" className="flex items-center gap-stack-sm self-start" aria-label="WorldStore home">
             <img src="/brand/wsa-tile.png" alt="" className="size-control-lg rounded-control" />
             <span className="flex flex-col">
@@ -17,7 +16,7 @@ export default function AuthLayout() {
             </span>
           </Link>
 
-          <Suspense fallback={<Spinner label="Loading…" />}>
+          <Suspense fallback={<FormSkeleton />}>
             <Outlet />
           </Suspense>
         </div>

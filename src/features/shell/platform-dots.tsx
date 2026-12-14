@@ -4,12 +4,9 @@ import { Button } from '@/components/ui/button';
 import { PlatformSwitcherPanel } from '@/platform-nav/nav/platform-switcher';
 import { t } from '@/shared/i18n';
 
-/** The nine-dot "All WorldStreet platforms" button every platform's top bar carries, signed in or not.
-    It opens the WorldStreet platform switcher under itself. */
 export function PlatformDots({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const dots = useRef<HTMLButtonElement>(null);
-  // the panel closes itself on a press outside it, so toggle from what it was when the press began
   const wasOpen = useRef(false);
   return (
     <>

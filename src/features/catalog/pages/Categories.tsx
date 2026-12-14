@@ -12,14 +12,6 @@ import { usePageTitle } from '@/shared/hooks/usePageTitle';
 
 const GRID = 'grid grid-cols-2 gap-x-stack-grid gap-y-stack-lg sm:grid-cols-3 lg:grid-cols-4';
 
-/**
- * /categories — every department as a picture. Buyers choose by what they see,
- * so sections are not listed: a section's link lands on its department's
- * results anyway (ws/app/redirects.tsx).
- *
- * Unlike the header menu this orders by stock, so the departments with something
- * to look at come first. Empty ones stay: they show a seller where stock goes.
- */
 export default function Categories() {
   usePageTitle('All categories');
   const { categories, photos, isLoading } = useCategories();

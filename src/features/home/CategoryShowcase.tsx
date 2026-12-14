@@ -1,42 +1,76 @@
+import { CategoriesIcon, GridIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
-import { t } from '@/shared/i18n';
-import { SectionHead } from './SectionHead';
+import { Skeleton } from '@/components/app/skeleton';
+import { categoryIcon } from '@/features/shell/categoryIcons';
+import { sectionImage } from '@/features/shell/sectionArt';
+import { t, tn } from '@/shared/i18n';
+import { rules } from '@ws/config/marketplace-rules';
+import type { CategoryTile } from '@ws/lib/home';
+import { HomeSection, SectionMessage } from './HomeSection';
 
-/* The electronics sections, picture first. Search matches `query` against a listing's
-   section name, so it stays in the catalogue's English whatever the label says. */
-const TILES = [
-  { image: 'phones', label: t('Phones & tablets'), query: 'Phones & tablets' },
-  { image: 'laptops', label: t('Laptops'), query: 'Laptops' },
-  { image: 'audio', label: t('Audio & headphones'), query: 'Audio & headphones' },
-  { image: 'cameras', label: t('Cameras'), query: 'Cameras' },
-  { image: 'wearables', label: t('Wearables'), query: 'Wearables' },
-  { image: 'gaming', label: t('Gaming'), query: 'Gaming' },
-  { image: 'tvs', label: t('TVs & projectors'), query: 'TVs & projectors' },
-];
+const GRID = 'grid grid-cols-3 gap-stack-grid md:grid-cols-5 lg:grid-cols-9';
+const TILE = 'group flex flex-col gap-stack-sm rounded-card';
+const FRAME = 'grid aspect-square place-items-center overflow-hidden rounded-card bg-surface-default transition-colors duration-standard group-hover:bg-surface-hover motion-reduce:transition-none';
 
-export function CategoryShowcase() {
+type Props = { status: 'pending' | 'error' | 'success'; tiles: readonly CategoryTile[] };
+
+export function CategoryShowcase({ status, tiles }: Props) {
+  const shown = tiles.slice(0, rules.home.categoriesShown);
   return (
-    <section aria-labelledby="home-tech" className="flex flex-col gap-stack-md">
-      <SectionHead id="home-tech" title={t('Tech within reach')} />
-      {/* every section shows: three to a row on phones, all seven in one from lg */}
-      <ul className="grid grid-cols-3 gap-stack-grid md:grid-cols-4 lg:grid-cols-7">
-        {TILES.map((tile) => (
-          <li key={tile.image} className="min-w-0">
-            <Link to={`/search?q=${encodeURIComponent(tile.query)}`} className="group flex flex-col gap-stack-sm rounded-card">
-              <span className="block aspect-square overflow-hidden rounded-card bg-surface-default">
-                {/* the photos are on white; multiplying drops it into the tile's own colour */}
-                <img
-                  src={`/categories/${tile.image}.webp`}
-                  alt=""
-                  loading="lazy"
-                  className="size-full object-contain p-2 mix-blend-multiply transition-transform duration-slow group-hover:scale-105 motion-reduce:transition-none md:p-3"
-                />
+    <HomeSection
+      id="categories"
+      icon={<CategoriesIcon />}
+      title={t('Explore by categories')}
+      seeAll={{ href: '/categories', srLabel: t('categories') }}
+    >
+      {status === 'pending' && (
+        <div role="status" aria-label={t('Loading categories')} className={GRID}>
+          {Array.from({ length: 9 }, (_, i) => <Skeleton key={i} className="aspect-square h-auto rounded-card" />)}
+        </div>
+      )}
+      {status !== 'pending' && shown.length === 0 && (
+        <SectionMessage icon={<CategoriesIcon />} title={t('Categories are on their way')}>
+          {t('Nothing is listed yet. Check back soon, or be the first to sell.')}
+        </SectionMessage>
+      )}
+      {status !== 'pending' && shown.length > 0 && (
+        <ul className={GRID}>
+          {shown.map(({ category, listings }) => {
+            const image = sectionImage(category.id, category.image);
+            const Icon = categoryIcon(category.id);
+            return (
+              <li key={category.id} className="min-w-0">
+                <Link to={`/search?cat=${category.id}`} className={TILE}>
+                  <span className={FRAME}>
+                    {image ? (
+                      <img
+                        src={image}
+                        alt=""
+                        loading="lazy"
+                        className="size-full object-contain p-2 mix-blend-multiply transition-transform duration-slow group-hover:scale-110 motion-reduce:transition-none md:p-3"
+                      />
+                    ) : (
+                      <Icon aria-hidden className="size-icon-xl text-fg-muted" />
+                    )}
+                  </span>
+                  <span className="flex flex-col text-center">
+                    <span className="type-label text-fg">{category.name}</span>
+                    {listings > 0 && <span className="type-caption text-fg-muted">{tn(listings, '{n} listing', '{n} listings')}</span>}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+          <li className="min-w-0">
+            <Link to="/categories" className={TILE}>
+              <span className={FRAME}>
+                <GridIcon aria-hidden className="size-icon-xl icon-gold transition-transform duration-slow group-hover:scale-110 motion-reduce:transition-none" />
               </span>
-              <span className="type-body-sm md:type-body">{tile.label}</span>
+              <span className="text-center type-label text-fg">{t('More categories')}</span>
             </Link>
           </li>
-        ))}
-      </ul>
-    </section>
+        </ul>
+      )}
+    </HomeSection>
   );
 }

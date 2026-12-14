@@ -6,17 +6,10 @@ import { listingService, storeService, type Listing, type ListingStatus } from "
 import { useVendorDashboard } from "@/features/stores/hooks/useVendorDashboard";
 import { toApiError } from "@/shared/lib/api";
 
-/*
- * The Seller Hub over the store and listing APIs. The reference kept the shop, its
- * drafts and its listings in the browser (model.ts + store.ts); here a draft is a
- * listing with status DRAFT on the server, so it follows the seller across devices.
- */
-
 export { useVendorDashboard };
 
 const LISTINGS = ["vendor", "listings", "all"] as const;
 
-/** Every listing the shop has, any status. Paged by 50; a shop past 1,000 would want server paging. */
 export function useMyListings() {
   return useQuery({
     queryKey: LISTINGS,
@@ -42,7 +35,6 @@ export function useWaiting() {
   });
 }
 
-/** Every vendor query sits under "vendor" (the dashboard too), so one write refreshes the counts beside it. */
 function useRefresh() {
   const client = useQueryClient();
   return () => client.invalidateQueries({ queryKey: ["vendor"] });

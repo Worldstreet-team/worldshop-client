@@ -2,7 +2,6 @@ import type { VendorDashboard } from '@/features/stores/api';
 import type { Row } from '@ws/lib/data/api';
 import type { Editor } from './model';
 
-/** The editor's state as the API row a buyer's card is drawn from. */
 export function previewRow(ed: Editor, store: VendorDashboard['store'] | undefined, now: number): Row {
   const at = new Date(now).toISOString();
   return {

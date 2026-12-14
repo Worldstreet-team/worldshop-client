@@ -1,13 +1,6 @@
 import type { SceneFactory } from "../types";
 
-/*
- * Listing 3D viewer (Phase 3 gallery): the listing's photos stand on a ring the buyer
- * spins with a drag. It carries momentum, then springs to face the nearest photo. The
- * front photo is full size and lit; the others recede and dim. The flat gallery stays
- * the accessible way through the photos; this is the expressive view of the same set.
- */
-
-const SPRING = 60; // stiffness; with DAMPING below, settles in about half a second
+const SPRING = 60;
 const DAMPING = 14;
 
 export function photoRing(urls: readonly string[], onFront?: (index: number) => void): SceneFactory {
@@ -18,7 +11,6 @@ export function photoRing(urls: readonly string[], onFront?: (index: number) => 
 
     const n = Math.max(urls.length, 3);
     const step = (Math.PI * 2) / n;
-    // Neighbouring photos (2 units wide) sit a quarter-width apart along the ring.
     const radius = 1.25 / Math.sin(step / 2);
 
     const ring = new THREE.Group();
@@ -55,7 +47,6 @@ export function photoRing(urls: readonly string[], onFront?: (index: number) => 
           idle = 0;
         } else {
           idle += delta;
-          // Momentum first, then a spring to the nearest photo.
           const nearest = Math.round(angle / step) * step;
           const force = idle > 0.12 ? (nearest - angle) * SPRING - velocity * DAMPING : -velocity * 2.5;
           velocity += force * delta;
@@ -68,7 +59,6 @@ export function photoRing(urls: readonly string[], onFront?: (index: number) => 
           front = index;
           onFront?.(index);
         }
-        // Photos dim and shrink as they turn away from the buyer.
         ring.children.forEach((mesh, i) => {
           const facing = Math.cos(i * step - angle);
           const k = (facing + 1) / 2;

@@ -12,14 +12,12 @@ type Props = {
   listing: DealListing;
   role: Role;
   mode: 'offers' | 'inbox';
-  /** No conversation exists yet, so the first message starts one. */
   pending: boolean;
   closed: boolean;
   busy: boolean;
   onOffer: (amountMinor: number, note: string) => void;
 };
 
-/** The seller and the deal beside the thread. */
 export function DealDetails({ listing, role, mode, pending, closed, busy, onOffer }: Props) {
   const { seller } = listing;
   const offerable = role === 'buyer' && !closed && listing.status === 'live' && listing.price_minor > 0;

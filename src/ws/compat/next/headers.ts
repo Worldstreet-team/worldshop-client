@@ -1,10 +1,3 @@
-/*
- * next/headers in the browser. The "server" helpers that read cookies run on the
- * client here, so cookies() reads and writes document.cookie. httpOnly cannot apply
- * from script and is dropped; nothing the UI keeps in these cookies is secret (an
- * area id, a grid/list choice, hidden and recently viewed listing ids).
- */
-
 type SetOptions = { path?: string; maxAge?: number; sameSite?: "lax" | "strict" | "none"; secure?: boolean; httpOnly?: boolean };
 
 function read(): Map<string, string> {
@@ -45,7 +38,6 @@ export async function cookies() {
   return jar;
 }
 
-/** Only lib/site.ts asks, for the origin of shareable links. */
 export async function headers() {
   const values = new Map([
     ["host", location.host],

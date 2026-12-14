@@ -4,10 +4,6 @@ import { t, tn } from '@/shared/i18n';
 
 type Signal = { text: string; urgent?: boolean };
 
-/**
- * eBay's signals, most useful first, at most `max` (spec §5.3: two). Watchers stay
- * private unless the seller shows them and there are more than the threshold (R-025).
- */
 export function socialSignals(
   listing: Pick<Listing, "qty" | "sold_count" | "watchers">,
   { showWatchers = false, max = 2 }: { showWatchers?: boolean; max?: number } = {},

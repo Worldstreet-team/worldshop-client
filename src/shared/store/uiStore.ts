@@ -2,54 +2,42 @@ import { create } from 'zustand';
 import type { Toast } from '@/shared/types/common.types';
 
 interface UIState {
-  // Toasts
   toasts: Toast[];
   
-  // Modal
   isModalOpen: boolean;
   modalContent: React.ReactNode | null;
   modalTitle?: string;
   
-  // Mobile menu
   isMobileMenuOpen: boolean;
   
-  // Search
   isSearchOpen: boolean;
   searchQuery: string;
   
-  // Cart sidebar
   isCartSidebarOpen: boolean;
   
-  // Loading overlay
   isGlobalLoading: boolean;
   loadingMessage?: string;
 }
 
 interface UIActions {
-  // Toast actions
   addToast: (toast: Omit<Toast, 'id'>) => void;
   removeToast: (id: string) => void;
   clearToasts: () => void;
   
-  // Modal actions
   openModal: (content: React.ReactNode, title?: string) => void;
   closeModal: () => void;
   
-  // Mobile menu actions
   toggleMobileMenu: () => void;
   closeMobileMenu: () => void;
   
-  // Search actions
   openSearch: () => void;
   closeSearch: () => void;
   setSearchQuery: (query: string) => void;
   
-  // Cart sidebar actions
   openCartSidebar: () => void;
   closeCartSidebar: () => void;
   toggleCartSidebar: () => void;
   
-  // Loading actions
   setGlobalLoading: (loading: boolean, message?: string) => void;
 }
 
@@ -69,7 +57,6 @@ const initialState: UIState = {
 export const useUIStore = create<UIState & UIActions>()((set, get) => ({
   ...initialState,
 
-  // Toast actions
   addToast: (toast) => {
     const id = crypto.randomUUID();
     const newToast: Toast = { ...toast, id };
@@ -78,7 +65,6 @@ export const useUIStore = create<UIState & UIActions>()((set, get) => ({
       toasts: [...state.toasts, newToast],
     }));
 
-    // Auto remove after duration (default 5 seconds)
     const duration = toast.duration ?? 5000;
     if (duration > 0) {
       setTimeout(() => {
@@ -97,7 +83,6 @@ export const useUIStore = create<UIState & UIActions>()((set, get) => ({
     set({ toasts: [] });
   },
 
-  // Modal actions
   openModal: (content, title) => {
     set({
       isModalOpen: true,
@@ -114,7 +99,6 @@ export const useUIStore = create<UIState & UIActions>()((set, get) => ({
     });
   },
 
-  // Mobile menu actions
   toggleMobileMenu: () => {
     set((state) => ({ isMobileMenuOpen: !state.isMobileMenuOpen }));
   },
@@ -123,7 +107,6 @@ export const useUIStore = create<UIState & UIActions>()((set, get) => ({
     set({ isMobileMenuOpen: false });
   },
 
-  // Search actions
   openSearch: () => {
     set({ isSearchOpen: true });
   },
@@ -136,7 +119,6 @@ export const useUIStore = create<UIState & UIActions>()((set, get) => ({
     set({ searchQuery: query });
   },
 
-  // Cart sidebar actions
   openCartSidebar: () => {
     set({ isCartSidebarOpen: true });
   },
@@ -149,7 +131,6 @@ export const useUIStore = create<UIState & UIActions>()((set, get) => ({
     set((state) => ({ isCartSidebarOpen: !state.isCartSidebarOpen }));
   },
 
-  // Loading actions
   setGlobalLoading: (loading, message) => {
     set({
       isGlobalLoading: loading,
@@ -158,7 +139,6 @@ export const useUIStore = create<UIState & UIActions>()((set, get) => ({
   },
 }));
 
-// Convenience functions for toasts
 export const toast = {
   success: (message: string, duration?: number) => 
     useUIStore.getState().addToast({ type: 'success', message, duration }),

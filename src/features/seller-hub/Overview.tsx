@@ -12,19 +12,28 @@ import { count, plural, replyTime, when } from './format';
 import { Failed, Row, Section } from './parts';
 import { Subscription } from './Subscription';
 
-/*
- * The Seller Hub on the store and listing APIs. There are no orders or payouts, since
- * nothing is ordered on the platform. What it shows is what a shop on WorldStore runs
- * on: the subscription that keeps it visible, the WorldStreet dollar wallet that pays
- * for it, listings, and buyers waiting on a reply.
- */
-
 export function SellerHubLoading({ label }: { label: string }) {
   return (
     <div role="status" aria-label={label} className="flex flex-col gap-stack-lg">
       <Skeleton className="h-10 w-64" />
       <Skeleton className="h-24" />
       <Skeleton className="h-64" />
+    </div>
+  );
+}
+
+function RowsSkeleton({ label }: { label: string }) {
+  return (
+    <div role="status" aria-label={label} className="flex flex-col gap-stack-md">
+      {Array.from({ length: 3 }, (_, i) => (
+        <div key={i} className="flex items-center gap-stack-sm">
+          <Skeleton className="size-control-lg shrink-0 rounded-sm" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-3 w-1/3" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -132,7 +141,7 @@ export function Overview() {
               ))}
             </ul>
           ) : (
-            <p className="type-body-sm text-fg-muted">{listings.isPending ? 'Loading listings…' : 'Nothing is live yet. Publish a listing and its views show up here.'}</p>
+            listings.isPending ? <RowsSkeleton label="Loading listings" /> : <p className="type-body-sm text-fg-muted">Nothing is live yet. Publish a listing and its views show up here.</p>
           )}
         </Section>
 
@@ -150,7 +159,7 @@ export function Overview() {
               ))}
             </ul>
           ) : (
-            <p className="type-body-sm text-fg-muted">{waiting.isPending ? 'Checking your inbox…' : 'Nobody is waiting on you. Every conversation has an answer.'}</p>
+            waiting.isPending ? <RowsSkeleton label="Checking your inbox" /> : <p className="type-body-sm text-fg-muted">Nobody is waiting on you. Every conversation has an answer.</p>
           )}
         </Section>
 

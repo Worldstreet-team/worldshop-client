@@ -4,18 +4,9 @@ import type { CategoryRow } from '@/features/catalog/categoryFilters';
 import { queryKeys } from '@/shared/lib/queryKeys';
 import { MINUTE } from '@/app/providers/QueryProvider';
 
-// Per section. The page filters and counts on the client, so it needs the rows
-// rather than a page of them; past this a section would want server paging.
 const LIMIT = 200;
 const NO_ROWS: CategoryRow[] = [];
 
-/**
- * Every listing filed under the given sections, newest first.
- *
- * One request per section, because the API matches a single categoryId
- * exactly and listings only ever file under a section (see
- * resolveCategoryIds), so asking for a department by its own id finds nothing.
- */
 export function useCategoryListings(categoryIds: string[]) {
   const query = useQuery({
     queryKey: queryKeys.listingsByCategories(categoryIds, { limit: LIMIT }),

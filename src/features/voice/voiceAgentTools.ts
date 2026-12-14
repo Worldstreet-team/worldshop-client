@@ -1,10 +1,6 @@
 import { productService } from '@/features/catalog/api';
 import type { VoiceToolDefinition, VoiceToolHandler } from '@/features/voice/voiceAgent';
 
-// ── Navigation Map ──────────────────────────────────────────────
-
-// Every target must be a live route — the pre-pivot map sent people to
-// /cart and /account/orders, pages that no longer exist.
 const NAVIGATION_MAP: Record<string, string> = {
   home: '/',
   'main page': '/',
@@ -28,8 +24,6 @@ const NAVIGATION_MAP: Record<string, string> = {
   'my store': '/vendor',
   'seller dashboard': '/vendor',
 };
-
-// ── Tool Definitions (OpenAI function schemas) ──────────────────
 
 export const voiceToolDefinitions: VoiceToolDefinition[] = [
   {
@@ -71,14 +65,8 @@ export const voiceToolDefinitions: VoiceToolDefinition[] = [
   },
 ];
 
-// ── Tool Handlers ───────────────────────────────────────────────
-
 type NavigateFn = (path: string) => void;
 
-/**
- * Creates tool handler functions bound to the current router navigate function.
- * This factory is called from the useVoiceAgent hook which has access to useNavigate().
- */
 export function createVoiceToolHandlers(navigate: NavigateFn): Record<string, VoiceToolHandler> {
   return {
     search_products: async (args) => {
@@ -113,7 +101,6 @@ export function createVoiceToolHandlers(navigate: NavigateFn): Record<string, Vo
         return `Navigated to ${page}.`;
       }
 
-      // Try partial matching
       const match = Object.entries(NAVIGATION_MAP).find(([key]) => key.includes(page) || page.includes(key));
       if (match) {
         navigate(match[1]);

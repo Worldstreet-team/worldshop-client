@@ -1,17 +1,6 @@
 import { useEffect, useState } from 'react';
 import { writeLocal } from '@/shared/utils/storage';
 
-/**
- * The buyer's state, for the header's location control. Display only: it
- * says where you are and does not filter anything yet.
- *
- * The browser's coordinates are matched to the nearest state capital here, on
- * the device, rather than sent to a reverse-geocoding service: a third party
- * would learn where every visitor is just to print one word. Nearest capital
- * is a guess near a border, which is fine for a label.
- */
-
-// State capitals, [lat, lng]. FCT is labelled Abuja, as people say it.
 const CAPITALS: Array<[string, number, number]> = [
   ['Abia', 5.525, 7.4943], ['Adamawa', 9.2035, 12.4954], ['Akwa Ibom', 5.0377, 7.9128],
   ['Anambra', 6.21, 7.07], ['Bauchi', 10.3103, 9.8439], ['Bayelsa', 4.9267, 6.2676],
@@ -28,7 +17,6 @@ const CAPITALS: Array<[string, number, number]> = [
   ['Zamfara', 12.1704, 6.6641],
 ];
 
-// Further than this from every capital is outside Nigeria; no label then.
 const MAX_KM = 250;
 const KEY = 'ws:place';
 
@@ -61,10 +49,7 @@ function nearestState(lat: number, lng: number): string | null {
   return bestKm <= MAX_KM ? best : null;
 }
 
-/** The detected state, or null until (or unless) the browser allows it. */
 export function useCurrentPlace(): string | null {
-  // Remembered so the label is right on the next visit before the browser
-  // answers again.
   const [place, setPlace] = useState<string | null>(remembered);
 
   useEffect(() => {
@@ -75,7 +60,6 @@ export function useCurrentPlace(): string | null {
         setPlace(found);
         writeLocal(KEY, found ?? '');
       },
-      // Declined or unavailable: keep whatever was last known.
       () => {},
       { enableHighAccuracy: false, maximumAge: 30 * 60 * 1000, timeout: 10_000 },
     );

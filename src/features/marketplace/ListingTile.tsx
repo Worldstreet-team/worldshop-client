@@ -1,3 +1,4 @@
+import { listingArt } from './listingArt';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { priceParts } from '@/features/listing/price';
@@ -19,10 +20,6 @@ import { formatPrice } from '@ws/lib/money';
 import { buyerTotal } from '@ws/lib/pricing';
 import { t } from '@/shared/i18n';
 
-/* One listing: the design system's product card, filled with what a buyer compares
-   (condition and key facts, rating, price, delivery and total, distance, demand).
-   Each line says nothing rather than something it can't back up. */
-
 function delivery(listing: ListingWithSeller, anchor: Anchor) {
   if (listing.category.kind === 'property' || listing.delivery.length === 0) return null;
   const summary = summariseDelivery(listing.delivery, anchor.city === listing.location.city);
@@ -35,7 +32,6 @@ function delivery(listing: ListingWithSeller, anchor: Anchor) {
           : summary.kind === 'pickup' ? t('Pickup only')
             : summary.kind === 'arranged' ? t('Delivery arranged with the seller')
               : t('Doesn’t deliver to {city}', { city: anchor.city });
-  // A total equal to the price says nothing new, so free delivery shows none.
   const total = fee !== null && fee > 0
     ? `${summary.kind === 'station' ? t('Total with pickup') : t('Total to {place}', { place: anchor.label })} ${formatPrice(buyerTotal({ item_minor: listing.price_minor, delivery_minor: fee }))}`
     : null;
@@ -46,9 +42,7 @@ type Props = {
   listing: ListingWithSeller;
   anchor: Anchor;
   layout?: 'medium' | 'wide-row';
-  /** Under the details: the seller and the card's menu on result pages. */
   footer?: ReactNode;
-  /** Replaces the heart on the photo: a menu that holds Save and the other actions. */
   menu?: (save: { saved: boolean; toggle: () => void }) => ReactNode;
 };
 
@@ -70,7 +64,7 @@ export function ListingTile({ listing, anchor, layout = 'medium', footer, menu }
       layout={layout}
       title={listing.title}
       href={listingPath(listing)}
-      image={{ src: photo?.url ?? '', alt: photo?.alt ?? '' }}
+      image={{ src: photo?.url ?? listingArt(listing) ?? '', alt: photo?.alt ?? '' }}
       images={listing.media.slice(0, rules.card.photosMax).map((m) => ({ src: m.url, alt: m.alt }))}
       price={listing.price_minor / 100}
       originalPrice={wasText ? listing.was_minor! / 100 : undefined}
@@ -93,9 +87,6 @@ export function ListingTile({ listing, anchor, layout = 'medium', footer, menu }
       wishlistLabel={t('Save {title}', { title: listing.title })}
       onWishlistChange={(save) => requireAuth(t('save listings'), () => applySave(listing.id, save, listing.price_minor))}
     >
-      {/* Six levels, each quieter than the one above: title and price (in the card), then
-          chips for the terms, plain words for delivery and demand, the seller as an
-          underlined link, and where the item is. */}
       <div className="flex flex-col gap-stack-xs">
         {facts.length > 0 && <p className="type-body-sm text-fg-secondary">{facts.join(' · ')}</p>}
         {(ship || signals.length > 0) && (

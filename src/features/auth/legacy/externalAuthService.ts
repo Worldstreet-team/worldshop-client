@@ -2,14 +2,8 @@ import axios, { type AxiosInstance } from 'axios';
 import type { User, AuthTokens } from '@/features/auth/types';
 import type { ApiResponse } from '@/shared/types/common.types';
 
-// External auth service base URL
 const AUTH_SERVICE_URL = import.meta.env.VITE_AUTH_SERVICE_URL || 'https://api.worldstreetgold.com';
 
-/**
- * Create a separate axios instance for external auth service.
- * withCredentials: true ensures HttpOnly cookies (accessToken, refreshToken)
- * are sent automatically by the browser — we can NOT read them via JS.
- */
 const authClient: AxiosInstance = axios.create({
     baseURL: AUTH_SERVICE_URL,
     timeout: 15000,
@@ -20,17 +14,7 @@ const authClient: AxiosInstance = axios.create({
 });
 
 export const externalAuthService = {
-    /**
-     * Verify the current session with the auth service.
-     * The browser sends the HttpOnly accessToken cookie automatically.
-     * We do NOT read the cookie via JS — it's HttpOnly and inaccessible.
-     *
-     * If an explicit token is provided (e.g. from store), it's sent as
-     * Authorization header as a fallback.
-     */
     verifyToken: async (explicitToken?: string): Promise<ApiResponse<{ user: User }>> => {
-        // Build headers — if we have an explicit token, send it in Authorization.
-        // Otherwise rely on the HttpOnly cookie being sent by the browser.
         const headers: Record<string, string> = {};
         if (explicitToken) {
             headers['Authorization'] = `Bearer ${explicitToken}`;
@@ -43,11 +27,6 @@ export const externalAuthService = {
         return response.data;
     },
 
-    /**
-     * Refresh the access token.
-     * The browser sends the HttpOnly refreshToken cookie automatically.
-     * If an explicit token is provided, it's sent in the request body.
-     */
     refreshToken: async (explicitRefreshToken?: string): Promise<ApiResponse<{ tokens: AuthTokens }>> => {
         const requestBody = explicitRefreshToken ? { refreshToken: explicitRefreshToken } : undefined;
 
@@ -59,10 +38,6 @@ export const externalAuthService = {
         return response.data;
     },
 
-    /**
-     * Logout - revokes the refresh token on the auth service.
-     * The auth service clears cookies automatically.
-     */
     logout: async (explicitRefreshToken?: string): Promise<ApiResponse<{ message: string }>> => {
         const requestBody = explicitRefreshToken ? { refreshToken: explicitRefreshToken } : undefined;
 
@@ -74,10 +49,6 @@ export const externalAuthService = {
         return response.data;
     },
 
-    /**
-     * Logout from all sessions.
-     * Sends HttpOnly accessToken cookie automatically.
-     */
     logoutAll: async (explicitAccessToken?: string): Promise<ApiResponse<{ message: string }>> => {
         const headers: Record<string, string> = {};
         if (explicitAccessToken) {
@@ -93,18 +64,12 @@ export const externalAuthService = {
         return response.data;
     },
 
-    /**
-     * Redirect to external login page
-     */
     redirectToLogin: (returnUrl?: string) => {
         const loginUrl = import.meta.env.VITE_LOGIN_URL || 'https://worldstreetgold.com/login';
         const url = returnUrl ? `${loginUrl}?redirect=${encodeURIComponent(returnUrl)}` : loginUrl;
         window.location.href = url;
     },
 
-    /**
-     * Redirect to external register page
-     */
     redirectToRegister: (returnUrl?: string) => {
         const registerUrl = import.meta.env.VITE_REGISTER_URL || 'https://worldstreetgold.com/register';
         const url = returnUrl ? `${registerUrl}?redirect=${encodeURIComponent(returnUrl)}` : registerUrl;

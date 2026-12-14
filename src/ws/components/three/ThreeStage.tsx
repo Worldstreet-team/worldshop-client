@@ -7,29 +7,11 @@ import { cn } from "@/lib/utils";
 import type { Scene, SceneFactory } from "./types";
 import { SCROLLING_EVENT, isScrolling } from "./ScrollState";
 
-/*
- * ThreeStage: a 3D scene that costs nothing until it's worth it.
- * - The fallback (a static image or plain markup) renders on the server and stays for
- *   anyone the capability gate turns away (lib/three/capability.ts), so the page is
- *   whole without WebGL.
- * - three.js and the scene load only when the stage nears the viewport, and the loop
- *   pauses off-screen and in background tabs.
- * - The canvas fades in over the fallback after its first frame; a lost GL context or
- *   a switch to reduced motion puts the fallback back.
- */
-
 type Props = {
-  /** Loads the scene module, e.g. `() => import("./scenes/hero").then((m) => m.hero)`. */
   load: () => Promise<SceneFactory>;
   fallback: ReactNode;
-  /** Pointer drags feed the scene (and stop page scroll sideways). */
   draggable?: boolean;
-  /**
-   * Where pointer moves are read: the stage itself, or its parent when content sits on
-   * top of the stage (the home hero's slides).
-   */
   pointerScope?: "stage" | "parent";
-  /** A step the scene follows (the hero turns with the carousel). */
   step?: number;
   className?: string;
 };
@@ -67,7 +49,6 @@ export function ThreeStage({ load, fallback, draggable = false, pointerScope = "
       last = now;
       scene.frame(now / 1000, delta);
     };
-    // Off-screen, in a background tab or mid-scroll (the scroll gets the frame budget).
     const run = () => renderer?.setAnimationLoop(visible && !document.hidden && !isScrolling() ? loop : null);
 
     const stop = () => {
@@ -164,7 +145,6 @@ export function ThreeStage({ load, fallback, draggable = false, pointerScope = "
       run();
     };
 
-    // Load a screen ahead; run only while on screen.
     const near = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !started) start().catch(() => setStatus("off"));

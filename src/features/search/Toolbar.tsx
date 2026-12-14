@@ -13,7 +13,6 @@ import { hrefWith, type SearchParams } from '@ws/lib/search/params';
 import { SORTS, sortLabel, type SortKey } from '@ws/lib/search/sort';
 import { t } from '@/shared/i18n';
 
-/** Each order is a link that changes ?sort=, so Back returns to the previous one. */
 export function SortMenu({ current, params }: { current: SortKey; params: SearchParams }) {
   return (
     <DropdownMenu.Root>
@@ -41,7 +40,6 @@ export function SortMenu({ current, params }: { current: SortKey; params: Search
   );
 }
 
-/** A display preference, so it is remembered in a cookie rather than the URL. */
 export function ViewToggle({ view, returnTo }: { view: ResultsView; returnTo: string }) {
   const choose = (next: string) => {
     if (!next) return;

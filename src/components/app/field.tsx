@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Label } from '@/components/ui/label';
 
-/** A label, its control, then a hint or the validation message. */
 export function Field({ label, htmlFor, hint, error, children, className }: {
   label: string;
   htmlFor?: string;

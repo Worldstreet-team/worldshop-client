@@ -11,11 +11,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 
-/**
- * What vendor subscriptions bring in. Every figure is read off the charge
- * records the server keeps for each billing period, stores and malls both.
- */
-
 const RANGES = [6, 12, 24] as const;
 
 const STATUS_LABEL: Record<string, string> = {
@@ -46,7 +41,6 @@ function monthLabel(key: string, style: 'short' | 'long' = 'short'): string {
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-NG', { year: 'numeric', month: 'short', day: 'numeric' });
 
-/** "+12% on last month", or nothing when there is no last month to compare. */
 function delta(now: number, before: number): { text: string; cls: string } | null {
   if (before === 0) return now > 0 ? { text: 'First revenue this month', cls: 'text-gain-text' } : null;
   const pct = Math.round(((now - before) / before) * 100);
@@ -57,15 +51,12 @@ function delta(now: number, before: number): { text: string; cls: string } | nul
 function RevenueChart({ series }: { series: RevenueMonth[] }) {
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(...series.map((r) => r.storeMinor + r.mallMinor), 0);
-  // Round the top of the scale up to a clean figure so the gridlines land on
-  // readable amounts.
   const step = max <= 0 ? 1 : 10 ** Math.floor(Math.log10(max));
   const top = max <= 0 ? 10000 : Math.ceil(max / step) * step;
   const ticks = [top, top / 2, 0];
 
   return (
     <div className="flex gap-stack-sm" onMouseLeave={() => setHover(null)}>
-      {/* pb-6 keeps the scale level with the plot, which has the month names under it */}
       <div className="flex h-64 flex-col justify-between pb-6 text-right type-caption text-fg-muted tabular-nums" aria-hidden>
         {ticks.map((t) => (
           <span key={t}>{usd(t)}</span>
@@ -116,7 +107,6 @@ function RevenueChart({ series }: { series: RevenueMonth[] }) {
 
 export default function AdminRevenue() {
   const [months, setMonths] = useState<(typeof RANGES)[number]>(12);
-  // The previous range stays on screen, dimmed, while the next one loads.
   const query = useQuery({
     queryKey: ['admin', 'revenue', months],
     queryFn: () => adminBillingService.getRevenue(months),
@@ -139,7 +129,6 @@ export default function AdminRevenue() {
           type="single"
           aria-label="Range"
           value={String(months)}
-          // a single toggle group clears on a second press; one range always applies
           onValueChange={(v) => v && setMonths(Number(v) as (typeof RANGES)[number])}
         >
           {RANGES.map((r) => (

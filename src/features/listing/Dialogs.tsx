@@ -12,7 +12,6 @@ import { t } from '@/shared/i18n';
 
 export type ShareData = { url: string; title: string; text: string };
 
-/** Where the phone has no share sheet of its own. WhatsApp leads: it's how listings get passed around. */
 export function ShareDialog({ share, onClose }: { share: ShareData; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   const { url, title, text } = share;

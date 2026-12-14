@@ -6,7 +6,6 @@ export function SignInSheet() {
   const reason = useAuthPrompt();
   return (
     <>
-      {/* requireAuth looks for this to know the prompt can be shown */}
       <span id="sign-in-sheet" hidden />
       {reason && (
         <Dialog title="Sign in" onClose={cancelSignIn}>

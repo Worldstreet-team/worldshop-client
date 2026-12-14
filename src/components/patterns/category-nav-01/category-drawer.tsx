@@ -26,12 +26,15 @@ function CategoryDrawer({
   accountLinks = [],
   label = "Categories",
   trigger,
+  footer,
 }: {
   items: CategoryNavItem[];
   menus?: CategoryNavItem[];
   accountLinks?: CategoryNavLink[];
   label?: string;
   trigger?: React.ReactNode;
+  // under the account links on the first screen, for example a language and currency control
+  footer?: React.ReactNode;
 }) {
   const [open, setOpen] = React.useState(false);
   const [active, setActive] = React.useState<CategoryNavItem | null>(null);
@@ -230,6 +233,7 @@ function CategoryDrawer({
                   ))}
                 </ul>
               )}
+              {footer}
             </div>
           )}
         </ScrollArea>

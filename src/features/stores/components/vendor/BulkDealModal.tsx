@@ -14,15 +14,9 @@ import { useUIStore } from '@/shared/store/uiStore';
 interface BulkDealModalProps {
   listings: Listing[];
   onClose: () => void;
-  /** Called once the run is over, whatever its outcome, so the list reloads. */
   onDone: () => void;
 }
 
-/**
- * Puts several listings on deal at once. They carry different prices, so the
- * vendor gives a percentage rather than amounts: each listing's price before
- * the deal stays what buyers were paying, and its deal price is cut from that.
- */
 export default function BulkDealModal({ listings, onClose, onDone }: BulkDealModalProps) {
   const { api: listingService } = useListingApi();
   const addToast = useUIStore((s) => s.addToast);
@@ -33,9 +27,6 @@ export default function BulkDealModal({ listings, onClose, onDone }: BulkDealMod
   const [error, setError] = useState('');
   const [running, setRunning] = useState(false);
 
-  // A range or "contact for price" has no single price to cut. A listing
-  // already on deal is re-priced from its original price, so a second deal
-  // replaces the first instead of stacking on top of it.
   const plan = useMemo(() => {
     const pct = Number(percent);
     return listings
@@ -54,7 +45,6 @@ export default function BulkDealModal({ listings, onClose, onDone }: BulkDealMod
       setError('Enter a discount between 1% and 90%.');
       return;
     }
-    // Only the date can be wrong here; the prices are derived and always cut.
     const dateProblem = dealError({ priceType: 'FIXED', basePrice: '1', onDeal: true, compareAtPrice: '2', dealEndsOn: endsOn });
     if (dateProblem) {
       setError(dateProblem.message);

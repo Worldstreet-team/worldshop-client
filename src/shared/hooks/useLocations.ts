@@ -1,16 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { COUNTRIES, getCountry, loadStates, statesOfSync } from '@/shared/utils/locations';
 
-/** Country list and lookup. Static data, exposed as a hook for symmetry with useStatesOf. */
 export function useLocations() {
   return useMemo(() => ({ countries: COUNTRIES, countryOf: getCountry }), []);
 }
 
-/**
- * Subdivisions of one country. Nigeria is answered synchronously; any other
- * country triggers the lazy world dataset, and `loading` is true until it
- * lands so callers can show a placeholder rather than an empty list.
- */
 export function useStatesOf(countryCode: string): { states: string[]; loading: boolean } {
   const sync = countryCode ? statesOfSync(countryCode) : [];
   const needsLoad = sync === null;

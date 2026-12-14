@@ -15,18 +15,6 @@ import { useUIStore } from '@/shared/store/uiStore';
 
 const MAX_FEATURED = 12;
 
-/**
- * Featured products picker: up to 12 published listings from any of the
- * mall's substores, shown as the hero rail of the public mall page.
- *
- * Selections autosave. They used to sit behind a Save button in the page
- * header, far from the grid, while clicking a card stamped it "Featured"
- * immediately — so the page looked saved when it was not, and leaving threw
- * the selection away. QA reported that as "featured products are not stored
- * in the database"; the write was fine, nobody had pressed the button.
- */
-
-/** Order-independent identity for a selection, for "has this been saved?". */
 const keyOf = (ids: Iterable<string>) => [...ids].sort().join(',');
 
 type SaveState = 'clean' | 'pending' | 'saving' | 'error';
@@ -43,9 +31,6 @@ export default function MallFeatured() {
   const addToast = useUIStore((s) => s.addToast);
   usePageTitle('Featured products · Mall');
 
-  // What the server currently holds, and the live selection — both as refs so
-  // the unmount flush below reads the latest values rather than the ones
-  // captured when the effect was created.
   const savedKeyRef = useRef('');
   const selectedRef = useRef<Set<string>>(new Set());
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -59,19 +44,10 @@ export default function MallFeatured() {
       const items = listingsRes.data.map((l) => ({ ...l, substoreName: l.store.name }));
       setPool(items);
 
-      // Seed the selection with the STORED ids intersected with the pool: an
-      // id whose listing was since unpublished or its substore archived is
-      // invisible here, and keeping it selected would make every Save fail
-      // the server's published-only validation with no way to un-tick it.
       const poolIds = new Set(items.map((l) => l.id));
       const seed = new Set((mallRes.data.featuredListingIds ?? []).filter((id) => poolIds.has(id)));
       setSelected(seed);
       selectedRef.current = seed;
-      // Baseline is the SEED, not the stored ids. They differ whenever a
-      // featured listing has been unpublished since — and baselining on the
-      // stored ids would make the autosave below fire on load and write the
-      // narrowed set back, silently un-featuring a listing the owner had only
-      // temporarily hidden. Nothing is written until the owner actually picks.
       savedKeyRef.current = keyOf(seed);
     } catch (err: unknown) {
       addToast({ type: 'error', message: toApiError(err, 'Failed to load your listings').message });
@@ -106,8 +82,6 @@ export default function MallFeatured() {
       try {
         await mallService.setFeatured(ids);
         savedKeyRef.current = keyOf(ids);
-        // Only settle to clean if nothing was toggled while the request was
-        // in flight — otherwise the newer selection is still unsaved.
         setSaveState((prev) =>
           prev === 'saving' && keyOf(selectedRef.current) === savedKeyRef.current ? 'clean' : prev,
         );
@@ -119,7 +93,6 @@ export default function MallFeatured() {
     [addToast],
   );
 
-  // Debounced autosave. Ticking several cards in a row sends one request.
   useEffect(() => {
     selectedRef.current = selected;
     if (loading) return;
@@ -132,9 +105,6 @@ export default function MallFeatured() {
     };
   }, [selected, loading, persist]);
 
-  // Leaving the page mid-debounce is exactly the case QA hit. React Router
-  // unmounts without unloading the document, so the request still goes out —
-  // fire-and-forget, since there is no longer a component to report to.
   useEffect(
     () => () => {
       if (timerRef.current) clearTimeout(timerRef.current);
@@ -146,8 +116,6 @@ export default function MallFeatured() {
     [],
   );
 
-  // A full page unload (tab close, reload, external link) would kill the
-  // in-flight save, so warn while anything is genuinely unsaved.
   useEffect(() => {
     if (saveState !== 'pending' && saveState !== 'saving') return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();

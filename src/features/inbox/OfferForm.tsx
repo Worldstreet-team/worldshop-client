@@ -9,7 +9,6 @@ import { formatCurrency, kobo } from '@ws/lib/money';
 import { inputMinor, unsafeMessage } from '@ws/features/negotiation/model';
 import { SafetyWarning } from './SafetyWarning';
 
-/** There is no offers service, so an offer goes to the seller as a chat message. */
 export function OfferForm({ price, busy, onOffer }: { price: number; busy: boolean; onOffer: (amountMinor: number, note: string) => void }) {
   const id = useId();
   const [amount, setAmount] = useState('');

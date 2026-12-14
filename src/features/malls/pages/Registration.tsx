@@ -8,22 +8,12 @@ import { placePayload, type PlaceForm } from '@/features/registration/schema';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { toast } from '@/shared/store/uiStore';
 
-/**
- * Mall creation.
- *
- * A mall is a paid umbrella: one subscription covers every substore the owner
- * creates inside it. Like a store, it is created in DRAFT and stays invisible
- * until the subscription is paid from the dashboard, so the owner can build
- * out substores and catalogues before being asked for money.
- */
 export default function MallRegistration() {
   usePageTitle('Create your mall');
   const navigate = useNavigate();
   const [plan, setPlan] = useState<(SubscriptionPlan & { substoreLimit: number | null }) | null>(null);
   const [checkingMall, setCheckingMall] = useState(true);
 
-  // One mall per user — send anyone who already has one to their dashboard
-  // rather than letting them fill in a form that will 409 on submit.
   useEffect(() => {
     let cancelled = false;
     mallService
@@ -39,7 +29,6 @@ export default function MallRegistration() {
     };
   }, [navigate]);
 
-  // Pricing is shown before the form is filled in, not sprung afterwards.
   useEffect(() => {
     let cancelled = false;
     mallService
@@ -48,7 +37,6 @@ export default function MallRegistration() {
         if (!cancelled) setPlan(res.data[0] ?? null);
       })
       .catch(() => {
-        // Non-fatal — the mall can still be created, and payment comes later.
       });
     return () => {
       cancelled = true;
@@ -56,8 +44,6 @@ export default function MallRegistration() {
   }, []);
 
   const create = async (data: PlaceForm) => {
-    // The plan shown is the plan billed. Without the code the server falls back
-    // to its default plan, which need not be the one displayed.
     await mallService.createMall({ ...placePayload(data), planCode: plan?.code });
     toast.success('Mall created. Add your stores, then activate to go live.');
     navigate('/mall');

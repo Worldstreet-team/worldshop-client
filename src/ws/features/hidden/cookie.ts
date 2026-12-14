@@ -1,7 +1,3 @@
-/* Hidden listings and sellers, mirrored into a cookie so the server can leave them out
-   of results, counts and pages (no reload flash, correct "Showing 24 of N"). Ids only;
-   anything that doesn't look like an id is dropped when read. */
-
 export const HIDDEN_COOKIE = "ws-hidden";
 
 export type HiddenIds = { listings: readonly string[]; sellers: readonly string[] };

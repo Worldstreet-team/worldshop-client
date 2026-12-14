@@ -1,15 +1,6 @@
 import { api } from '@/shared/lib/api';
 import type { ApiResponse } from '@/shared/types/common.types';
 
-/**
- * Reports.
- *
- * De-listing is the platform's only enforcement lever now that money moves
- * off-platform, so this is the entire buyer-side contribution to trust and
- * safety. Reporting requires an account: anonymous claims cannot be
- * deduplicated or held to account.
- */
-
 export type ReportTargetType = 'LISTING' | 'STORE' | 'MALL' | 'REVIEW';
 
 export type ReportReason =
@@ -22,11 +13,6 @@ export type ReportReason =
   | 'FAKE_REVIEW'
   | 'OTHER';
 
-/**
- * Reasons offered per target. The server accepts the full set, but showing
- * "Fake review" on a listing or "Miscategorised" on a store just invites
- * mis-filed reports, and the queue is ranked and filtered by reason.
- */
 export const REASONS_BY_TARGET: Record<ReportTargetType, Array<{ value: ReportReason; label: string }>> = {
   LISTING: [
     { value: 'SCAM', label: 'Looks like a scam' },
@@ -68,7 +54,6 @@ export interface MyReport {
   createdAt: string;
 }
 
-/** Admin moderation views. All behind the ADMIN role server-side. */
 export interface AdminReportStats {
   byStatus: Record<string, number>;
   byTargetType: Record<string, number>;
@@ -82,8 +67,6 @@ export interface AdminReportStats {
   }>;
 }
 
-/** One row per reported thing, ranked by distinct reporters — the queue an
- *  admin works from. Mirrors the server's QueueEntry. */
 export interface AdminQueueEntry {
   targetType: ReportTargetType;
   targetId: string;
@@ -104,7 +87,6 @@ export type ReportAdminAction =
   | 'BAN_MALL'
   | 'REMOVE_REVIEW';
 
-/** Actions an admin can take per target type; the server enforces the same map. */
 export const ACTIONS_BY_TARGET: Record<ReportTargetType, Array<{ value: ReportAdminAction; label: string }>> = {
   LISTING: [{ value: 'REMOVE_LISTING', label: 'Remove listing' }],
   STORE: [
@@ -127,7 +109,6 @@ export const adminReportService = {
       targetType ? { targetType } : undefined,
     ),
 
-  // Acting on any one report closes every open report on the same target.
   action: (reportId: string, action: ReportAdminAction, note?: string) =>
     api.post<ApiResponse<{ reportsClosed: number }>>(`/admin/reports/${reportId}/action`, { action, note }),
 

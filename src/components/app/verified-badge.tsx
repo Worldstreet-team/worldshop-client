@@ -7,8 +7,6 @@ const SIZES = {
   lg: { badge: "size-6", glyph: "size-glyph-sm" },
 } as const;
 
-/* A seller's verified mark: a solid gold circle with a tick, so it reads as a badge at
-   16px where the duotone icon was a grey ring. */
 export function VerifiedBadge({ label = "Verified ID", size = "sm", className }: { label?: string; size?: keyof typeof SIZES; className?: string }) {
   const s = SIZES[size];
   return (

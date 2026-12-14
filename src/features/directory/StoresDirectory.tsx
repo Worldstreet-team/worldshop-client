@@ -23,10 +23,6 @@ export default function StoresDirectory() {
     staleTime: 5 * MINUTE,
   });
 
-  // A store with nothing listed is a dead end for a buyer, so the directory
-  // skips it. The API has no filter for this, so it happens per page here, and
-  // the total is reduced by what this page dropped: exact while the directory
-  // fits on one page, close beyond that.
   const rows = query.data?.data ?? NO_STORES;
   const stores = rows.filter((s) => s.listingCount > 0);
   const total = Math.max(0, (query.data?.pagination.total ?? 0) - (rows.length - stores.length));

@@ -17,18 +17,8 @@ import { formatLocation } from '@/shared/utils/locations';
 import { toApiError } from '@/shared/lib/api';
 import { useUIStore } from '@/shared/store/uiStore';
 
-/**
- * Store management. Creating one is deliberately light — name and an
- * optional location (it defaults to the mall's) — because the real work
- * happens in each store's own listings console, linked per row.
- *
- * "Substore" survives in the types, service methods and API paths; the
- * product calls these plain stores, so only what a user reads says "store".
- */
-
 type Tone = 'secondary' | 'success' | 'warning' | 'destructive';
 const STATUS_BADGE: Record<string, { tone: Tone; label: string }> = {
-  // DRAFT on a store means owner-archived (it gave its plan slot back).
   DRAFT: { tone: 'secondary', label: 'Archived' },
   ACTIVE: { tone: 'success', label: 'Live' },
   GRACE: { tone: 'warning', label: 'Grace' },
@@ -37,17 +27,10 @@ const STATUS_BADGE: Record<string, { tone: Tone; label: string }> = {
   BANNED: { tone: 'destructive', label: 'Banned' },
 };
 
-/**
- * A store under a mall that has never been paid for is EXPIRED — the same
- * status a lapsed store carries, because visibility cascades from the mall.
- * Showing both as a red "Expired" is what made QA read an unpaid mall as a
- * bug. Before the first payment it is not expired, it is not started yet.
- */
 const NOT_ACTIVATED = { tone: 'secondary' as Tone, label: 'Not activated' };
 
 export default function MallSubstores() {
   const [substores, setSubstores] = useState<Substore[]>([]);
-  // Null means "no cap on this plan"; undefined means not loaded yet.
   const [limit, setLimit] = useState<number | null | undefined>(undefined);
   const [mallNeverPaid, setMallNeverPaid] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -60,8 +43,6 @@ export default function MallSubstores() {
 
   const load = useCallback(async () => {
     try {
-      // The mall comes along for the plan's store cap: without it the only
-      // way to discover the limit is to hit the server's 409.
       const [res, mallRes] = await Promise.all([
         mallService.listSubstores(),
         mallService.getMyMall(),
@@ -150,8 +131,6 @@ export default function MallSubstores() {
     }
   };
 
-  // Archived stores gave their slot back, so they do not count — the same
-  // rule the server applies via Mall.substoreCount.
   const usedSlots = substores.filter((s) => s.status !== 'DRAFT').length;
   const atCap = limit != null && usedSlots >= limit;
 
@@ -236,8 +215,6 @@ export default function MallSubstores() {
                 <Badge variant={badge.tone}>{badge.label}</Badge>
                 <div className="flex flex-wrap items-center gap-stack-xs">
                   {s.status === 'DRAFT' ? (
-                    // Archived: its slot is free and its catalogue is locked —
-                    // the only action is bringing it back.
                     <Button variant="secondary" size="sm" onClick={() => handleRestore(s)} disabled={busy}>Restore</Button>
                   ) : (
                     <>

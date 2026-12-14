@@ -7,14 +7,11 @@ import { cn } from '@/lib/utils';
 export interface RowMenuItem {
   label: string;
   onSelect?: () => void;
-  /** Renders the item as a link, so it can be opened in a new tab. */
   to?: string;
-  /** For actions that remove access or undo something. */
   danger?: boolean;
   disabled?: boolean;
 }
 
-// worldstreet ships no dropdown menu
 export function RowMenu({ items, label, disabled }: { items: RowMenuItem[]; label: string; disabled?: boolean }) {
   return (
     <DropdownMenu.Root>

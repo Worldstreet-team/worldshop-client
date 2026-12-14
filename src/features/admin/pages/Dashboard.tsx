@@ -17,24 +17,12 @@ import { Stat, Stats } from '@/components/app/stat';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
-/**
- * Admin dashboard.
- *
- * The old one led with Total Orders and Total Revenue — numbers from a model
- * where the platform sat inside every sale. Nothing is transacted on the
- * platform now, so the admin's actual job is moderation: what has been
- * reported, and what needs a decision. The report queue is that work, and this
- * page is its front door.
- */
-
 export default function AdminDashboard() {
   const addToast = useUIStore((s) => s.addToast);
   const [stats, setStats] = useState<AdminReportStats | null>(null);
   const [queue, setQueue] = useState<AdminQueueEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  // The queue key of the row whose request is in flight, so one slow action
-  // does not lock every row's buttons.
   const [acting, setActing] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -73,8 +61,6 @@ export default function AdminDashboard() {
     const key = `${entry.targetType}:${entry.targetId}`;
     setActing(key);
     try {
-      // Any one report id will do — the server closes every open report on
-      // the target.
       const reportId = entry.reportIds[0];
       if (decision.kind === 'dismiss') {
         await adminReportService.dismiss(reportId);
@@ -141,7 +127,6 @@ export default function AdminDashboard() {
                       {queue.map((entry) => {
                         const key = `${entry.targetType}:${entry.targetId}`;
                         const busy = acting !== null;
-                        // A since-deleted target has nothing left to action.
                         const gone = entry.targetStatus === 'GONE';
                         return (
                           <TableRow key={key}>

@@ -7,26 +7,12 @@ import { placePayload, type PlaceForm } from '@/features/registration/schema';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { toast } from '@/shared/store/uiStore';
 
-/**
- * Store creation.
- *
- * Creating a store is what makes someone a seller — there is no separate
- * "become a vendor" step any more. The store is created in DRAFT and stays
- * invisible to buyers until the subscription is paid from the dashboard, so a
- * vendor can build their storefront before being asked for money.
- *
- * Location and contact details are collected here rather than later because
- * they are what the marketplace is for: buyers filter by state and reach
- * sellers directly.
- */
 export default function VendorRegistration() {
   usePageTitle('Create your store');
   const navigate = useNavigate();
   const [plan, setPlan] = useState<SubscriptionPlan | null>(null);
   const [checkingStore, setCheckingStore] = useState(true);
 
-  // One store per user — send anyone who already has one to their dashboard
-  // rather than letting them fill in a form that will 409 on submit.
   useEffect(() => {
     let cancelled = false;
     storeService
@@ -42,7 +28,6 @@ export default function VendorRegistration() {
     };
   }, [navigate]);
 
-  // Pricing is shown before the form is filled in, not sprung afterwards.
   useEffect(() => {
     let cancelled = false;
     storeService
@@ -51,7 +36,6 @@ export default function VendorRegistration() {
         if (!cancelled) setPlan(res.data[0] ?? null);
       })
       .catch(() => {
-        // Non-fatal — the store can still be created, and payment comes later.
       });
     return () => {
       cancelled = true;
@@ -59,8 +43,6 @@ export default function VendorRegistration() {
   }, []);
 
   const create = async (data: PlaceForm) => {
-    // The plan shown is the plan billed. Without the code the server falls back
-    // to its default plan, which need not be the one displayed.
     await storeService.createStore({ ...placePayload(data), planCode: plan?.code });
     toast.success('Store created. Add your products, then activate to go live.');
     navigate('/vendor');

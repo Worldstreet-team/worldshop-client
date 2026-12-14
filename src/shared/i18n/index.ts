@@ -1,13 +1,3 @@
-/*
- * Language and display currency. Both are read once, before the app's modules load
- * (see main.tsx), and changing either reloads the page. That keeps t() a plain
- * function that works in page data, copy modules and components alike, with
- * nothing to subscribe to.
- *
- * English is the source: the English text is the key, and anything a locale has not
- * translated shows in English.
- */
-
 export const LANGUAGES = { en: 'English', fr: 'Français', es: 'Español', pt: 'Português', ar: 'العربية' } as const;
 export type Language = keyof typeof LANGUAGES;
 
@@ -28,10 +18,11 @@ const LOADERS: Record<Exclude<Language, 'en'>, () => Promise<{ default: Dictiona
 };
 
 export let language: Language = 'en';
-export let currency: Currency = 'NGN';
-/** For Intl. Latin digits in Arabic, so prices read the same as the seller wrote them. */
+export const DEFAULT_CURRENCY: Currency = 'USD';
+export const LISTING_CURRENCY: Currency = 'NGN';
+
+export let currency: Currency = DEFAULT_CURRENCY;
 export let locale = 'en-NG';
-/** Units of `currency` to one naira, or null while prices stay in naira. */
 export let nairaRate: number | null = null;
 
 let dictionary: Dictionary = {};
@@ -62,16 +53,16 @@ export async function loadPreferences() {
   language = wanted in LANGUAGES ? (wanted as Language) : 'en';
   locale = language === 'en' ? 'en-NG' : language === 'ar' ? 'ar-u-nu-latn' : language;
   const money = read(CURRENCY_KEY);
-  currency = CURRENCIES.find((c) => c === money) ?? 'NGN';
+  currency = CURRENCIES.find((c) => c === money) ?? DEFAULT_CURRENCY;
 
   document.documentElement.lang = language;
   document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
 
-  // Neither may stop the app opening: it falls back to English and naira.
   await Promise.all([
     language === 'en' ? null : LOADERS[language]().then((m) => { dictionary = m.default; }).catch(() => {}),
-    currency === 'NGN' ? null : loadRate(currency).then((rate) => { nairaRate = rate; }).catch(() => {}),
+    currency === LISTING_CURRENCY ? null : loadRate(currency).then((rate) => { nairaRate = rate; }).catch(() => {}),
   ]);
+  if (nairaRate === null) currency = LISTING_CURRENCY;
 }
 
 const fill = (text: string, vars?: Record<string, string | number>) =>
@@ -82,7 +73,6 @@ export function t(text: string, vars?: Record<string, string | number>): string 
   return fill(typeof found === 'string' ? found : text, vars);
 }
 
-/** `{n}` is the count. The English plural is the key; Arabic has up to six forms. */
 export function tn(n: number, one: string, other: string, vars?: Record<string, string | number>): string {
   const forms = dictionary[other];
   const text = typeof forms === 'object'

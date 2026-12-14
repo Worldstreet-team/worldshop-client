@@ -13,12 +13,10 @@ type Props = {
   itemReviews: readonly Review[];
   sellerReviews: readonly Review[];
   shopName: string;
-  /** Titles of the seller's listings, so reviews on the seller tab say what was bought. */
   titles: Readonly<Record<string, string>>;
   now: number;
 };
 
-/** Reviews of this item and of all the seller's items. The two are never mixed. */
 export function Feedback({ itemReviews, sellerReviews, shopName, titles, now }: Props) {
   const [scope, setScope] = useState<Scope>(itemReviews.length || !sellerReviews.length ? 'item' : 'seller');
   const reviews = scope === 'item' ? itemReviews : sellerReviews;
@@ -33,7 +31,6 @@ export function Feedback({ itemReviews, sellerReviews, shopName, titles, now }: 
         </ToggleGroupItem>
       </ToggleGroup>
       {reviews.length ? (
-        // A new key per tab resets the filters and "Show more".
         <ReviewList key={scope} reviews={reviews} scope={scope} shopName={shopName} titles={titles} now={now} />
       ) : (
         <p className="type-body-sm text-fg-muted">

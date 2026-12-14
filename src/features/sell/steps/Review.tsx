@@ -47,7 +47,6 @@ export function ReviewStep({ ed, store, anchor, confirmed, setConfirmed, error }
           </ToggleGroup>
         </div>
         {ed.images.length ? (
-          // a picture of the card: nothing in it can be pressed or saved
           <div inert className={view === 'medium' ? 'max-w-64' : undefined}>
             <ListingTile listing={previewCard(previewRow(ed, store, now), category?.name ?? 'Other')} anchor={anchor} layout={view} />
           </div>

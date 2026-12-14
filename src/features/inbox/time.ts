@@ -13,5 +13,4 @@ export function dayLabel(at: number, now: number) {
   return dayName.format(at);
 }
 
-/** Thread-list time: the clock today, the day otherwise. */
 export const shortTime = (at: number, now: number) => (dayKey.format(at) === dayKey.format(now) ? clock.format(at) : dayName.format(at));

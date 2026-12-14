@@ -3,21 +3,11 @@ import type { Category as ApiCategory } from "@/features/catalog/types";
 import { marketplaceReviewService, type MarketplaceReview } from "@/features/reviews/api";
 import { publicMarketplace, type Listing as ApiListing, type PublicStore } from "@/features/stores/api";
 import { isVerifiedTier } from "@/features/stores/model";
+import { HOME_COUNTRY } from "@ws/lib/areas";
 import { kobo } from "@ws/lib/money";
 import { locate } from "./places";
 import { BUYER_VISIBLE, type ListingFilter, type Repos } from "./repo";
 import type { Category, Condition, ListingMedia, ListingStatus, ListingWithSeller, Place, Review, SellerProfile } from "./types";
-
-/*
- * The WorldStore UI's repositories over the live marketplace API. The UI reads
- * everything through `repos` (lib/data/repo.ts); this file is the adapter it was
- * designed to have swapped in, turning the API's records into its shapes.
- *
- * Search, sort, radius and facets run over `listings.list()` in the browser, as they
- * do in the reference. The list is every published listing, fetched in pages of the
- * API's maximum and cached briefly. That is fine at today's catalogue size; past a
- * few thousand listings search should move to the server.
- */
 
 const PAGE = 50;
 const MAX_PAGES = 40;
@@ -26,7 +16,6 @@ const SLOW_TTL = 5 * 60_000;
 
 export type Row = ApiListing & { store: PublicStore };
 
-/** One promise per key, reused until it expires, so a page's parallel reads share a fetch. */
 function cached<T>(ttl: number, load: () => Promise<T>) {
   let entry: { at: number; value: Promise<T> } | null = null;
   return () => {
@@ -48,15 +37,12 @@ async function allPages<T>(fetchPage: (page: number) => Promise<{ data: T[]; pag
   return [first, ...rest].flatMap((p) => p.data);
 }
 
-// ─── Categories ────────────────────────────────────────────────────────────
-
 const loadCategoryTree = cached(SLOW_TTL, () => categoryService.getCategories());
 
-// Whole words of the slug: "personal-care" must not read as "car".
 const VEHICLE = /(^|-)(vehicles?|cars?|autos?|automobiles?|motors?|motorcycles?)(-|$)/;
 const PROPERTY = /(^|-)(property|properties|real|estate|land|houses?|rentals?|apartments?)(-|$)/;
+const SERVICE = /(^|-)services?(-|$)/;
 
-/** The reference's escrow inspection windows are keyed by a handful of names. */
 function inspectionFor(slug: string): Category["inspection"] {
   if (/phone|tablet/.test(slug)) return "phones";
   if (/electronic|computer|laptop|gadget/.test(slug)) return "electronics";
@@ -74,11 +60,6 @@ function toCategory(c: ApiCategory): Category {
   return { id: c.slug, name: c.name, image: c.image || undefined, inspection: inspectionFor(c.slug), kind };
 }
 
-/**
- * The UI works in one level of categories. The API files listings under a leaf two
- * levels down, so each listing is shown under its department, and the departments are
- * the category list.
- */
 async function departments() {
   const tree = await loadCategoryTree();
   const byId = new Map(tree.map((c) => [c.id, c]));
@@ -97,12 +78,16 @@ async function departments() {
   return { list, top };
 }
 
-// ─── Sellers ───────────────────────────────────────────────────────────────
-
 const DAY = 86_400_000;
 
-function toPlace(city: string | null | undefined, state: string | null | undefined): Place {
+const countryCode = (code: string | null | undefined) => (code || HOME_COUNTRY).toUpperCase();
+
+function toPlace(city: string | null | undefined, state: string | null | undefined, country: string): Place {
   const at = locate(city, state);
+  if (country !== HOME_COUNTRY) {
+    const label = city?.trim() || state?.trim() || country;
+    return { lat: at.lat, lng: at.lng, area: label, city: label, state: state?.trim() ?? "", known: false };
+  }
   return { lat: at.lat, lng: at.lng, area: at.area, city: at.city, state: at.state, known: at.known };
 }
 
@@ -113,16 +98,14 @@ function toSeller(s: PublicStore): SellerProfile {
     id: s.id,
     handle: s.slug,
     shop_name: s.name,
-    area: toPlace(s.city, s.state),
+    area: toPlace(s.city, s.state, countryCode(s.country)),
+    country: countryCode(s.country),
+    rating: { average: s.reviewCount > 0 ? s.avgRating : 0, count: s.reviewCount ?? 0 },
     level: s.verificationTier === "PREMIUM" ? "trusted" : age > 90 * DAY && s.reviewCount >= 10 ? "standard" : "new",
     verified: isVerifiedTier(s.verificationTier),
     top_rated: Boolean(s.badges?.includes("TOP_RATED")),
-    // The API keeps an average star rating, not a positive share; a rating's share of
-    // the five-star scale is the nearest honest reading of "% positive".
     feedback: { positive_percent: s.reviewCount > 0 ? Math.round((s.avgRating / 5) * 100) : 0, count: s.reviewCount },
     reply_hours: s.avgResponseMins != null ? Math.max(1, Math.ceil(s.avgResponseMins / 60)) : undefined,
-    // The store embedded in a listing carries no createdAt; loadListings swaps in the
-    // directory's full record, and this epoch stand-in only survives if that fails.
     joined_at: joined ?? new Date(0).toISOString(),
     show_watchers: false,
     logo: s.logo ?? undefined,
@@ -133,8 +116,6 @@ function toSeller(s: PublicStore): SellerProfile {
 }
 
 const loadStores = cached(SLOW_TTL, () => allPages((page) => publicMarketplace.browseStores({ page, limit: PAGE })).then((rows) => rows.map(toSeller)));
-
-// ─── Listings ──────────────────────────────────────────────────────────────
 
 const CONDITION: Record<string, Condition> = { NEW: "new", USED: "used", REFURBISHED: "refurbished", LIKE_NEW: "like_new", FOR_PARTS: "for_parts" };
 
@@ -159,7 +140,9 @@ function toListing(row: Row, top: (id: string | null | undefined) => ApiCategory
     ...(row.customFields ?? []).map((f) => ({ key: f.label, value: f.value })),
   ].filter((a, i, all) => all.findIndex((b) => b.key.toLowerCase() === a.key.toLowerCase()) === i);
   const price = row.priceType === "ON_REQUEST" ? 0 : (row.basePrice ?? 0);
-  const was = row.compareAtPrice != null && row.compareAtPrice > price ? row.compareAtPrice : undefined;
+  const dealLive = !row.dealEndsAt || Date.parse(row.dealEndsAt) > Date.now();
+  const was = dealLive && row.compareAtPrice != null && row.compareAtPrice > price ? row.compareAtPrice : undefined;
+  const country = countryCode(row.country || row.store?.country);
 
   return {
     id: row.id,
@@ -167,6 +150,7 @@ function toListing(row: Row, top: (id: string | null | undefined) => ApiCategory
     seller_id: row.store.id,
     category_id: category.id,
     section: row.category?.name,
+    section_id: row.category?.slug,
     title: row.name,
     description: row.description ?? "",
     condition: row.condition ? CONDITION[row.condition] : undefined,
@@ -177,7 +161,13 @@ function toListing(row: Row, top: (id: string | null | undefined) => ApiCategory
     qty: row.stockLeft ?? 1,
     format: row.isNegotiable ? "best_offer" : "buy_now",
     offers_enabled: row.isNegotiable,
-    location: toPlace(row.city, row.state),
+    location: toPlace(row.city, row.state, country),
+    country,
+    listing_type: SERVICE.test(dept?.slug ?? row.category?.slug ?? "") ? "service" : "product",
+    featured: Boolean(row.isFeatured),
+    deal_ends_at: row.dealEndsAt ?? undefined,
+    views: row.viewCount ?? undefined,
+    enquiries: row.inquiryCount ?? undefined,
     delivery: [],
     return_days: null,
     media: toMedia(row.images ?? [], row.name),
@@ -190,7 +180,6 @@ function toListing(row: Row, top: (id: string | null | undefined) => ApiCategory
   };
 }
 
-/** A listing being written in the sell wizard, as a buyer's card would show it. */
 export function previewCard(row: Row, categoryName: string): ListingWithSeller {
   return { ...toListing(row, () => undefined), category: { id: "other", name: categoryName, inspection: "default", kind: "goods" } };
 }
@@ -201,8 +190,6 @@ const loadListings = cached(LISTINGS_TTL, async () => {
     departments(),
     loadStores().catch(() => [] as SellerProfile[]),
   ]);
-  // A listing's embedded store is a trimmed record (no join date, for one); the
-  // directory has the whole shop, so it wins where both exist.
   const full = new Map(stores.map((s) => [s.id, s]));
   return rows.map((r) => {
     const listing = toListing(r as Row, top);
@@ -218,9 +205,6 @@ function matches(l: ListingWithSeller, filter: ListingFilter) {
   return (filter.status ?? BUYER_VISIBLE).includes(l.status);
 }
 
-// ─── Reviews ───────────────────────────────────────────────────────────────
-
-/** "Amaka N." -> "a***a": the reference never shows a buyer's name. */
 function mask(name: string) {
   const s = name.replace(/[^A-Za-z]/g, "").toLowerCase();
   return s.length < 2 ? "b***r" : `${s[0]}***${s[s.length - 1]}`;
@@ -239,8 +223,6 @@ function toReview(r: MarketplaceReview, sellerId: string): Review {
     reply: r.vendorReply ? { text: r.vendorReply, created_at: r.vendorRepliedAt ?? r.updatedAt } : undefined,
   };
 }
-
-// ─── Repos ─────────────────────────────────────────────────────────────────
 
 export function createApiRepos(): Repos {
   const sellerById = async (id: string) => (await loadStores()).find((s) => s.id === id) ?? (await loadListings()).find((l) => l.seller_id === id)?.seller ?? null;
@@ -301,7 +283,6 @@ export function createApiRepos(): Repos {
       },
     },
     search: {
-      // No search analytics yet. The empty box shows nothing rather than made-up trends.
       async trending() {
         return [];
       },

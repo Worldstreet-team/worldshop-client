@@ -5,7 +5,6 @@ import type { DirectoryFilters } from '@/shared/hooks/useDirectoryFilters';
 import { useLocations, useStatesOf } from '@/shared/hooks/useLocations';
 import { getStateDisplayName } from '@/shared/utils/locations';
 
-/** The one filter a directory has: where. It decides whether a buyer can reach the place at all. */
 export function LocationFilters({ filters, noun }: { filters: DirectoryFilters; noun: string }) {
   const { country, state, countryName, tokens, setCountry, setState } = filters;
   const { countries } = useLocations();
@@ -34,7 +33,6 @@ export function LocationFilters({ filters, noun }: { filters: DirectoryFilters; 
             </SelectContent>
           </Select>
         )}
-        {/* A few territories have no subdivisions in the dataset: type one. */}
         {country && !loading && states.length === 0 && (
           <Input aria-label={`Filter ${noun} by region or province`} placeholder="Region or province" maxLength={60} value={state} onChange={(e) => setState(e.target.value)} className="max-w-64" />
         )}

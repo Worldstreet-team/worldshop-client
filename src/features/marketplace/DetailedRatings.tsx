@@ -3,7 +3,6 @@ import type { ReviewDimensions } from '@ws/lib/data/types';
 import { DIMENSIONS } from '@ws/lib/reviews';
 import { t, tn } from '@/shared/i18n';
 
-/** The four detailed seller ratings, averaged over `count` of the seller's reviews, out of 5. */
 export function DetailedRatings({ dimensions, count }: { dimensions: ReviewDimensions; count: number }) {
   return (
     <div className="flex flex-col gap-stack-sm">

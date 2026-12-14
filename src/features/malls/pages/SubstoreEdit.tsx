@@ -10,14 +10,6 @@ import StoreProfileForm from '@/features/malls/components/StoreProfileForm';
 import { useUIStore } from '@/shared/store/uiStore';
 import { toApiError } from '@/shared/lib/api';
 
-/**
- * Substore profile settings. PATCH /malls/me/substores/:id has always
- * existed; nothing called it, so a substore was fixed at whatever the
- * lightweight create form captured (name, state, city, description).
- *
- * State is optional here, unlike a mall: a substore with no state of its own
- * inherits its mall's location.
- */
 export default function SubstoreEdit() {
   const { substoreId } = useParams<{ substoreId: string }>();
   const addToast = useUIStore((s) => s.addToast);

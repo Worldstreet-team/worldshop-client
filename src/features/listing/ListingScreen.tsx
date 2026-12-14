@@ -48,14 +48,12 @@ export function ListingScreen({ listing, state, anchor, total, now, path, share,
       : {
           saved,
           toggle: () => {
-            const wanted = !saved; // decided now, so a resumed save after sign-in can't flip it back
+            const wanted = !saved;
             requireAuth(t('save listings'), () => applySave(listing.id, wanted, listing.price_minor));
           },
         };
 
-  // The phone's own share sheet where there is one.
   const openShare = () => (typeof navigator.share === 'function' ? void navigator.share(share).catch(() => {}) : setDialog('share'));
-  // Reports need an account: anonymous claims can't be deduplicated.
   const openReport = () => requireAuth(t('report a listing'), () => setDialog('report'));
 
   return (
@@ -72,7 +70,6 @@ export function ListingScreen({ listing, state, anchor, total, now, path, share,
           </BreadcrumbList>
         </Breadcrumb>
 
-        {/* Etsy's shape: photos, seller and reviews on the left; buying and everything about the sale on the right. */}
         <div className="grid items-start gap-x-stack-lg gap-y-stack-xl lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
           <div className="min-w-0 lg:col-span-7 lg:row-start-1">
             <Photos title={listing.title} media={listing.media} onShare={openShare} onReport={openReport} save={save} />

@@ -5,7 +5,7 @@ import {
   Building2Icon, DashboardIcon, ChevronLeftIcon, ChevronRightIcon, CompassIcon, ZapIcon, LogoutIcon, FeaturedIcon, MenuIcon, SettingsIcon, ShopIcon, TeacherIcon, TrendingUpIcon, UsersIcon,
 } from '@worldstreet/icons';
 import { useAuthStore } from '@/features/auth/store/authStore';
-import { Spinner } from '@/components/app/spinner';
+import { ContentSkeleton } from '@/components/app/page-skeleton';
 import { PlatformSwitcher } from '@/platform-nav/nav/platform-switcher';
 import { PlatformDots } from '@/features/shell/platform-dots';
 import { Toasts } from '@/components/app/toasts';
@@ -34,7 +34,6 @@ const ITEM = 'flex h-control-md items-center gap-stack-sm rounded-control px-3 t
 const IDLE = 'text-fg-muted hover:bg-surface-hover hover:text-fg';
 
 function Nav({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate: () => void }) {
-  // hidden from sight only, so a collapsed link keeps its name
   const text = collapsed ? 'sr-only' : undefined;
   const external = (item: NavItem) => (
     <a key={item.path} href={item.path} target="_blank" rel="noopener noreferrer" onClick={onNavigate} title={collapsed ? item.label : undefined} className={cn(ITEM, IDLE, collapsed && 'justify-center px-0')}>
@@ -71,7 +70,6 @@ function Nav({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate: () =>
   );
 }
 
-/** Mall owner console. */
 export default function MallLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -130,7 +128,7 @@ export default function MallLayout() {
         </header>
 
         <main className="min-w-0 flex-1 px-gutter py-stack-lg">
-          <Suspense fallback={<Spinner label="Loading…" className="py-section" />}>
+          <Suspense fallback={<ContentSkeleton />}>
             <Outlet />
           </Suspense>
         </main>

@@ -18,11 +18,9 @@ type Props = {
   media: readonly ListingMedia[];
   onShare: () => void;
   onReport: () => void;
-  /** Absent once a listing can no longer be saved. */
   save?: { saved: boolean; toggle: () => void };
 };
 
-/** The photos: one large with thumbnails, full screen on tap, and the 3D ring where the device can run it. */
 export function Photos({ title, media, onShare, onReport, save }: Props) {
   const [fullAt, setFullAt] = useState<number | null>(null);
   const [threeD, setThreeD] = useState(false);

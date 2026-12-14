@@ -3,8 +3,6 @@ import { rules } from "@ws/config/marketplace-rules";
 import { createLocalStore } from "@ws/lib/local-store";
 import { RECENT_COOKIE, encodeRecent } from "./cookie";
 
-/* Recently viewed listings (B1 "Recently viewed", spec §4 RecentlyViewedRail), newest
-   first, on this device only. */
 const store = createLocalStore<readonly string[]>("ws:recently-viewed", [], (raw) =>
   Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string").slice(0, rules.home.recentlyViewedMax) : [],
 );

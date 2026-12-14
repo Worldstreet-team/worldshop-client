@@ -1,13 +1,6 @@
 import { Link } from 'react-router-dom';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 
-/**
- * The legal pages and safety tips the footer links to. Until counsel supplies the real
- * documents these are honest plain-language summaries of how the marketplace
- * actually works (no payments on-platform, chat-based deals, local meetups) —
- * far better than the 404 these URLs used to land on.
- */
-
 type Section = { heading: string; body: string[] };
 
 const DOCS: Record<'terms' | 'privacy' | 'cookies' | 'safety', { title: string; intro: string; sections: Section[] }> = {
@@ -38,9 +31,6 @@ const DOCS: Record<'terms' | 'privacy' | 'cookies' | 'safety', { title: string; 
       },
     ],
   },
-  // Written for how deals actually happen: buyer and seller agree terms in
-  // chat and settle between themselves. Nothing here promises escrow or
-  // buyer protection, because the platform does not hold payments.
   safety: {
     title: 'Safety Tips',
     intro:

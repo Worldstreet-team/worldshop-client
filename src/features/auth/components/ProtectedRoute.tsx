@@ -12,8 +12,6 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
 
   if (!isLoaded) return <GateLoading />;
 
-  // A prompt rather than an auto-redirect, so a shared or mistyped URL does not
-  // silently bounce someone away from the page they were trying to reach.
   if (!isSignedIn) {
     const returnUrl = encodeURIComponent(`${location.pathname}${location.search}`);
     return (

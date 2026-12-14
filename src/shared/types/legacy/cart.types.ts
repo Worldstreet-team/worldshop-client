@@ -22,7 +22,7 @@ export interface Cart {
   itemCount: number;
   subtotal: number;
   discount: number;
-  tax?: number;  // Optional - not implemented yet
+  tax?: number;
   shipping: number;
   total: number;
   couponCode?: string;

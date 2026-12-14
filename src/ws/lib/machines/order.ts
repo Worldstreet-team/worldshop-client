@@ -1,4 +1,3 @@
-/** Flows §6.2. Order state is about the goods; escrow separately tracks the money. */
 export const ORDER_STATUSES = ["payment_pending", "paid", "preparing", "dispatched", "in_transit", "out_for_delivery", "delivery_failed", "delivered", "disputed", "returned", "cancelled", "completed", "refunded"] as const;
 export type OrderStatus = typeof ORDER_STATUSES[number];
 export type OrderEvent = "pay" | "payment_fail" | "prepare" | "cancel" | "dispatch" | "transit" | "out_for_delivery" | "deliver" | "delivery_fail" | "reattempt" | "return" | "confirm" | "dispute" | "resolve_seller" | "resolve_buyer" | "refund";

@@ -4,7 +4,6 @@ import { localFetch } from "@ws/compat/localApi";
 import { useEffect, useState } from "react";
 import type { ListingWithSeller } from "@ws/lib/data/types";
 
-/** Listings for ids kept on the device. `null` while loading; missing ids were removed. */
 export function useListings(ids: readonly string[]) {
   const key = ids.join(",");
   const [state, setState] = useState<{ key: string; items: ListingWithSeller[] } | null>(null);

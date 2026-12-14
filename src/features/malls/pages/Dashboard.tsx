@@ -13,13 +13,6 @@ import { useUIStore } from '@/shared/store/uiStore';
 import { billingInterval } from '@/features/stores/model';
 import { useLocalMoney } from '@/shared/hooks/useLocalMoney';
 
-/**
- * Mall owner dashboard: the subscription that keeps the whole mall (and every
- * substore in it) visible, plus a substore overview. One monthly
- * subscription is the only bill — substores never charge separately, which is
- * the value proposition and worth restating where the money is managed.
- */
-
 const formatDate = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 
@@ -34,7 +27,6 @@ const STATUS_BADGE: Record<string, { tone: 'secondary' | 'success' | 'warning' |
 
 export default function MallDashboard() {
   const [mall, setMall] = useState<MyMall | null>(null);
-  // Subscription amounts in the mall's own currency, with the USD charged.
   const { money, short, converted } = useLocalMoney(mall?.country);
   const [loading, setLoading] = useState(true);
   const [charging, setCharging] = useState(false);
@@ -57,11 +49,6 @@ export default function MallDashboard() {
     load();
   }, [load]);
 
-  /**
-   * Charges the owner's real wallet, so, like the store dashboard, the amount
-   * is stated and confirmed first, and a short balance is caught before the
-   * request rather than reported after it fails.
-   */
   const handleCharge = async () => {
     const plan = mall?.subscription?.plan;
     if (!plan) return;
@@ -102,7 +89,6 @@ export default function MallDashboard() {
     }
   };
 
-  /** Undoes a cancellation inside the paid period. Nothing is charged now. */
   const handleResume = async () => {
     setCancelling(true);
     try {
@@ -148,12 +134,8 @@ export default function MallDashboard() {
   const badge = STATUS_BADGE[mall.status] ?? STATUS_BADGE.DRAFT;
   const sub = mall.subscription;
   const plan = sub?.plan;
-  // GRACE genuinely needs payment to stay up. PENDING_PAYMENT only warrants a
-  // warning while the mall is actually hidden by it.
   const needsPayment =
     !mall.isPubliclyVisible || sub?.status === 'GRACE';
-  // Cancelled but still inside the paid period: turning renewal back on is
-  // free. Once the period is over, needsPayment covers the way back.
   const canResume = sub?.status === 'CANCELLED' && mall.isPubliclyVisible;
 
   const rows: [string, string][] = [

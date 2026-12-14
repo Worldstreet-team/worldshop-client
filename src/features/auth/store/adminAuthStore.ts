@@ -3,16 +3,6 @@ import { authService } from '@/features/auth/api';
 import { toApiError } from '@/shared/lib/api';
 import type { User } from '@/features/auth/types';
 
-/**
- * Admin console session.
- *
- * Deliberately NOT persisted. The httpOnly session cookie is the only source of
- * truth, and it is the server that decides whether it is still valid — nothing
- * here can be edited in devtools to fake admin access the way a persisted role
- * flag can. The cost is one `/auth/admin/me` round trip per page load, which is
- * the same call that has to happen anyway to know the session is still alive.
- */
-
 type Status = 'unknown' | 'checking' | 'authed' | 'anon';
 
 interface AdminAuthState {
@@ -21,7 +11,6 @@ interface AdminAuthState {
 }
 
 interface AdminAuthActions {
-  /** Resolves the cookie against the server. Safe to call repeatedly. */
   checkSession: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -39,8 +28,6 @@ export const useAdminAuthStore = create<AdminAuthState & AdminAuthActions>()((se
       const res = await authService.adminMe();
       set({ admin: res.data.user, status: 'authed' });
     } catch {
-      // A 401 here is the normal "not signed in" answer, not an error worth
-      // surfacing — the route gate turns it into a redirect.
       set({ admin: null, status: 'anon' });
     }
   },

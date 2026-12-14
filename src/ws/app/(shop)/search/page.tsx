@@ -26,17 +26,12 @@ import { parsePage, runSearch } from "@ws/lib/search/run";
 import { parseSort } from "@ws/lib/search/sort";
 import { t, tn } from '@/shared/i18n';
 
-/* SCR-003 Search results (flows B2). Everything is in the URL (R-011):
-   ?q=&cat=&min=&max=&sort=&radius=&page=. The page renders on the server from those
-   and the buyer's area, so Back and shared links show exactly the same results. */
-
 const PATH = "/search";
 
 export async function generateMetadata({ searchParams }: PageProps<"/search">): Promise<Metadata> {
   const q = first((await searchParams).q)?.trim();
   return {
     title: q ? `${q} for sale near you` : "Search",
-    // Result pages change constantly; category landing pages are what get indexed.
     robots: { index: false, follow: true },
   };
 }
@@ -45,7 +40,6 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const params: SearchParams = await searchParams;
   const parsed = parseQuery(first(params.q));
 
-  // EC-002: a listing id or link goes straight to the listing.
   if (parsed.kind === "listing-id") {
     const listing = await repos.listings.get(parsed.id);
     if (listing) redirect(listingPath(listing));
@@ -63,7 +57,6 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const sort = parseSort(params.sort);
   const page = parsePage(params.page);
   const filters = parseFilters(params, categories.map((c) => c.id));
-  // An id that matches no listing is searched as text, so it simply finds nothing.
   const query: ParsedQuery = parsed.kind === "listing-id" ? { kind: "text", raw: parsed.raw, tokens: [parsed.id] } : parsed;
 
   if (query.kind === "prohibited") {
@@ -88,12 +81,10 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
     city: anchor.city,
   });
 
-  // "Did you mean…" (C16: a link, not an auto-correct), only when it finds more.
   const searchFor = (q: string) => runSearch({ listings, query: parseQuery(q) as ParsedQuery & { kind: "text" }, filters, anchor, radius, sort, page: 1, hidden, city: anchor.city });
   const corrected = query.kind === "text" ? correct(parsed.raw, vocabulary(listings, categories)) : null;
   const better = corrected && parseQuery(corrected).kind === "text" ? searchFor(corrected).total : 0;
   const didYouMean = corrected && better > result.total ? { q: corrected, total: better } : null;
-  // Related searches: other ways in from this query (completions and categories).
   const related =
     query.kind === "text"
       ? suggest({ typed: parsed.raw, listings, categories, sellers: [], trending: [], max: rules.search.relatedShown })
@@ -112,7 +103,6 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   };
   const applied = filterChips(filters, categories).length + (radius === rules.location.defaultRadius ? 0 : 1);
   const thisPage = hrefWith(PATH, params, "page", null);
-  // the filter controls start again from the URL whenever it changes
   const filterKey = thisPage;
 
   return (

@@ -1,4 +1,3 @@
-/** Flows §6.4. */
 export const DISPUTE_STATUSES = ["opened", "seller_response", "return_requested", "partial_offer", "return_in_transit", "return_received", "escalated", "auto_decided", "resolved_refund", "resolved_partial", "resolved_release"] as const;
 export type DisputeStatus = typeof DISPUTE_STATUSES[number];
 export type DisputeEvent = "notify_seller" | "accept_refund" | "offer_return" | "offer_partial" | "escalate" | "seller_timeout" | "accept_partial" | "reject_partial" | "ship_return" | "receive_return" | "approve_return" | "reject_return" | "ops_refund" | "ops_release" | "ops_partial" | "auto_refund";

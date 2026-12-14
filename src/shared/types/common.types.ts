@@ -1,4 +1,3 @@
-
 export interface ApiResponse<T> {
   success: boolean;
   data: T;
@@ -45,7 +44,6 @@ export interface Toast {
   id: string;
   type: 'success' | 'error' | 'warning' | 'info';
   message: string;
-  /** Optional second line under the message. */
   description?: string;
   duration?: number;
 }

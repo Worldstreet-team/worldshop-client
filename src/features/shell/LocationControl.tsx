@@ -9,13 +9,11 @@ import { t } from '@/shared/i18n';
 
 type DialogProps = {
   anchor: Anchor;
-  /** Where to come back to after choosing. */
   returnTo: string;
   action: (formData: FormData) => void | Promise<void>;
   onClose: () => void;
 };
 
-/** The listing page's "deliver to" choice: an area only, with no distance. */
 export function LocationDialog({ anchor, returnTo, action, onClose }: DialogProps) {
   const [area, setArea] = useState<string>(anchor.id);
   const [pending, setPending] = useState(false);
@@ -31,7 +29,6 @@ export function LocationDialog({ anchor, returnTo, action, onClose }: DialogProp
     }
   };
 
-  // Asked only when tapped; the position is mapped to a named area and never sent.
   const locate = () => {
     setLocating(true);
     setStatus(t('Finding your area…'));

@@ -1,7 +1,5 @@
-// Voice Agent State Machine
 export type VoiceAgentState = 'idle' | 'connecting' | 'listening' | 'thinking' | 'speaking';
 
-// Tool definition for OpenAI Realtime API
 export interface VoiceToolDefinition {
   type: 'function';
   name: string;
@@ -13,10 +11,8 @@ export interface VoiceToolDefinition {
   };
 }
 
-// Tool handler function type
 export type VoiceToolHandler = (args: Record<string, unknown>) => Promise<string>;
 
-// Configuration for a voice session
 export interface VoiceSessionConfig {
   apiKey: string;
   model?: string;
@@ -26,13 +22,8 @@ export interface VoiceSessionConfig {
   toolHandlers: Record<string, VoiceToolHandler>;
 }
 
-// Listener for state changes
 type StateListener = (state: VoiceAgentState) => void;
 
-/**
- * VoiceAgentCore manages the WebSocket connection to OpenAI's Realtime API,
- * handles audio I/O, function call dispatch, and the agent state machine.
- */
 export class VoiceAgentCore {
   private ws: WebSocket | null = null;
   private mediaStream: MediaStream | null = null;
@@ -45,7 +36,6 @@ export class VoiceAgentCore {
   private stateListeners: Set<StateListener> = new Set();
   private config: VoiceSessionConfig | null = null;
 
-  // Audio playback queue
   private audioQueue: Int16Array[] = [];
   private isPlaying = false;
 
@@ -63,9 +53,6 @@ export class VoiceAgentCore {
     this.stateListeners.forEach((l) => l(newState));
   }
 
-  /**
-   * Start a new voice session: acquire mic, open WebSocket, configure session.
-   */
   async connect(config: VoiceSessionConfig): Promise<void> {
     if (this.state !== 'idle') {
       throw new Error('Voice agent is already active');
@@ -75,10 +62,8 @@ export class VoiceAgentCore {
     this.setState('connecting');
 
     try {
-      // 1. Acquire microphone
       this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
-      // 2. Open WebSocket to Realtime API
       const model = config.model || 'gpt-4o-realtime-preview';
       const url = `wss://api.openai.com/v1/realtime?model=${model}`;
 
@@ -90,7 +75,6 @@ export class VoiceAgentCore {
 
       await this.waitForOpen();
 
-      // 3. Configure session
       this.sendEvent('session.update', {
         session: {
           modalities: ['text', 'audio'],
@@ -108,17 +92,14 @@ export class VoiceAgentCore {
         },
       });
 
-      // 4. Wire up event handling
       this.ws.onmessage = (event) => this.handleMessage(event);
       this.ws.onclose = () => this.handleClose();
       this.ws.onerror = () => this.handleClose();
 
-      // 5. Start streaming mic audio
       await this.startAudioCapture();
 
       this.setState('listening');
 
-      // 6. Trigger initial greeting
       this.sendEvent('response.create', {
         response: {
           modalities: ['text', 'audio'],
@@ -132,22 +113,16 @@ export class VoiceAgentCore {
     }
   }
 
-  /**
-   * End the voice session and release all resources.
-   */
   async disconnect(): Promise<void> {
     await this.cleanup();
     this.setState('idle');
   }
-
-  // ── WebSocket Helpers ─────────────────────────────────────────
 
   private waitForOpen(): Promise<void> {
     return new Promise((resolve, reject) => {
       if (!this.ws) return reject(new Error('No WebSocket'));
       this.ws.onopen = () => resolve();
       this.ws.onerror = () => reject(new Error('WebSocket connection failed'));
-      // Timeout after 10 seconds
       setTimeout(() => reject(new Error('WebSocket connection timeout')), 10000);
     });
   }
@@ -157,8 +132,6 @@ export class VoiceAgentCore {
       this.ws.send(JSON.stringify({ type, ...data }));
     }
   }
-
-  // ── Message Handling ──────────────────────────────────────────
 
   private handleMessage(event: MessageEvent) {
     let msg: { type: string; [key: string]: unknown };
@@ -170,7 +143,6 @@ export class VoiceAgentCore {
 
     switch (msg.type) {
       case 'input_audio_buffer.speech_started':
-        // User started talking — if agent is speaking, this is an interruption
         if (this.state === 'speaking') {
           this.cancelPlayback();
           this.sendEvent('response.cancel');
@@ -183,7 +155,6 @@ export class VoiceAgentCore {
         break;
 
       case 'response.audio.delta':
-        // Received audio chunk from the agent
         if (this.state !== 'speaking') {
           this.setState('speaking');
         }
@@ -191,11 +162,9 @@ export class VoiceAgentCore {
         break;
 
       case 'response.audio.done':
-        // Agent finished the audio portion of the response
         break;
 
       case 'response.done':
-        // Full response complete — go back to listening
         if (this.state === 'speaking' || this.state === 'thinking') {
           this.setState('listening');
         }
@@ -229,7 +198,6 @@ export class VoiceAgentCore {
       result = `I don't know how to do "${fnName}" yet.`;
     }
 
-    // Send function output back so the agent can continue
     this.sendEvent('conversation.item.create', {
       item: {
         type: 'function_call_output',
@@ -238,7 +206,6 @@ export class VoiceAgentCore {
       },
     });
 
-    // Let the model generate a follow-up response
     this.sendEvent('response.create');
   }
 
@@ -247,14 +214,11 @@ export class VoiceAgentCore {
     this.setState('idle');
   }
 
-  // ── Audio Capture (Mic → WebSocket) ───────────────────────────
-
   private async startAudioCapture() {
     if (!this.mediaStream) return;
 
     this.audioContext = new AudioContext({ sampleRate: 24000 });
 
-    // Create a worklet to capture raw PCM audio
     const workletCode = `
       class CaptureProcessor extends AudioWorkletProcessor {
         process(inputs) {
@@ -283,17 +247,14 @@ export class VoiceAgentCore {
     this.workletNode = new AudioWorkletNode(this.audioContext, 'capture-processor');
 
     this.workletNode.port.onmessage = (e: MessageEvent<ArrayBuffer>) => {
-      // Convert to base64 and send to WebSocket
       const bytes = new Uint8Array(e.data);
       const base64 = this.uint8ToBase64(bytes);
       this.sendEvent('input_audio_buffer.append', { audio: base64 });
     };
 
     this.sourceNode.connect(this.workletNode);
-    this.workletNode.connect(this.audioContext.destination); // required for worklet to run
+    this.workletNode.connect(this.audioContext.destination);
   }
-
-  // ── Audio Playback (WebSocket → Speaker) ──────────────────────
 
   private enqueueAudio(base64Delta: string) {
     const bytes = this.base64ToUint8(base64Delta);
@@ -317,7 +278,6 @@ export class VoiceAgentCore {
       this.playbackContext = new AudioContext({ sampleRate: 24000 });
     }
 
-    // Merge all queued chunks into one buffer for smoother playback
     const totalLength = this.audioQueue.reduce((sum, chunk) => sum + chunk.length, 0);
     const merged = new Int16Array(totalLength);
     let offset = 0;
@@ -327,7 +287,6 @@ export class VoiceAgentCore {
     }
     this.audioQueue = [];
 
-    // Convert Int16 to Float32 for Web Audio API
     const float32 = new Float32Array(merged.length);
     for (let i = 0; i < merged.length; i++) {
       float32[i] = merged[i] / 0x8000;
@@ -352,10 +311,7 @@ export class VoiceAgentCore {
     }
   }
 
-  // ── Cleanup ───────────────────────────────────────────────────
-
   private async cleanup() {
-    // Close WebSocket
     if (this.ws) {
       this.ws.onclose = null;
       this.ws.onerror = null;
@@ -366,7 +322,6 @@ export class VoiceAgentCore {
       this.ws = null;
     }
 
-    // Stop audio capture
     if (this.workletNode) {
       this.workletNode.disconnect();
       this.workletNode = null;
@@ -380,19 +335,15 @@ export class VoiceAgentCore {
       this.audioContext = null;
     }
 
-    // Release microphone
     if (this.mediaStream) {
       this.mediaStream.getTracks().forEach((t) => t.stop());
       this.mediaStream = null;
     }
 
-    // Stop playback
     this.cancelPlayback();
 
     this.config = null;
   }
-
-  // ── Base64 Helpers ────────────────────────────────────────────
 
   private uint8ToBase64(bytes: Uint8Array): string {
     let binary = '';

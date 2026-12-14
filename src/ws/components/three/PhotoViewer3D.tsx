@@ -6,9 +6,6 @@ import type { ListingMedia } from "@ws/lib/data/types";
 import { photoRing } from "./scenes/photo-ring";
 import { ThreeStage } from "./ThreeStage";
 
-/* Listing 3D viewer (owner's pick, 6 Oct; lands in the Phase 3 gallery): drag to spin
-   the photos on a ring. Without 3D it's the first photo. The live region names the
-   photo facing the buyer; the flat gallery remains the keyboard route. */
 export function PhotoViewer3D({ media }: { media: readonly ListingMedia[] }) {
   const [front, setFront] = useState(0);
   const urls = media.map((m) => m.url);

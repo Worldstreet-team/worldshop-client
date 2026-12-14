@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-/** The centred "it worked" / "this link is dead" screen of the admin sign-in pages. */
 export function AuthStatus({ icon, title, message, danger, children }: {
   icon: ReactNode;
   title: string;

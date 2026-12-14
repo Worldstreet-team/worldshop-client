@@ -292,6 +292,54 @@ export const stores = [
     kind: 'MALL_SUBSTORE',
     mallId: 'mall-1',
   }),
+  store({
+    id: 'store-7',
+    name: 'London Vintage Co.',
+    slug: 'london-vintage-co',
+    description: 'Vintage menswear and watches, shipped from Shoreditch.',
+    country: 'GB',
+    state: 'England',
+    city: 'London',
+    phone: '+442079460000',
+    whatsapp: '+442079460000',
+    email: 'hello@londonvintage.example',
+    avgRating: 4.7,
+    reviewCount: 18,
+    verificationTier: 'PREMIUM',
+    badges: ['TOP_RATED'],
+    itemsSold: 640,
+  }),
+  store({
+    id: 'store-8',
+    name: 'Accra Craft Market',
+    slug: 'accra-craft-market',
+    description: 'Handwoven cloth, baskets and beads from makers across Ghana.',
+    country: 'GH',
+    state: 'Greater Accra',
+    city: 'Accra',
+    phone: '+233302000000',
+    whatsapp: '+233302000000',
+    email: 'hello@accracraft.example',
+    avgRating: 4.5,
+    reviewCount: 11,
+    itemsSold: 210,
+  }),
+  store({
+    id: 'store-9',
+    name: 'Brooklyn Sound Exchange',
+    slug: 'brooklyn-sound-exchange',
+    description: 'Used guitars and studio gear, checked and set up before they ship.',
+    country: 'US',
+    state: 'New York',
+    city: 'Brooklyn',
+    phone: '+17185550100',
+    whatsapp: '+17185550100',
+    email: 'hello@brooklynsound.example',
+    avgRating: 4.6,
+    reviewCount: 9,
+    verificationTier: 'BASIC',
+    itemsSold: 95,
+  }),
 ];
 
 /** The store owned by the signed-in mock user — what /stores/me resolves to. */
@@ -316,6 +364,8 @@ const deliveryFor = ({ state, city }) => ({
 
 // Spread so some listings are nearly gone and most are not.
 const STOCK = [2, 14, 6, 3, 25, 1, 9, 12];
+
+const FEATURED = new Set([1, 5, 8, 10, 15, 17, 24]);
 
 let listingSeq = 0;
 const listing = ({ photoFile, ...o }) => {
@@ -356,6 +406,7 @@ const listing = ({ photoFile, ...o }) => {
     publishedAt: iso(listingSeq * 2),
     viewCount: 40 + listingSeq * 37,
     inquiryCount: listingSeq % 7,
+    isFeatured: FEATURED.has(listingSeq),
     updatedAt: iso(listingSeq),
     ...o,
   };
@@ -481,6 +532,45 @@ export const listings = [
     basePrice: 4_500_000, condition: null, state: 'Rivers', city: 'Port Harcourt',
     shortDesc: 'Annual rent, 1 year upfront.',
     attributes: { Bedrooms: '2' },
+  }),
+  listing({
+    name: 'Same-day Phone Screen Repair', categoryId: 'cat-repairs', storeId: 'store-5', images: [],
+    priceType: 'RANGE', basePrice: 15_000, maxPrice: 45_000, condition: null, state: 'Lagos', city: 'Ikeja',
+    description: 'Cracked screens replaced while you wait, with a 30-day warranty on parts. Bring the phone to the counter or ask about pickup.',
+  }),
+  listing({
+    name: 'Home Deep Cleaning, 3 Bedroom', categoryId: 'cat-cleaning', storeId: 'store-4', images: [],
+    basePrice: 60_000, condition: null, state: 'Rivers', city: 'Port Harcourt',
+    description: 'A team of three for a full day: kitchen, bathrooms, floors and windows. Supplies included.',
+  }),
+  listing({
+    name: 'Event Photography, Half Day', categoryId: 'cat-events', storeId: 'store-3', images: [],
+    priceType: 'RANGE', basePrice: 120_000, maxPrice: 250_000, condition: null, state: 'Lagos', city: 'Lekki',
+    description: 'Weddings, birthdays and brand shoots. Edited gallery delivered within a week.',
+  }),
+  listing({
+    name: 'Omega Seamaster 1974 Automatic', categoryId: 'cat-watches', storeId: 'store-7', images: [],
+    basePrice: 2_150_000, condition: 'USED', brand: 'Omega', country: 'GB', state: 'England', city: 'London',
+    shortDesc: 'Serviced in 2025, original dial, box included.',
+  }),
+  listing({
+    name: 'Waxed Cotton Field Jacket', categoryId: 'cat-menswear', storeId: 'store-7', images: [],
+    basePrice: 310_000, condition: 'USED', country: 'GB', state: 'England', city: 'London',
+    attributes: { Size: 'L' },
+  }),
+  listing({
+    name: 'Handwoven Kente Cloth, 6 Yards', categoryId: 'cat-womenswear', storeId: 'store-8', images: [],
+    basePrice: 185_000, condition: 'NEW', country: 'GH', state: 'Greater Accra', city: 'Accra',
+    attributes: { Size: 'M' },
+  }),
+  listing({
+    name: 'Bolga Market Basket Set', categoryId: 'cat-decor', storeId: 'store-8', images: [],
+    basePrice: 48_000, condition: 'NEW', country: 'GH', state: 'Upper East', city: 'Bolgatanga',
+  }),
+  listing({
+    name: 'Fender Player Stratocaster', categoryId: 'cat-guitars', storeId: 'store-9', images: [],
+    basePrice: 1_240_000, condition: 'USED', brand: 'Fender', country: 'US', state: 'New York', city: 'Brooklyn',
+    shortDesc: 'Set up last month, new strings, gig bag included.',
   }),
 ];
 

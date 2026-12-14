@@ -12,7 +12,6 @@ export function priceText(listing: ListingWithSeller) {
   ].filter(Boolean).join(' ');
 }
 
-/** The price a buyer reads first, and the quieter words after it: "₦720,000" then "to ₦890,000 per month". */
 export function priceParts(listing: ListingWithSeller) {
   if (listing.price_kind === 'on_request') return { lead: t('Contact for price'), note: '' };
   const range = listing.price_kind === 'range' && listing.max_price_minor !== undefined ? t('to {price}', { price: formatPrice(listing.max_price_minor) }) : '';
@@ -24,7 +23,6 @@ export function priceParts(listing: ListingWithSeller) {
 
 const DAY = 86_400_000;
 
-/** Step points [time, price] from the window start to now. */
 export function priceSeries(price_minor: number, created_at: string, revisions: readonly ListingRevision[] | undefined, now: number) {
   const changes = (revisions ?? []).flatMap((r) => r.change === "price" ? [{ at: Date.parse(r.at), from: r.from_minor as number, to: r.to_minor as number }] : []).sort((a, b) => a.at - b.at);
   const start = Math.max(Date.parse(created_at), now - rules.priceHistory.days * DAY);

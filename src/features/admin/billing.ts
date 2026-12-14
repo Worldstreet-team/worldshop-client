@@ -2,13 +2,6 @@ import { api } from '@/shared/lib/api';
 import type { ApiResponse } from '@/shared/types/common.types';
 import { billingInterval } from '@/features/stores/model';
 
-/**
- * Subscription plans and revenue, for the admin console. Server side:
- * worldshop-server src/services/admin.billing.service.ts.
- *
- * Every amount is USD minor units (cents), as the plans and charges store it.
- */
-
 export type PlanKind = 'STORE' | 'MALL';
 
 export interface AdminPlan {
@@ -18,18 +11,14 @@ export interface AdminPlan {
   kind: PlanKind;
   amountMinor: number;
   currency: string;
-  /** Set for calendar-month plans; null means the plan runs on intervalDays. */
   intervalMonths: number | null;
   intervalDays: number;
   graceDays: number;
-  /** null = unlimited. */
   listingLimit: number | null;
-  /** Mall plans only; null = unlimited. */
   substoreLimit: number | null;
   perks: string[];
   isActive: boolean;
   sortOrder: number;
-  /** The plan new signups are put on; it cannot be deactivated. */
   isDefault: boolean;
   subscribers: { active: number; grace: number; pending: number; other: number };
   updatedAt: string;
@@ -52,7 +41,6 @@ export type AdminPlanInput = Pick<
 export type AdminPlanCreateInput = AdminPlanInput & { code: string; kind: PlanKind };
 
 export interface RevenueMonth {
-  /** YYYY-MM, UTC. */
   month: string;
   storeMinor: number;
   mallMinor: number;
@@ -82,14 +70,11 @@ export interface AdminRevenue {
   currency: string;
   totals: {
     allTimeMinor: number;
-    /** The part paid from vendor wallets: new money. */
     allTimeWalletMinor: number;
-    /** The part paid from store credit the platform already owed. */
     allTimeCreditMinor: number;
     allTimePayments: number;
     thisMonthMinor: number;
     lastMonthMinor: number;
-    /** Monthly value of every subscription that will be charged again. */
     monthlyRecurringMinor: number;
     failedLast30Days: number;
   };
@@ -123,7 +108,6 @@ export const adminBillingService = {
   },
 };
 
-/** $1,234.50, from cents. Whole dollars drop the cents. */
 export function usd(minor: number): string {
   const dollars = minor / 100;
   return dollars.toLocaleString('en-US', {
@@ -134,5 +118,4 @@ export function usd(minor: number): string {
   });
 }
 
-/** "a month", "every 3 months": the same wording vendors see. */
 export const intervalLabel = billingInterval;

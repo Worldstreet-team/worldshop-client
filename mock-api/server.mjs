@@ -109,7 +109,14 @@ const byPlace = (rows, q) => rows.filter((r) =>
 /** Browse and listing detail both need the store denormalised onto the row. */
 const withStore = (l) => {
   const s = storeById(l.storeId);
-  return { ...l, store: s && publicStore(s) };
+  const own = db.reviews.filter((r) => r.listingId === l.id);
+  const rated = own.length ? reviewSummary(own) : null;
+  return {
+    ...l,
+    avgRating: rated ? rated.averageRating : null,
+    reviewCount: rated ? rated.reviewCount : 0,
+    store: s && publicStore(s),
+  };
 };
 
 const descendantIds = (categoryId) => {

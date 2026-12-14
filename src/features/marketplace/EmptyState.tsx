@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 
 type Props = { icon: ReactNode; title: string; children?: ReactNode; action?: ReactNode; level?: 'h1' | 'h2' };
 
-/** Nothing here, why, and a way on. */
 export function EmptyState({ icon, title, children, action, level: Title = 'h2' }: Props) {
   return (
     <div className="flex flex-col items-center gap-stack-sm py-section text-center">

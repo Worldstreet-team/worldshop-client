@@ -20,7 +20,6 @@ export default function VoiceButton() {
 
   return (
     <div className="fixed right-gutter bottom-gutter z-toast flex items-center gap-stack-xs">
-      {/* the state in words, since the icon alone does not change */}
       <p role="status" className="type-caption text-fg-muted">
         {error ?? (agentState === 'idle' ? '' : STATE_LABELS[agentState])}
       </p>

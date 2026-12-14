@@ -19,11 +19,6 @@ import { first, hrefSet, type SearchParams } from '@ws/lib/search/params';
 import { RADII, radiusLabel, radiusParam, type Radius } from '@ws/lib/search/radius';
 import { t, tn } from '@/shared/i18n';
 
-/* The filters, all of which end up in the URL. Beside the results on desktop, ticking
-   applies straight away; in the phone sheet choices are held until "Show N results",
-   whose number follows them. Counts include every other filter, and an option that
-   would find nothing is disabled unless it is already chosen. */
-
 const PATH = '/search';
 
 export type FilterProps = {
@@ -40,7 +35,6 @@ type Draft = Record<string, string>;
 
 const MULTI = MULTI_GROUPS.map((g) => g.key);
 
-/** The filters in force, as the URL params the form owns. */
 function draftOf({ filters, radius }: Pick<FilterProps, 'filters' | 'radius'>): Draft {
   const draft: Draft = { radius: radiusParam(radius), within: filters.within ? String(filters.within) : 'any' };
   draft.min = filters.min !== undefined ? String(filters.min / 100) : '';
@@ -49,7 +43,6 @@ function draftOf({ filters, radius }: Pick<FilterProps, 'filters' | 'radius'>): 
   return draft;
 }
 
-/** Empty values and the defaults stay out of the URL. */
 const changesOf = (draft: Draft) =>
   Object.fromEntries(
     Object.entries(draft).map(([key, value]) => [
@@ -83,7 +76,6 @@ function Option({ id, label, count, disabled, children }: { id: string; label: s
 
 function FilterForm({ draft, onChange, onSubmit, categoryHref, footer, onNavigate, ...props }: FilterProps & {
   draft: Draft;
-  /** `settled` is false while a price is still being typed. */
   onChange: (next: Draft, settled: boolean) => void;
   onSubmit: () => void;
   categoryHref: (changes: Record<string, string | null>) => string;
@@ -200,7 +192,6 @@ function FilterForm({ draft, onChange, onSubmit, categoryHref, footer, onNavigat
   );
 }
 
-/** Beside the results: a tick or a choice applies at once, a typed price on "Go". */
 export function FilterRail(props: FilterProps) {
   const navigate = useNavigate();
   const [draft, setDraft] = useState(() => draftOf(props));
@@ -220,7 +211,6 @@ export function FilterRail(props: FilterProps) {
   );
 }
 
-/** The phone's "Filters" button and the sheet behind it. */
 export function FilterSheet({ applied, ...props }: FilterProps & { applied: number }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);

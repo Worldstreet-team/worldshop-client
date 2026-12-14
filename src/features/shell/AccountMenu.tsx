@@ -8,6 +8,7 @@ import { WalletBalance } from '@/features/wallet/WalletBalance';
 import { PlatformSwitcherPanel } from '@/platform-nav/nav/platform-switcher';
 import { requestSignIn, signOut, useSession } from '@ws/features/auth/session';
 import { ACCOUNT_PLACES } from './accountPlaces';
+import { HeaderTip } from './header/parts';
 import { t } from '@/shared/i18n';
 
 const ITEM = 'flex h-control-md cursor-pointer items-center gap-stack-sm rounded-control px-stack-sm type-body-sm text-fg data-[highlighted]:bg-surface-strong';
@@ -15,20 +16,21 @@ const ICON = 'size-icon-sm shrink-0 text-fg-muted';
 
 export function AccountMenu() {
   const { signedIn, initials, avatar } = useSession();
-  // the switcher panel hangs under the picture, opened from "Switch platform"
   const anchor = useRef<HTMLSpanElement>(null);
   const [switchOpen, setSwitchOpen] = useState(false);
   return (
     <span ref={anchor} className="inline-flex">
     <DropdownMenu.Root>
+      <HeaderTip label={t('Your account')}>
       <DropdownMenu.Trigger asChild>
-        <Button type="button" variant="ghost" size="icon-lg" aria-label={t('Your account')}>
+        <Button type="button" variant="ghost" size="icon-lg" data-header-icon="" aria-label={t('Your account')}>
           <Avatar size="sm">
             {signedIn && avatar && <AvatarImage src={avatar} alt="" />}
             <AvatarFallback>{(signedIn && initials) || <UserIcon className="size-icon-sm" />}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenu.Trigger>
+      </HeaderTip>
       <DropdownMenu.Portal>
         <DropdownMenu.Content align="end" sideOffset={8} className="z-popover w-56 rounded-panel bg-popover p-stack-xs text-fg shadow-overlay">
           {!signedIn && (

@@ -3,7 +3,6 @@ import { navigateFromOutside } from "@ws/compat/runtime";
 import { rules } from "@ws/config/marketplace-rules";
 import { saveListing, unsaveListing } from "./store";
 
-/** What every save control calls: changes the list, then says so. */
 export function applySave(listingId: string, save: boolean, price_minor?: number) {
   if (!save) {
     unsaveListing(listingId);

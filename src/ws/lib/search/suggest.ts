@@ -4,14 +4,6 @@ import { listingPath } from "@ws/lib/data/repo";
 import { matchListings, parseQuery } from "./query";
 import { suggestionMatch, words } from "./words";
 
-/*
- * Live search suggestions (flows B2 step 2, spec SearchSuggestPanel): query
- * completions, "{query} in {category}" scopes, sellers and listing titles, matched
- * the same way results are, at most `rules.search.maxSuggestions` rows. No counts:
- * they'd be nationwide while results default to the buyer's radius (R-016). A
- * prohibited query gets nothing (EC-004).
- */
-
 export type Suggestion =
   | { kind: "query"; text: string }
   | { kind: "category"; text: string; cat: CategoryId; name: string }
@@ -43,8 +35,6 @@ export function suggest({ typed, listings, categories, sellers, trending = [], m
   const matched = listings.filter((l) => scores.has(l.id)).sort((a, b) => scores.get(b.id)! - scores.get(a.id)! || a.id.localeCompare(b.id));
   const lower = raw.toLowerCase();
 
-  // Completions: popular searches and the opening words of matching titles, longer
-  // than what's typed, most common first.
   const counts = new Map<string, number>();
   const add = (phrase: string, weight: number) => {
     const p = phrase.toLowerCase().trim();
