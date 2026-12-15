@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
-import { useAuthStore } from '@/features/auth/store/authStore';
+import { useAuthRedirect } from '@/features/auth/hooks/useAuthRedirect';
 import { FormSkeleton } from '@/components/app/page-skeleton';
 
 export default function LoginPage() {
@@ -9,7 +9,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { isLoaded, isSignedIn } = useAuth();
-  const { redirectToLogin } = useAuthStore();
+  const { toSignIn } = useAuthRedirect();
 
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname;
   const returnUrlParam = searchParams.get('returnUrl');
@@ -25,9 +25,9 @@ export default function LoginPage() {
     if (isSignedIn) {
       navigate(returnUrlParam || from || '/', { replace: true });
     } else {
-      redirectToLogin(returnUrl);
+      toSignIn(returnUrl);
     }
-  }, [isLoaded, isSignedIn, redirectToLogin, returnUrl, navigate, from, returnUrlParam]);
+  }, [isLoaded, isSignedIn, toSignIn, returnUrl, navigate, from, returnUrlParam]);
 
   return <FormSkeleton label="Redirecting to sign in" />;
 }

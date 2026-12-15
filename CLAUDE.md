@@ -51,7 +51,9 @@ the client is wrong when every page shows empty state; check the API before debu
   anything a page destructures exists.
 - There is no auth: every request is answered as the seeded user, who owns a store
   (`lagos-tech-hub`) and a mall (`computer-village-arcade`). Clerk still gates `/account`,
-  `/vendor` and `/mall` in the client, so those need a real Clerk sign-in.
+  `/vendor` and `/mall` in the client, so those need a real Clerk sign-in. The seeded
+  profile has no name, email or phone: the client fills name, email and photo from the Clerk
+  sign-in when the API profile leaves them empty (`syncClerkUser`), so you see your own.
 - The admin console is the exception: it starts signed out and `/admin/login` accepts any
   email and password. The session is one in-memory flag, not a cookie.
 - Listing management is registered once per base path (`registerListingRoutes`), for
@@ -131,8 +133,15 @@ Clerk (`@clerk/clerk-react`) is the live path — `ClerkProvider` in `main.tsx`,
 `ClerkTokenProvider` hands Clerk's `getToken` to the axios layer via `setClerkTokenGetter`.
 This app is a Clerk **satellite** of `worldstreetgold.com`.
 
-`services/externalAuthService.ts` and the `VITE_LOGIN_URL` redirects are the older
-identity-hub path, still wired but pointing at a suspended service.
+Sign-in and sign-up start at `/auth/login` and `/auth/register`, which only redirect
+(`features/auth/hooks/useAuthRedirect.ts`). With a production key (`pk_live`) they go to
+`VITE_LOGIN_URL` / `VITE_REGISTER_URL` on worldstreetgold.com. With a development key
+(`pk_test`, as in `.env.local`) they go to that Clerk instance's own account portal instead:
+a session made on the production hub does not exist on a development instance, so the hub
+would send you back signed out. Both pass the page to return to.
+
+`features/auth/legacy/externalAuthService.ts` is the older identity-hub client, still in the
+tree but pointing at a suspended service.
 
 Route gates:
 - `ProtectedRoute` — signed in.
@@ -198,9 +207,10 @@ On a 401 the interceptor retries **once** with a fresh Clerk token before reject
   `utils/listingFormat.ts` rather than formatting inline.
 - `attributes` (admin-defined, controlled vocabulary) drive browse facets.
   `customFields` (vendor-invented free text) are display-only and never filterable.
-- The listing page (`features/listing/`, route `/listing/:slug`) shows payment and escrow
-  wording although there is no checkout behind it. Terms say the opposite. Settle which is
-  true before this ships.
+- WorldStore holds no payment for anyone: buyers pay sellers directly. Escrow, held-payment
+  and buyer-protection wording was removed on 15 Dec 2026 (owner's direction), along with the
+  unused ledger, the escrow state machine and the `escrow`/`protection` rules; don't bring
+  them back. The order and dispute state machines in `ws/lib/machines` are unused too.
 - Browse keeps **all filter state in the URL** so a filtered result set survives sharing,
   bookmarking, and the back button. Attribute facets only appear once a *subcategory* is
   selected, since attributes are defined per category.

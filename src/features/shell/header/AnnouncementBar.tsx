@@ -20,7 +20,7 @@ export function AnnouncementBar() {
         </Link>
         <span className="flex-1" />
         <Link to="/help" className={`max-md:hidden ${LINK}`}>{t('Help & Contact')}</Link>
-        <Link to="/help/safety" className={`max-lg:hidden ${LINK}`}>{t('Buyer protection')}</Link>
+        <Link to="/help/safety" className={`max-lg:hidden ${LINK}`}>{t('Safety tips')}</Link>
         <div className="flex shrink-0 items-center">
           <LanguageControl trigger="icon" className="md:hidden" />
           <LanguageControl trigger="bar" className="max-md:hidden" />

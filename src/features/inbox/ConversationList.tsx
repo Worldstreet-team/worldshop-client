@@ -18,17 +18,18 @@ type Props = {
   role: Role;
   mode: 'offers' | 'inbox';
   openId?: string;
+  offerIds: ReadonlySet<string>;
   loading: boolean;
   failed: boolean;
   onRetry: () => void;
   hrefFor: (id: string) => string;
 };
 
-export function ConversationList({ conversations, role, mode, openId, loading, failed, onRetry, hrefFor }: Props) {
+export function ConversationList({ conversations, role, mode, openId, offerIds, loading, failed, onRetry, hrefFor }: Props) {
   const [query, setQuery] = useState('');
   const [now] = useState(Date.now);
   const q = query.trim().toLowerCase();
-  const inMode = mode === 'offers' ? conversations.filter((c) => /^Offer: /m.test(c.lastMessage?.body ?? '')) : conversations;
+  const inMode = mode === 'offers' ? conversations.filter((c) => offerIds.has(c.id)) : conversations;
   const rows = inMode.filter((c) => !q || [counterpart(c, role), c.listing?.name, c.lastMessage?.body].some((s) => s?.toLowerCase().includes(q)));
   const none = q
     ? 'No conversations match.'

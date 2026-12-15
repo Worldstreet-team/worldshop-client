@@ -15,7 +15,6 @@ import { FollowButton } from '@/features/stores/components/FollowButton';
 import { StoreContacts } from '@/features/stores/components/StoreContacts';
 import { rules } from '@ws/config/marketplace-rules';
 import type { Anchor } from '@ws/lib/areas';
-import { ESCROW } from '@ws/lib/copy/escrow';
 import type { ListingWithSeller, Review, ReviewDimensions, SellerProfile } from '@ws/lib/data/types';
 import { formatCount, plural } from '@ws/lib/format';
 
@@ -121,7 +120,6 @@ export function StoreScreen({ seller, initial, items, anchor, reviews, titles, d
           </dl>
           <StoreContacts storeName={seller.shop_name} phone={seller.phone} whatsapp={seller.whatsapp} website={seller.website} />
           {dimensions && <DetailedRatings dimensions={dimensions} count={reviews.length} />}
-          <p className="text-fg-muted">{ESCROW.strip}</p>
         </TabsContent>
       </Tabs>
     </div>

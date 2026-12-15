@@ -1,5 +1,5 @@
 "use client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { chatService, type ConversationSummary, type ConversationThread, type InboxSide } from "@/features/chat/api";
 import { toApiError } from "@/shared/lib/api";
 import { queryKeys } from "@/shared/lib/queryKeys";
@@ -31,6 +31,24 @@ export function useThread(id: string | undefined, enabled: boolean) {
     enabled: enabled && Boolean(id),
     refetchInterval: 15_000,
   });
+}
+
+export const isOffer = (body: string | null | undefined) => /^Offer: /m.test(body ?? "");
+
+export function useOfferIds(conversations: ConversationSummary[], enabled: boolean) {
+  const unknown = enabled ? conversations.filter((c) => !isOffer(c.lastMessage?.body)) : [];
+  const threads = useQueries({
+    queries: unknown.map((c) => ({
+      queryKey: KEYS.thread(c.id),
+      queryFn: () => chatService.get(c.id).then((r) => r.data),
+      staleTime: 60_000,
+    })),
+  });
+  const ids = new Set(conversations.filter((c) => isOffer(c.lastMessage?.body)).map((c) => c.id));
+  unknown.forEach((c, i) => {
+    if (threads[i]?.data?.messages.some((m) => isOffer(m.body))) ids.add(c.id);
+  });
+  return { ids, pending: threads.some((t) => t.isPending) };
 }
 
 export function toThread(c: ConversationThread): Thread {

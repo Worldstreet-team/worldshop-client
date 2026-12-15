@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PlusCircleIcon, BookmarkIcon, ChevronRightIcon, CommentIcon, ShopIcon, UserIcon } from '@worldstreet/icons';
+import { PlusCircleIcon, BookmarkIcon, ChevronRightIcon, CommentIcon, HandCoinsIcon, ShopIcon, UserIcon } from '@worldstreet/icons';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { storeService, type MyStore } from '@/features/stores/api';
 import { useSavedIds } from '@ws/features/saved/store';
@@ -32,6 +32,7 @@ export default function AccountPage() {
 
   const rows: Row[] = [
     { to: '/inbox', Icon: CommentIcon, title: 'Messages', detail: unread > 0 ? `${unread} unread` : 'Your conversations with sellers' },
+    { to: '/offers', Icon: HandCoinsIcon, title: 'Offers', detail: 'Offers you made and the replies to them' },
     { to: '/saved', Icon: BookmarkIcon, title: 'Saved listings', detail: saved > 0 ? `${saved} saved on this device` : 'Nothing saved yet' },
     { to: '/account/profile', Icon: UserIcon, title: 'Profile', detail: 'Your name, phone and details' },
     store
@@ -43,7 +44,7 @@ export default function AccountPage() {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-stack-lg">
       <header className="flex flex-col gap-stack-xs">
         <h1 className="type-heading-1">{user?.firstName ? `Welcome back, ${user.firstName}` : 'My account'}</h1>
-        <p className="text-fg-muted">Your messages, saved listings and profile in one place.</p>
+        <p className="text-fg-muted">Your messages, offers, saved listings and profile in one place.</p>
       </header>
       <ul className="flex flex-col gap-1">
         {rows.map(({ to, Icon, title, detail }) => (

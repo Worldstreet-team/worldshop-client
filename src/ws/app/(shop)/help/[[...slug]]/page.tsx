@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { EscrowHelp, HelpPlaceholder } from "@/features/help/HelpScreen";
+import { HelpPlaceholder } from "@/features/help/HelpScreen";
 
 const TOPICS: Record<string, string> = {
   "": "Help centre",
-  escrow: "How escrow protects you",
-  "buyer-protection": "Buyer protection",
   fees: "Selling fees",
   safety: "Staying safe when you meet",
   "prohibited-items": "Prohibited and restricted items",
@@ -14,9 +12,6 @@ const TOPICS: Record<string, string> = {
   contact: "Contact us",
   selling: "How selling works",
   verification: "Getting verified",
-  privacy: "Privacy",
-  terms: "Terms of use",
-  cookies: "Cookies",
 };
 
 async function topic(params: PageProps<"/help/[[...slug]]">["params"]) {
@@ -33,5 +28,5 @@ export default async function HelpPage({ params }: PageProps<"/help/[[...slug]]"
   const slug = resolved.slug?.join("/") ?? "";
   const title = TOPICS[slug];
   if (!title) notFound();
-  return slug === "escrow" ? <EscrowHelp /> : <HelpPlaceholder title={title} />;
+  return <HelpPlaceholder title={title} />;
 }

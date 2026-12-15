@@ -21,7 +21,7 @@ export function returnsCopy(days: number | null) {
   if (days === null) {
     return {
       title: t("No returns"),
-      lines: [t("The seller doesn't take returns for a change of mind."), t("If the item isn't as described, report it: that's covered whatever the return policy.")],
+      lines: [t("The seller doesn't take returns for a change of mind."), t("If the item isn't as described, raise it with the seller and report the listing to us.")],
     };
   }
   return {
@@ -34,25 +34,17 @@ export function returnsCopy(days: number | null) {
   };
 }
 
-export const PAYMENT_METHODS = [
-  { id: "card", label: t("Card"), detail: t("Verve, Mastercard, Visa") },
-  { id: "transfer", label: t("Bank transfer"), detail: t("To a one-time account number") },
-  { id: "ussd", label: t("USSD"), detail: t("From any phone, no data needed") },
-  { id: "wallet", label: t("WorldStore wallet"), detail: t("Your balance") },
-] as const;
-
 export function safetyTips(kind: Category["kind"]): readonly string[] {
-  const pay = t("Pay only the seller's payment request, through WorldStore. Never pay a deposit to hold an item or a viewing.");
   if (kind === "goods") {
     return [
-      pay,
+      t("WorldStore doesn't handle payment: you pay the seller directly. Never pay a deposit to hold an item."),
       t("For meet-ups, choose a busy public place in daylight, and bring someone if you can."),
-      t("Check the item before you confirm delivery: confirming pays the seller."),
+      t("Check the item before you pay: WorldStore can't refund or reverse a payment."),
       t("Keep the chat on WorldStore, so there's a record if something goes wrong."),
     ];
   }
   return [
-    t("There's no escrow here: don't pay anything until you've inspected in person."),
+    t("WorldStore doesn't handle payment: don't pay anything until you've inspected in person, and never pay a deposit to hold a viewing."),
     kind === "vehicle"
       ? t("Inspect in daylight with a mechanic, and check the papers match the vehicle (chassis number, customs, registration).")
       : t("View in person, meet the owner or their agent, and check the documents before you sign or pay."),
@@ -64,7 +56,7 @@ export function safetyTips(kind: Category["kind"]): readonly string[] {
 export const REPORT_REASONS = [
   { id: "prohibited", label: t("Prohibited or illegal item") },
   { id: "counterfeit", label: t("Fake or counterfeit") },
-  { id: "scam", label: t("Looks like a scam"), hint: t("Asks for payment outside WorldStore, a deposit, or personal details") },
+  { id: "scam", label: t("Looks like a scam"), hint: t("Asks for payment before you've seen the item, a deposit, or personal details") },
   { id: "misleading", label: t("Wrong price, photos or description") },
   { id: "wrong_category", label: t("Wrong category") },
   { id: "offensive", label: t("Offensive content") },

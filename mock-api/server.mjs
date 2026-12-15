@@ -285,7 +285,7 @@ POST('/listings/:idOrSlug/reviews', ({ idOrSlug }, _q, body) => {
     rating: body.rating ?? 5,
     title: body.title ?? null,
     comment: body.comment ?? '',
-    userName: `${db.profile.firstName} ${db.profile.lastName[0]}.`,
+    userName: db.profile.firstName ? `${db.profile.firstName} ${db.profile.lastName ? `${db.profile.lastName[0]}.` : ''}`.trim() : 'Buyer',
     userId: db.profile.userId,
     isVerified: true,
     vendorReply: null,
@@ -823,8 +823,8 @@ PATCH('/profile', (_p, _q, body) => {
   return ok(db.profile);
 });
 const currentUser = () => ({
-  id: db.profile.userId, email: db.profile.email,
-  firstName: db.profile.firstName, lastName: db.profile.lastName,
+  id: db.profile.userId, email: db.profile.email || 'owen@worldstreet.test',
+  firstName: db.profile.firstName || 'Owen', lastName: db.profile.lastName || 'Tester',
   phone: db.profile.phone, avatar: db.profile.avatar, role: 'ADMIN',
   isVerified: true, isVendor: true, vendorStatus: 'ACTIVE',
   storeName: db.profile.storeName, storeSlug: db.profile.storeSlug,

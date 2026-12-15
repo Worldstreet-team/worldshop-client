@@ -12,13 +12,14 @@ type Props = {
   listing: DealListing;
   role: Role;
   mode: 'offers' | 'inbox';
+  qty: number;
   pending: boolean;
   closed: boolean;
   busy: boolean;
   onOffer: (amountMinor: number, note: string) => void;
 };
 
-export function DealDetails({ listing, role, mode, pending, closed, busy, onOffer }: Props) {
+export function DealDetails({ listing, role, mode, qty, pending, closed, busy, onOffer }: Props) {
   const { seller } = listing;
   const offerable = role === 'buyer' && !closed && listing.status === 'live' && listing.price_minor > 0;
   const physical = !['vehicles', 'property'].includes(listing.category_id);
@@ -37,7 +38,7 @@ export function DealDetails({ listing, role, mode, pending, closed, busy, onOffe
         {seller && <Button asChild variant="secondary" size="sm"><Link to={`/seller/${seller.handle}`}>Visit shop</Link></Button>}
       </div>
       {pending && <p className="type-body-sm text-fg-muted">Your first message starts the conversation. The seller is notified straight away.</p>}
-      {mode === 'offers' && offerable && <OfferForm key={listing.id} price={listing.price_minor} busy={busy} onOffer={onOffer} />}
+      {mode === 'offers' && offerable && <OfferForm key={`${listing.id}:${qty}`} price={listing.price_minor * qty} qty={qty} busy={busy} onOffer={onOffer} />}
       {mode === 'inbox' && offerable && <Button asChild><Link to={`/offers?listing=${listing.id}`}>Make offer</Link></Button>}
       {physical && (
         <p className="flex gap-icon-gap type-caption text-fg-muted">

@@ -14,8 +14,11 @@ function withReturn(base: string, returnUrl?: string) {
   return url.toString();
 }
 
+export type SignInIdentity = Pick<User, 'firstName' | 'lastName' | 'email' | 'avatar'>;
+
 interface AuthState {
   user: User | null;
+  identity: SignInIdentity | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
@@ -23,7 +26,7 @@ interface AuthState {
 }
 
 interface AuthActions {
-  syncClerkUser: (force?: boolean) => Promise<void>;
+  syncClerkUser: (force?: boolean, identity?: SignInIdentity | null) => Promise<void>;
   clearUser: () => void;
   updateUser: (user: Partial<User>) => void;
   clearError: () => void;
@@ -34,6 +37,7 @@ interface AuthActions {
 
 const initialState: AuthState = {
   user: null,
+  identity: null,
   isAuthenticated: false,
   isLoading: false,
   error: null,
@@ -45,7 +49,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     (set, get) => ({
       ...initialState,
 
-      syncClerkUser: async (force = false) => {
+      syncClerkUser: async (force = false, identity) => {
+        if (identity) set({ identity });
         if (get().isLoading) return;
 
         const state = get();
@@ -60,14 +65,15 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           const { default: apiClient } = await import('@/shared/lib/api');
           const response = await apiClient.get('/profile');
           const profile = response.data?.data || response.data;
+          const fallback = get().identity;
 
           const user: User = {
             id: profile.id || profile.userId || '',
-            email: profile.email || '',
-            firstName: profile.firstName || '',
-            lastName: profile.lastName || '',
+            email: profile.email || fallback?.email || '',
+            firstName: profile.firstName || fallback?.firstName || '',
+            lastName: profile.lastName || fallback?.lastName || '',
             phone: profile.phone || undefined,
-            avatar: profile.avatar || undefined,
+            avatar: profile.avatar || fallback?.avatar || undefined,
             role: profile.role || 'CUSTOMER',
             isVerified: true,
             isVendor: profile.isVendor || false,
