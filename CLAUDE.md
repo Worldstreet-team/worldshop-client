@@ -49,11 +49,21 @@ the client is wrong when every page shows empty state; check the API before debu
   and the same for `/malls`).
 - `mock-api/data.mjs` — seed data. Shapes are copied from the client's own types, so
   anything a page destructures exists.
-- There is no auth: every request is answered as the seeded user, who owns a store
-  (`lagos-tech-hub`) and a mall (`computer-village-arcade`). Clerk still gates `/account`,
-  `/vendor` and `/mall` in the client, so those need a real Clerk sign-in. The seeded
-  profile has no name, email or phone: the client fills name, email and photo from the Clerk
-  sign-in when the API profile leaves them empty (`syncClerkUser`), so you see your own.
+- There is no real auth, but the mock knows who is asking: it reads the account id from the
+  Clerk token the client sends (unverified; `uidOf` in `server.mjs`). Profile, chats and
+  unread counts are kept per account, and nothing is seeded, so a new account starts with an
+  empty inbox and no notifications. Every account still owns the same store
+  (`lagos-tech-hub`) and mall (`computer-village-arcade`): a chat about a Lagos Tech Hub
+  listing shows under Buying for the account that started it and under Selling for every
+  other account. Clerk still gates `/account`, `/vendor` and `/mall` in the client, so those
+  need a real Clerk sign-in. The profile has no name, email or phone: the client fills name,
+  email and photo from the Clerk sign-in when the API profile leaves them empty
+  (`syncClerkUser`), so you see your own. A request with no token (curl) is the `guest`
+  account.
+- In the browser, saved listings, saved searches, notifications, price and search alerts and
+  unsent message drafts are kept per account (`ws/lib/account-store.ts`:
+  `ws:saved:<clerk user id>` and so on). Recent, hidden and compare lists stay per device. The
+  first account to sign in on a device takes over what was stored there signed out.
 - The admin console is the exception: it starts signed out and `/admin/login` accepts any
   email and password. The session is one in-memory flag, not a cookie.
 - Listing management is registered once per base path (`registerListingRoutes`), for

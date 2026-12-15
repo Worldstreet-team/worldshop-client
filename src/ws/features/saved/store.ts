@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from "react";
 import { rules } from "@ws/config/marketplace-rules";
-import { createLocalStore } from "@ws/lib/local-store";
+import { createAccountStore } from "@ws/lib/account-store";
 
 export type SavedEntry = { id: string; price_minor?: number; at?: string };
 
-const saved = createLocalStore<readonly SavedEntry[]>("ws:saved", [], (raw) =>
+const saved = createAccountStore<readonly SavedEntry[]>("ws:saved", [], (raw) =>
   Array.isArray(raw)
     ? raw.flatMap((x): SavedEntry[] =>
         typeof x === "string" ? [{ id: x }] : typeof x === "object" && x !== null && typeof x.id === "string" ? [{ id: x.id, price_minor: typeof x.price_minor === "number" ? x.price_minor : undefined, at: typeof x.at === "string" ? x.at : undefined }] : [],

@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from "react";
 import { rules } from "@ws/config/marketplace-rules";
-import { createLocalStore } from "@ws/lib/local-store";
+import { createAccountStore } from "@ws/lib/account-store";
 
 export type SavedSearch = { href: string; label: string; at: string };
 
-const store = createLocalStore<readonly SavedSearch[]>("ws:saved-searches", [], (raw) =>
+const store = createAccountStore<readonly SavedSearch[]>("ws:saved-searches", [], (raw) =>
   Array.isArray(raw)
     ? raw.filter((s): s is SavedSearch => typeof s === "object" && s !== null && typeof s.href === "string" && s.href.startsWith("/search") && typeof s.label === "string")
     : [],
