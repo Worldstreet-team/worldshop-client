@@ -11,7 +11,6 @@ type FooterLink = { label: string; href: string };
 type Column = { title: string; links: FooterLink[] };
 
 const CATEGORIES_SHOWN = 6;
-
 const columns = (categories: readonly NavCategory[]): Column[] => [
   {
     title: t('About WorldStore'),
@@ -65,17 +64,15 @@ const columns = (categories: readonly NavCategory[]): Column[] => [
     links: [
       { label: t('Help centre'), href: '/help' },
       { label: t('Safety tips'), href: '/help/safety' },
-      { label: t('Buyer protection'), href: '/help/buyer-protection' },
-      { label: t('How escrow works'), href: '/help/escrow' },
       { label: t('Contact us'), href: '/help/contact' },
     ],
   },
 ];
 
 const LEGAL: FooterLink[] = [
-  { label: t('Privacy Policy'), href: '/help/privacy' },
-  { label: t('Terms and Conditions'), href: '/help/terms' },
-  { label: t('Cookies'), href: '/help/cookies' },
+  { label: t('Privacy Policy'), href: '/privacy' },
+  { label: t('Terms and Conditions'), href: '/terms' },
+  { label: t('Cookies'), href: '/cookies' },
 ];
 
 const LINK = 'type-body-sm text-fg-secondary transition-colors duration-fast hover:text-fg hover:underline motion-reduce:transition-none';
@@ -89,7 +86,7 @@ function Links({ links }: { links: FooterLink[] }) {
 }
 
 const ASSURANCES = [
-  { icon: ShieldCheckIcon, title: t('Safety and buyer protection'), text: t('How to deal safely, and what is covered.'), href: '/help/buyer-protection' },
+  { icon: ShieldCheckIcon, title: t('Help & safety'), text: t('Guides for buying safely'), href: '/help/safety' },
   { icon: HeadsetIcon, title: t('Contact us'), text: t('Questions about a listing or a seller? We can help.'), href: '/help/contact' },
   { icon: StoreIcon, title: t('Sell on WorldStore'), text: t('List a product or service and reach buyers worldwide.'), href: '/sell/new' },
 ];

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CommentIcon, EyeIcon, InfoIcon, ShieldIcon } from '@worldstreet/icons';
+import { CommentIcon, EyeIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { Alert } from '@/components/app/alert';
 import { Badge } from '@/components/ui/badge';
@@ -9,7 +9,6 @@ import { Rating } from '@/components/ui/rating';
 import { rules } from '@ws/config/marketplace-rules';
 import { conditionLabel } from '@ws/lib/condition';
 import type { Availability } from '@ws/lib/availability';
-import { ESCROW, escrowLine } from '@ws/lib/copy/escrow';
 import { UNAVAILABLE } from '@ws/lib/copy/listing';
 import type { ListingWithSeller } from '@ws/lib/data/types';
 import { cardFacts } from '@ws/lib/facts';
@@ -82,16 +81,7 @@ export function BuyColumn({ listing, state, now, similarHref, messageHref, moreF
       </div>
 
       {state === 'available' ? (
-        <>
-          <Actions listing={listing} />
-          <p className="flex items-start gap-icon-gap type-body-sm">
-            {goods ? <ShieldIcon aria-hidden className="mt-0.5 size-icon-sm shrink-0 text-fg-muted" /> : <InfoIcon aria-hidden className="mt-0.5 size-icon-sm shrink-0 text-fg-muted" />}
-            <span>
-              {goods ? ESCROW.strip : escrowLine(listing.category)}{' '}
-              {goods && <Link to={ESCROW.learnMoreHref} className="text-brand-text hover:underline">{t('How escrow works')}</Link>}
-            </span>
-          </p>
-        </>
+        <Actions listing={listing} />
       ) : (
         <Unavailable listing={listing} state={state} similarHref={similarHref} messageHref={messageHref} />
       )}

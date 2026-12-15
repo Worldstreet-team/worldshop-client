@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth, useUser } from '@clerk/clerk-react';
 import AppRouter from '@/app/router';
 import ClerkTokenProvider from '@/app/providers/ClerkTokenProvider';
 import QueryProvider from '@/app/providers/QueryProvider';
@@ -13,18 +13,24 @@ const CONSOLE_PATHS = ['/admin', '/auth', '/mall', '/vendor', '/login', '/regist
 
 function App() {
   const { isLoaded, isSignedIn, userId } = useAuth();
+  const { user: clerkUser } = useUser();
   const { syncClerkUser, clearUser } = useAuthStore();
 
    useEffect(() => {
     if (!isLoaded) return;
 
     if (isSignedIn && userId) {
-           syncClerkUser();
+      syncClerkUser(false, clerkUser ? {
+        firstName: clerkUser.firstName ?? '',
+        lastName: clerkUser.lastName ?? '',
+        email: clerkUser.primaryEmailAddress?.emailAddress ?? '',
+        avatar: clerkUser.hasImage ? clerkUser.imageUrl : undefined,
+      } : null);
     } else {
       clearUser();
     }
           // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoaded, isSignedIn, userId]);
+  }, [isLoaded, isSignedIn, userId, clerkUser?.id]);
 
    if (!isLoaded) {
     const { pathname } = window.location;

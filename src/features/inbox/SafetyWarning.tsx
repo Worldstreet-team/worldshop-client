@@ -6,7 +6,7 @@ export function SafetyWarning({ checked, onChange }: { checked: boolean; onChang
   const id = useId();
   return (
     <div role="status" className="flex flex-col gap-stack-xs rounded-control bg-warning-bg-subtle p-card-sm type-body-sm text-warning-text">
-      <p>This message may move your conversation or payment outside WorldStore.</p>
+      <p>This message may move your conversation outside WorldStore.</p>
       <div className="flex items-center gap-stack-xs">
         <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} />
         <Label htmlFor={id}>I understand; send this message anyway</Label>

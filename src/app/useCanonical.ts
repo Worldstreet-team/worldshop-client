@@ -10,11 +10,11 @@ const DESCRIPTIONS: Record<string, string> = {
   categories: 'Every WorldStore department in one place: electronics, fashion, home, food and more.',
   stores: 'Browse seller stores on WorldStore, see their ratings and chat with them directly.',
   malls: 'Visit WorldStore malls: groups of stores under one roof, with their products in one place.',
-  help: 'Help with buying and selling on WorldStore: escrow, offers, safety and your account.',
-  terms: 'The terms for buying and selling on WorldStore.',
+  help: 'Help with buying and selling on WorldStore: offers, safety and your account.',
+  terms: 'The terms for buying and selling on WorldStore, a marketplace where buyers and sellers deal directly.',
   privacy: 'How WorldStore collects, uses and protects your personal data.',
-  'safety-tips': 'How to buy and sell safely on WorldStore: meeting sellers, checking items and paying through escrow.',
-  cookies: 'The cookies WorldStore uses and how to manage them.',
+  'safety-tips': 'How to buy and sell safely on WorldStore: meeting sellers, checking items and paying the seller directly.',
+  cookies: 'The cookies and browser storage WorldStore uses, what each is for, and how to manage them.',
 };
 
 function setMeta(selector: string, content: string) {

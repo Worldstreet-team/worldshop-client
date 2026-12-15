@@ -9,7 +9,7 @@ import { formatCurrency, kobo } from '@ws/lib/money';
 import { inputMinor, unsafeMessage } from '@ws/features/negotiation/model';
 import { SafetyWarning } from './SafetyWarning';
 
-export function OfferForm({ price, busy, onOffer }: { price: number; busy: boolean; onOffer: (amountMinor: number, note: string) => void }) {
+export function OfferForm({ price, qty, busy, onOffer }: { price: number; qty: number; busy: boolean; onOffer: (amountMinor: number, note: string) => void }) {
   const id = useId();
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
@@ -25,7 +25,7 @@ export function OfferForm({ price, busy, onOffer }: { price: number; busy: boole
   return (
     <form onSubmit={submit} className="flex flex-col gap-stack-sm">
       <h2 className="type-heading-4">Make an offer</h2>
-      <p className="type-body-sm text-fg-muted">Asking {formatCurrency(kobo(price))}.</p>
+      <p className="type-body-sm text-fg-muted">Asking {formatCurrency(kobo(price))}{qty > 1 ? ` for ${qty}` : ''}.</p>
       <Field label="Your offer (NGN)" htmlFor={`${id}-amount`}>
         <Input
           id={`${id}-amount`}

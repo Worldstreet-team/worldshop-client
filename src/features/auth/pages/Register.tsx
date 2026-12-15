@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
-import { useAuthStore } from '@/features/auth/store/authStore';
+import { useAuthRedirect } from '@/features/auth/hooks/useAuthRedirect';
 import { FormSkeleton } from '@/components/app/page-skeleton';
 
 export default function RegisterPage() {
   const { isLoaded, isSignedIn } = useAuth();
-  const { redirectToRegister } = useAuthStore();
+  const { toSignUp } = useAuthRedirect();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -19,11 +19,11 @@ export default function RegisterPage() {
     if (!isLoaded) return;
 
     if (isSignedIn) {
-      navigate('/', { replace: true });
+      navigate(returnUrlParam || '/', { replace: true });
     } else {
-      redirectToRegister(returnUrl);
+      toSignUp(returnUrl);
     }
-  }, [isLoaded, isSignedIn, redirectToRegister, returnUrl, navigate]);
+  }, [isLoaded, isSignedIn, toSignUp, returnUrl, navigate, returnUrlParam]);
 
   return <FormSkeleton label="Redirecting to sign up" />;
 }

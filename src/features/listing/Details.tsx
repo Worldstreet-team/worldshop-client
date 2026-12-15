@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CopyIcon, InfoIcon, MapPinIcon, ShieldIcon, BadgeCheckIcon } from '@worldstreet/icons';
+import { CopyIcon, InfoIcon, MapPinIcon } from '@worldstreet/icons';
 import { Link } from 'react-router-dom';
 import { Dialog } from '@/components/app/dialog';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -9,8 +9,7 @@ import { rules } from '@ws/config/marketplace-rules';
 import { setLocation } from '@ws/features/location/actions';
 import type { Anchor } from '@ws/lib/areas';
 import { CONDITION_LABELS } from '@ws/lib/condition';
-import { ESCROW, escrowLine } from '@ws/lib/copy/escrow';
-import { CONDITION_DEFINITIONS, DELIVERY_METHOD_LABELS, PAYMENT_METHODS, returnsCopy, safetyTips } from '@ws/lib/copy/listing';
+import { CONDITION_DEFINITIONS, DELIVERY_METHOD_LABELS, returnsCopy, safetyTips } from '@ws/lib/copy/listing';
 import type { Condition, DeliveryOption, ListingRevision, ListingWithSeller } from '@ws/lib/data/types';
 import { arrivalRange, formatDateRange } from '@ws/lib/delivery';
 import { timeAgo } from '@ws/lib/format';
@@ -43,9 +42,6 @@ export function ListingSections({ listing, anchor, total, now, returnTo }: Props
         <About listing={listing} now={now} />
       </Part>
       <Terms listing={listing} anchor={anchor} total={total} now={now} returnTo={returnTo} />
-      <Part value="protection" title={ESCROW.protectionTitle}>
-        <Protection listing={listing} />
-      </Part>
       <Part id="safety" value="safety" title={t('Stay safe')}>
         <SafetyTips listing={listing} />
       </Part>
@@ -101,40 +97,7 @@ function Terms({ listing, anchor, total, now, returnTo }: Props) {
               </ul>
           </Part>
         )}
-        {goods && (
-          <Part value="payments" title={t('Payments')}>
-              <ul className="flex flex-col gap-stack-xs">
-                {PAYMENT_METHODS.map((m) => (
-                  <li key={m.id}><strong className="text-fg">{m.label}</strong> {m.detail}</li>
-                ))}
-              </ul>
-          </Part>
-        )}
       {changing && <LocationDialog anchor={anchor} returnTo={returnTo} action={setLocation} onClose={() => setChanging(false)} />}
-    </>
-  );
-}
-
-function Protection({ listing }: { listing: ListingWithSeller }) {
-  const goods = listing.category.kind === 'goods';
-  const rows = [
-    { icon: <ShieldIcon />, text: <>{escrowLine(listing.category)}{goods && <> {ESCROW.afterRelease}</>}</> },
-    ...(listing.seller.verified ? [{ icon: <BadgeCheckIcon />, text: <>{t('{name} has verified their ID with WorldStore.', { name: listing.seller.shop_name })}</> }] : []),
-    { icon: <InfoIcon />, text: <>{ESCROW.offPlatform}</> },
-  ];
-  return (
-    <>
-      <ul className="flex flex-col gap-stack-sm type-body-sm">
-        {rows.map((row, i) => (
-          <li key={i} className="flex items-start gap-icon-gap">
-            <span aria-hidden className="mt-0.5 shrink-0 text-fg-muted [&_svg]:size-icon-sm">{row.icon}</span>
-            <span>{row.text}</span>
-          </li>
-        ))}
-      </ul>
-      <div className="flex flex-wrap items-center gap-stack-md">
-        <Button asChild variant="link" size="sm"><Link to={ESCROW.learnMoreHref}>{t('How escrow works')}</Link></Button>
-      </div>
     </>
   );
 }

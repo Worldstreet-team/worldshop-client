@@ -11,7 +11,7 @@ import { replyTime } from '@/features/marketplace/replyTime';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { requireAuth, signIn, useSession } from '@ws/features/auth/session';
 import type { DealListing } from '@ws/features/negotiation/data';
-import { errorText, listingFromConversation, toThread, useConversations, useMarkRead, useSend, useThread } from '@ws/features/negotiation/live';
+import { errorText, listingFromConversation, toThread, useConversations, useMarkRead, useOfferIds, useSend, useThread } from '@ws/features/negotiation/live';
 import type { Role } from '@ws/features/negotiation/model';
 import { formatCurrency, kobo } from '@ws/lib/money';
 import { ConversationList } from './ConversationList';
@@ -37,6 +37,7 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
 
   const list = useConversations(role, signedIn);
   const conversations = list.data ?? [];
+  const offers = useOfferIds(conversations, signedIn && mode === 'offers');
   const existing = listingId && role === 'buyer' ? conversations.find((c) => c.listing?.id === listingId) : undefined;
   const openId = chosen ?? existing?.id;
   const existingDetail = useThread(chosen ? undefined : existing?.id, signedIn);
@@ -64,6 +65,8 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
 
   const key = summary?.listing?.id ?? listingId;
   const listing = listings.find((l) => l.id === key) ?? (summary ? listingFromConversation(summary) : undefined);
+  const askedQty = Number(params.get('qty'));
+  const qty = listing && Number.isInteger(askedQty) && askedQty > 1 ? Math.min(askedQty, Math.max(listing.qty, 1)) : 1;
 
   const send = useSend((conversationId) => navigate(hrefFor(conversationId), { replace: true }));
   const [error, setError] = useState('');
@@ -80,13 +83,13 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
   const [detailsOpen, setDetailsOpen] = useState(() => mode === 'offers' && !!listingId && !window.matchMedia(SIDE_PANEL).matches);
 
   const offer = (amountMinor: number, note: string) => {
-    const ask = listing?.price_minor ?? 0;
+    const ask = (listing?.price_minor ?? 0) * qty;
     if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 || (ask > 0 && amountMinor > ask)) {
       setError(ask > 0 ? `Offer up to the asking price of ${formatCurrency(kobo(ask))}.` : 'Enter an amount to offer.');
       setDetailsOpen(false);
       return;
     }
-    deliver([`Offer: ${formatCurrency(kobo(amountMinor))}.`, note].filter(Boolean).join('\n'), () => setDetailsOpen(false));
+    deliver([`Offer: ${formatCurrency(kobo(amountMinor))}${qty > 1 ? ` for ${qty}` : ''}.`, note].filter(Boolean).join('\n'), () => setDetailsOpen(false));
   };
 
   if (loaded && !signedIn) {
@@ -100,7 +103,7 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
   const active = !!listing || !!openId;
   const closed = detail.data?.status === 'BLOCKED';
   const details = listing && (
-    <DealDetails listing={listing} role={role} mode={mode} pending={!!listingId && !openId} closed={closed} busy={send.isPending} onOffer={offer} />
+    <DealDetails listing={listing} role={role} mode={mode} qty={qty} pending={!!listingId && !openId} closed={closed} busy={send.isPending} onOffer={offer} />
   );
 
   return (
@@ -122,7 +125,8 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
             role={role}
             mode={mode}
             openId={openId}
-            loading={!loaded || (signedIn && list.isPending)}
+            offerIds={offers.ids}
+            loading={!loaded || (signedIn && (list.isPending || offers.pending))}
             failed={list.isError}
             onRetry={() => void list.refetch()}
             hrefFor={hrefFor}
