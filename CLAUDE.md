@@ -241,6 +241,41 @@ missing shows in English. Changing either preference reloads the page.
   visitor starts without waiting. A first visit waits at most 1.5 s, then shows naira for that
   visit. `index.html` carries a static skeleton inside `#root` for the time before React draws.
 
+## Behaviour standard
+
+The shop follows the behaviour of worldstreetgold.com (checked 15 Dec 2026), on WorldStreet's
+own motion tokens (the main site's curve and the `ease-standard` token are the same curve).
+Design and layout are not part of this.
+
+- **Links never reload the app.** `app/inAppLinks.ts` sends every plain same-origin
+  `<a href>` through the router (the patterns in `components/patterns` use plain anchors).
+  It skips new-tab, download, file and same-page hash links. Before this, a listing card
+  click reloaded the whole SPA.
+- **Pages are warm.** `warmShopPages()` (`ws/app/routes.tsx`) loads the buyer page chunks
+  when the browser is idle, so a first visit to a page does not flash a skeleton for code.
+  It is skipped under Save-Data. Seller pages are not warmed.
+- **Back returns you to your place.** `ws/app/ScrollMemory.tsx` retries the scroll position
+  on back/forward until the page is tall enough (React Router's own restore runs once,
+  before lazy content has its height). It gives up after 3 s or on any input.
+- **Every control eases.** `theme/worldstore-motion.css` gives links, buttons and roles a
+  `duration-fast` / `ease-standard` transition by default, with no tap flash or tap delay.
+  A component's own `transition-*` classes still win.
+- **Sheets, dialogs and accordions** use the token timings (`index.css` used to override
+  them with stock shadcn curves): in on `ease-standard`, out faster on `ease-exit`.
+- **Scroll panels contain their scroll** (`overscroll-contain`): inbox, filters, popovers,
+  dialogs. Add it to any new `overflow-y-auto` panel.
+- **Inertia scrolling.** `ws/app/SmoothScroll.tsx` runs Lenis 1.3.18 (the main site's
+  version, on its defaults) for the mouse wheel on every page under the shop layout; touch
+  scrolling stays native. It is off under reduced motion, stops while a modal locks the
+  page (`data-scroll-locked`), and drops its inertia on every route change so it cannot
+  fight scroll restoration. `allowNestedScroll` leaves panels to scroll natively, and it
+  honours `overscroll-contain`, so keep that class on panels. In-page anchors are left to
+  the browser: they jump, and land under the header through `scroll-mt-(--shop-header-h)`.
+- Not copied from the main site, on purpose: the header that hides on scroll (ours compacts
+  instead) and the landing page's intro loader. Page fades
+  through view transitions were tried and removed: an interrupted or hidden-tab transition
+  logs an uncaught error, and with links in-app there is no page load left to fade.
+
 ## Conventions
 
 - App code has no comments (cleared 14 Dec 2026 on request): write code that reads without

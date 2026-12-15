@@ -34,7 +34,7 @@ export function Notifications({ className }: { className?: string }) {
         </Popover.Trigger>
       </HeaderTip>
       <Popover.Portal>
-        <Popover.Content align="end" sideOffset={8} collisionPadding={8} aria-label={t('Notifications')} className="z-popover flex max-h-[min(32rem,70dvh)] w-80 flex-col gap-stack-sm overflow-y-auto rounded-panel bg-popover p-card-sm text-fg shadow-overlay">
+        <Popover.Content align="end" sideOffset={8} collisionPadding={8} aria-label={t('Notifications')} className="z-popover flex max-h-[min(32rem,70dvh)] w-80 flex-col gap-stack-sm overflow-y-auto overscroll-contain rounded-panel bg-popover p-card-sm text-fg shadow-overlay">
           <div className="flex items-center justify-between gap-stack-md">
             <h2 className="type-heading-4">{t('Notifications')}</h2>
             {shownUnread > 0 && (

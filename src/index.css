@@ -2,6 +2,7 @@
 @import "../worldstreet/styles/index.css";
 @import "./theme/worldstore-header.css";
 @import "./theme/worldstore-icons.css";
+@import "./theme/worldstore-motion.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -9,16 +10,16 @@
 @source not "../worldstreet";
 
 @theme inline {
-  --animate-fade-in: fade-in 200ms ease-out;
-  --animate-fade-out: fade-out 150ms ease-in;
-  --animate-sheet-in-left: sheet-in-left 300ms cubic-bezier(0.32, 0.72, 0, 1);
-  --animate-sheet-out-left: sheet-out-left 200ms ease-in;
-  --animate-sheet-in-right: sheet-in-right 300ms cubic-bezier(0.32, 0.72, 0, 1);
-  --animate-sheet-out-right: sheet-out-right 200ms ease-in;
-  --animate-sheet-in-top: sheet-in-top 300ms cubic-bezier(0.32, 0.72, 0, 1);
-  --animate-sheet-out-top: sheet-out-top 200ms ease-in;
-  --animate-sheet-in-bottom: sheet-in-bottom 300ms cubic-bezier(0.32, 0.72, 0, 1);
-  --animate-sheet-out-bottom: sheet-out-bottom 200ms ease-in;
+  --animate-fade-in: fade-in var(--ws-duration-standard) var(--ws-ease-standard);
+  --animate-fade-out: fade-out var(--ws-duration-fast) var(--ws-ease-exit);
+  --animate-sheet-in-left: sheet-in-left var(--ws-duration-slow) var(--ws-ease-standard);
+  --animate-sheet-out-left: sheet-out-left var(--ws-duration-fast) var(--ws-ease-exit);
+  --animate-sheet-in-right: sheet-in-right var(--ws-duration-slow) var(--ws-ease-standard);
+  --animate-sheet-out-right: sheet-out-right var(--ws-duration-fast) var(--ws-ease-exit);
+  --animate-sheet-in-top: sheet-in-top var(--ws-duration-slow) var(--ws-ease-standard);
+  --animate-sheet-out-top: sheet-out-top var(--ws-duration-fast) var(--ws-ease-exit);
+  --animate-sheet-in-bottom: sheet-in-bottom var(--ws-duration-slow) var(--ws-ease-standard);
+  --animate-sheet-out-bottom: sheet-out-bottom var(--ws-duration-fast) var(--ws-ease-exit);
   @keyframes sheet-in-left {
   from {
     transform: translateX(-100%);
@@ -69,9 +70,8 @@
     opacity: 0;
     }
   }
-  --animate-accordion-down: accordion-down 200ms ease-out;
-  --animate-accordion-up: accordion-up 200ms ease-out
-;
+  --animate-accordion-down: accordion-down var(--ws-duration-standard) var(--ws-ease-standard);
+  --animate-accordion-up: accordion-up var(--ws-duration-fast) var(--ws-ease-exit);
   @keyframes accordion-down {
   from {
     height: 0;}

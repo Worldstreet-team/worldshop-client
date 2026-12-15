@@ -92,7 +92,7 @@ export default function AdminLayout() {
       </aside>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" aria-describedby={undefined} className="gap-stack-sm overflow-y-auto pb-3">
+        <SheetContent side="left" aria-describedby={undefined} className="gap-stack-sm overflow-y-auto overscroll-contain pb-3">
           <SheetHeader>
             <SheetTitle>Admin</SheetTitle>
           </SheetHeader>
