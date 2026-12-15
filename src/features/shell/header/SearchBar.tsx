@@ -222,7 +222,7 @@ function SearchCombobox({ defaultValue, radius, trending, suggestions }: Props &
             sideOffset={8}
             onOpenAutoFocus={(e) => e.preventDefault()}
             onMouseDown={(e) => e.preventDefault()}
-            className="z-popover max-h-[var(--radix-popover-content-available-height)] w-[var(--radix-popover-trigger-width)] overflow-y-auto rounded-panel bg-popover p-stack-xs text-fg shadow-overlay max-md:h-dvh max-md:w-screen max-md:rounded-none"
+            className="z-popover max-h-[var(--radix-popover-content-available-height)] w-[var(--radix-popover-trigger-width)] overflow-y-auto overscroll-contain rounded-panel bg-popover p-stack-xs text-fg shadow-overlay max-md:h-dvh max-md:w-screen max-md:rounded-none"
           >
             <SearchSuggestions
               listId={listId}

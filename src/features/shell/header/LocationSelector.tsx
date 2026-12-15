@@ -179,7 +179,7 @@ export function LocationSelector({ variant = 'bar', className }: { variant?: 'ba
             autoComplete="off"
           />
 
-          <div ref={listRef} role="radiogroup" aria-labelledby={headingId} className="-mx-stack-xs flex min-h-0 flex-col gap-stack-xs overflow-y-auto px-stack-xs">
+          <div ref={listRef} role="radiogroup" aria-labelledby={headingId} className="-mx-stack-xs flex min-h-0 flex-col gap-stack-xs overflow-y-auto overscroll-contain px-stack-xs">
             {cities.map(({ city, areas }) => (
               <div key={city} role="group" aria-label={city} className="flex flex-col">
                 <p aria-hidden className="flex items-center gap-icon-gap px-stack-sm py-1 type-overline text-fg-muted">

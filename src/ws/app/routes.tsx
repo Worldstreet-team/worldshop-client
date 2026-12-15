@@ -9,15 +9,37 @@ import VendorLayout from "@ws/app/(seller)/vendor/layout";
 import { SellerGate } from "@ws/features/sell/SellerGate";
 import { HomeLoading } from "@/features/home/skeletons";
 
-const HomePage = lazy(() => import("@/features/home/HomePage"));
+const loadHome = () => import("@/features/home/HomePage");
+const HomePage = lazy(loadHome);
 
 type Options = Parameters<typeof asPage>[1];
 
-function page(load: () => Promise<PageModule>, options: Options): ReactNode {
-  const Lazy = lazy(async () => ({ default: asPage(await load(), options) as ComponentType }));
+const warmers: Array<() => Promise<unknown>> = [loadHome];
+
+export function warmShopPages() {
+  warmers.splice(0).forEach((warm) => void warm().catch(() => {}));
+}
+
+function page(load: () => Promise<PageModule>, options: Options, warm = true): ReactNode {
+  let ready: ComponentType | null = null;
+  let pending: Promise<{ default: ComponentType }> | null = null;
+  const get = () =>
+    (pending ??= load().then(
+      (mod) => ({ default: (ready = asPage(mod, options) as ComponentType) }),
+      (err) => {
+        pending = null;
+        throw err;
+      },
+    ));
+  const Lazy = lazy(get);
+  if (warm) warmers.push(get);
+  function Page() {
+    const Ready = ready;
+    return Ready ? <Ready /> : <Lazy />;
+  }
   return (
     <Suspense fallback={options.loading ?? null}>
-      <Lazy />
+      <Page />
     </Suspense>
   );
 }
@@ -66,11 +88,11 @@ export function WsVendorLayout() {
   );
 }
 
-export const wsSellRoute: RouteObject = { path: "sell/:id", element: page(() => import("@ws/app/(seller)/sell/[id]/page"), { id: "sell", notFound: <NotFoundContent /> }) };
+export const wsSellRoute: RouteObject = { path: "sell/:id", element: page(() => import("@ws/app/(seller)/sell/[id]/page"), { id: "sell", notFound: <NotFoundContent /> }, false) };
 
 export const wsVendorRoutes: RouteObject[] = [
-  { index: true, element: page(() => import("@ws/app/(seller)/vendor/page"), { id: "vendor", notFound: <NotFoundContent /> }) },
-  { path: "listings", element: page(() => import("@ws/app/(seller)/vendor/listings/page"), { id: "vendor-listings", notFound: <NotFoundContent /> }) },
+  { index: true, element: page(() => import("@ws/app/(seller)/vendor/page"), { id: "vendor", notFound: <NotFoundContent /> }, false) },
+  { path: "listings", element: page(() => import("@ws/app/(seller)/vendor/listings/page"), { id: "vendor-listings", notFound: <NotFoundContent /> }, false) },
 ];
 
 export const wsNotFoundRoute: RouteObject = { path: "*", element: <NotFound /> };

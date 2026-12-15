@@ -161,14 +161,14 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
                       <InfoIcon />{mode === 'offers' && role === 'buyer' ? 'Make offer' : 'Details'}
                     </Button>
                   </SheetTrigger>
-                  <SheetContent aria-describedby={undefined} className="overflow-y-auto">
+                  <SheetContent aria-describedby={undefined} className="overflow-y-auto overscroll-contain">
                     <SheetHeader><SheetTitle>Deal details</SheetTitle></SheetHeader>
                     <div className="px-card-sm pb-card-sm">{details}</div>
                   </SheetContent>
                 </Sheet>
               }
             />
-            <aside aria-label="Deal details" className="hidden min-h-0 overflow-y-auto xl:block">{details}</aside>
+            <aside aria-label="Deal details" className="hidden min-h-0 overflow-y-auto overscroll-contain xl:block">{details}</aside>
           </>
         ) : (
           <section aria-label="No conversation selected" className={cn('flex flex-col items-center justify-center md:col-span-1 xl:col-span-2', !active && 'max-md:hidden')}>

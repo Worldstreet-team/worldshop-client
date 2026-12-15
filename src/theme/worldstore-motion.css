@@ -1,0 +1,9 @@
+@layer base {
+  :where(a, button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="switch"], [role="checkbox"], [role="radio"]) {
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, scale;
+    transition-duration: var(--ws-duration-fast);
+    transition-timing-function: var(--ws-ease-standard);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}

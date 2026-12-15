@@ -4,6 +4,7 @@ import WsRootLayout from '@ws/app/RootLayout';
 import WsShopLayout from '@ws/app/ShopLayout';
 import { WsSellerLayout, WsVendorLayout, wsNotFoundRoute, wsSellRoute, wsShopRoutes, wsVendorRoutes } from '@ws/app/routes';
 import { BrowseRedirect, CategoryRedirect, ListingRedirect, SellerRedirect } from '@ws/app/redirects';
+import { bridgeInAppLinks } from '@/app/inAppLinks';
 import AdminLayout from '@/app/layouts/AdminLayout';
 import AuthLayout from '@/app/layouts/AuthLayout';
 import MallLayout from '@/app/layouts/MallLayout';
@@ -268,6 +269,8 @@ const router = createBrowserRouter([
     ],
   },
 ]);
+
+bridgeInAppLinks((to) => void router.navigate(to));
 
 export default function AppRouter() {
   return <RouterProvider router={router} />;

@@ -13,6 +13,9 @@ import { ShopFooter } from "@/features/shell/ShopFooter";
 import { ShopDock } from "@/features/shell/ShopDock";
 import { Header } from "@/features/shell/header/Header";
 import { SkipLinks } from "@/features/shell/SkipLinks";
+import { warmShopPages } from "@ws/app/routes";
+import { ScrollMemory } from "@ws/app/ScrollMemory";
+import { SmoothScroll } from "@ws/app/SmoothScroll";
 import { navCategories } from "@ws/features/shell/categories";
 import { repos } from "@ws/lib/data";
 
@@ -25,8 +28,22 @@ function RuntimeBridge() {
   return null;
 }
 
+function useWarmPages() {
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warmShopPages, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(warmShopPages, 2000);
+    return () => window.clearTimeout(id);
+  }, []);
+}
+
 export default function RootLayout() {
   useCanonical();
+  useWarmPages();
   const { data } = useQuery({
     queryKey: ["ws-shell"],
     queryFn: async () => {
@@ -41,6 +58,8 @@ export default function RootLayout() {
       <RuntimeBridge />
       <ClerkSession />
       <ScrollRestoration />
+      <ScrollMemory />
+      <SmoothScroll />
       <div className="wsn-dock-space flex min-h-svh flex-col">
         <SkipLinks />
         <Header categories={data?.nav ?? []} trending={data?.trending ?? []} />

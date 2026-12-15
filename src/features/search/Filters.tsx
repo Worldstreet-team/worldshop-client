@@ -262,7 +262,7 @@ export function FilterSheet({ applied, ...props }: FilterProps & { applied: numb
         <SheetHeader>
           <SheetTitle>{t('Filters')}</SheetTitle>
         </SheetHeader>
-        <div className="flex-1 overflow-y-auto px-card-sm">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-card-sm">
           <FilterForm
             {...props}
             draft={draft}

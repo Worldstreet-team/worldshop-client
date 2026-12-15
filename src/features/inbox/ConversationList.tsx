@@ -50,7 +50,7 @@ export function ConversationList({ conversations, role, mode, openId, offerIds, 
       ) : rows.length === 0 ? (
         <p className="type-body-sm text-fg-muted">{none}</p>
       ) : (
-        <ul className="flex min-h-0 flex-col gap-1 overflow-y-auto">
+        <ul className="flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain">
           {rows.map((c) => {
             const at = Date.parse(c.lastMessage?.createdAt ?? c.lastMessageAt);
             const photo = listingFromConversation(c)?.photo?.url ?? c.store.logo ?? undefined;
