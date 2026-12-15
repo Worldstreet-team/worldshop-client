@@ -3,11 +3,11 @@ import { useMemo, useSyncExternalStore } from "react";
 import { chatService, type ConversationSummary } from "@/features/chat/api";
 import { useSession } from "@ws/features/auth/session";
 import { useConversations } from "@ws/features/negotiation/live";
-import { createLocalStore } from "@ws/lib/local-store";
+import { createAccountStore } from "@ws/lib/account-store";
 
 export type Notice = { id: string; title: string; body?: string; href: string; at: string; read: boolean };
 
-const store = createLocalStore<readonly Notice[]>("ws:notifications", [], (raw) =>
+const store = createAccountStore<readonly Notice[]>("ws:notifications", [], (raw) =>
   Array.isArray(raw)
     ? raw.filter((n): n is Notice => typeof n === "object" && n !== null && typeof n.id === "string" && typeof n.title === "string" && typeof n.href === "string")
     : [],
@@ -28,8 +28,10 @@ function messageNotice(c: ConversationSummary, side: "buyer" | "seller"): Notice
 export function useNotices(): readonly Notice[] {
   const local = useSyncExternalStore(store.subscribe, store.get, () => store.initial);
   const { signedIn } = useSession();
-  const buying = useConversations("buyer", signedIn).data;
-  const selling = useConversations("seller", signedIn).data;
+  const buyingList = useConversations("buyer", signedIn).data;
+  const sellingList = useConversations("seller", signedIn).data;
+  const buying = signedIn ? buyingList : undefined;
+  const selling = signedIn ? sellingList : undefined;
   return useMemo(() => {
     const chats = [...(buying ?? []).filter((c) => c.unread > 0).map((c) => messageNotice(c, "buyer")), ...(selling ?? []).filter((c) => c.unread > 0).map((c) => messageNotice(c, "seller"))];
     return [...chats, ...local].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));

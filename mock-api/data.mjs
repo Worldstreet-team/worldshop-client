@@ -648,81 +648,10 @@ export const reviews = listings.flatMap((l, idx) =>
 
 // ─── Conversations ──────────────────────────────────────────────
 
-let convSeq = 0;
-const makeConversation = ({ listingId, storeId, buyerId, buyerName, unreadFor, messages }) => {
-  convSeq += 1;
-  const id = `conv-${String(convSeq).padStart(3, '0')}`;
-  const l = listings.find((x) => x.id === listingId) ?? null;
-  const s = stores.find((x) => x.id === storeId);
-  const msgs = messages.map((m, i) => ({
-    id: `msg-${id}-${i + 1}`,
-    conversationId: id,
-    senderId: m.role === 'BUYER' ? buyerId : 'vendor-me',
-    senderRole: m.role,
-    body: m.body,
-    readAt: i < messages.length - 1 ? iso(1) : null,
-    createdAt: iso(messages.length - i),
-  }));
-  const last = msgs[msgs.length - 1] ?? null;
-  return {
-    id,
-    listingId,
-    storeId,
-    buyerId,
-    status: 'OPEN',
-    lastMessageAt: last?.createdAt ?? iso(1),
-    buyerUnread: unreadFor === 'buyer' ? 1 : 0,
-    vendorUnread: unreadFor === 'vendor' ? 1 : 0,
-    vendorFirstReplyAt: msgs.find((m) => m.senderRole === 'VENDOR')?.createdAt ?? null,
-    buyer: { id: buyerId, name: buyerName },
-    lastMessage: last,
-    listing: l ? { id: l.id, name: l.name, slug: l.slug, images: l.images, basePrice: l.basePrice, priceType: l.priceType } : null,
-    store: { id: s.id, name: s.name, slug: s.slug, logo: s.logo, verificationTier: s.verificationTier },
-    messages: msgs,
-  };
-};
-
-export const conversations = [
-  // Selling side — people asking MY_STORE_ID about its stock.
-  makeConversation({
-    listingId: 'lst-001', storeId: MY_STORE_ID, buyerId: 'user-chidi', buyerName: 'Chidi O.', unreadFor: 'vendor',
-    messages: [
-      { role: 'BUYER', body: 'Good afternoon, is the iPhone 15 Pro Max still available?' },
-      { role: 'VENDOR', body: 'Yes it is. Battery health 89%, comes with box and cable.' },
-      { role: 'BUYER', body: 'Can I come and see it tomorrow around 2pm?' },
-    ],
-  }),
-  makeConversation({
-    listingId: 'lst-005', storeId: MY_STORE_ID, buyerId: 'user-amaka', buyerName: 'Amaka N.', unreadFor: 'vendor',
-    messages: [
-      { role: 'BUYER', body: 'Is the MacBook M3 negotiable? I can pay today.' },
-      { role: 'VENDOR', body: 'Slight discount possible. What is your offer?' },
-      { role: 'BUYER', body: 'I was thinking 2.2m.' },
-    ],
-  }),
-  makeConversation({
-    listingId: 'lst-008', storeId: MY_STORE_ID, buyerId: 'user-tunde', buyerName: 'Tunde A.', unreadFor: null,
-    messages: [
-      { role: 'BUYER', body: 'Do the Sony XM5 come with warranty?' },
-      { role: 'VENDOR', body: 'Yes — 12 months from our shop.' },
-    ],
-  }),
-  // Buying side — me asking other stores.
-  makeConversation({
-    listingId: 'lst-010', storeId: 'store-2', buyerId: 'me', buyerName: 'You', unreadFor: 'buyer',
-    messages: [
-      { role: 'BUYER', body: 'Hello, is the 2019 Corolla still available for inspection?' },
-      { role: 'VENDOR', body: 'Yes. We are at Wuse, any day before 5pm works.' },
-    ],
-  }),
-  makeConversation({
-    listingId: 'lst-017', storeId: 'store-4', buyerId: 'me', buyerName: 'You', unreadFor: null,
-    messages: [
-      { role: 'BUYER', body: 'Can the leather sofa be delivered to Lagos?' },
-      { role: 'VENDOR', body: 'Yes, delivery is arranged at cost. Roughly 90k to Lagos.' },
-    ],
-  }),
-];
+// No seeds. A conversation belongs to the account that started it, so every
+// account begins with an empty inbox and no notifications. To see the Selling
+// side, message a Lagos Tech Hub listing from a second account.
+export const conversations = [];
 
 // ─── Subscription plans ─────────────────────────────────────────
 

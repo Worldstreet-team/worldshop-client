@@ -2,7 +2,7 @@ import { useAuth as useClerkAuth, useClerk } from '@clerk/clerk-react';
 import { useAuthStore } from '@/features/auth/store/authStore';
 
 export function useAuth() {
-  const { isLoaded, isSignedIn } = useClerkAuth();
+  const { isLoaded, isSignedIn, userId } = useClerkAuth();
   const { signOut } = useClerk();
   const {
     user,
@@ -21,6 +21,7 @@ export function useAuth() {
 
   return {
     user,
+    userId: isSignedIn ? (userId ?? null) : null,
     isAuthenticated: !!isSignedIn,
     isLoading: !isLoaded || isLoading,
     isInitialized: isLoaded,

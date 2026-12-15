@@ -5,8 +5,9 @@
  * talk to. This stands in for it: zero dependencies, node builtins only, and it
  * speaks the exact envelopes that each `api.ts` under `src/features` expects.
  *
- * There is no auth. Every request is answered as the seeded user, who owns a
- * store (MY_STORE_ID) and a mall (MY_MALL_ID). The one exception is the admin
+ * There is no real auth. Every account owns the same store (MY_STORE_ID) and
+ * mall (MY_MALL_ID), but the profile, chats and unread counts are kept per
+ * account, read from the Clerk token the client sends (see uidOf). The one exception is the admin
  * console, which has a sign-in to test: it accepts any email and password.
  *
  *   node mock-api/server.mjs          # http://localhost:8787/api/v1
@@ -46,6 +47,9 @@ const db = {
   conversations: conversations.map((c) => ({ ...c, messages: [...c.messages] })),
   categories: [...categories],
   profile: { ...profile },
+  // One profile per signed-in account, made on first sight. db.profile above
+  // stays as the admin console's own user.
+  profiles: new Map(),
   reviews: [...reviews],
   stores: stores.map((s) => ({ ...s })),
   malls: malls.map((m) => ({ ...m, featuredListingIds: [...m.featuredListingIds] })),
@@ -164,6 +168,30 @@ const placeholderSvg = (seed, label) => {
 // ─── Routes ─────────────────────────────────────────────────────
 // Matched top to bottom, so literal segments must precede `:param` ones.
 
+// Who is asking. The client sends its Clerk session token; the mock reads the
+// account id out of it without verifying the signature (local stand-in only),
+// so each account gets its own profile, chats and unread counts. No token
+// means the shared 'guest' account, which is what curl gets.
+const uidOf = (req) => {
+  const token = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1];
+  try {
+    return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')).sub || 'guest';
+  } catch {
+    return 'guest';
+  }
+};
+
+const profileOf = (uid) => {
+  if (!db.profiles.has(uid)) db.profiles.set(uid, { ...profile, id: `profile-${uid}`, userId: uid });
+  return db.profiles.get(uid);
+};
+
+const nameOf = (uid) => {
+  const p = db.profiles.get(uid);
+  if (!p?.firstName) return null;
+  return `${p.firstName} ${p.lastName ? `${p.lastName[0]}.` : ''}`.trim();
+};
+
 const routes = [];
 const route = (method, pattern, handler) => routes.push({ method, pattern, handler });
 const GET = (p, h) => route('GET', p, h);
@@ -259,9 +287,9 @@ GET('/listings', (_p, q) => {
   return { success: true, data: slice.map(withStore), pagination };
 });
 
-GET('/listings/:idOrSlug/reviews/eligibility', ({ idOrSlug }) => {
+GET('/listings/:idOrSlug/reviews/eligibility', ({ idOrSlug }, _q, _b, { uid }) => {
   const l = findListing(idOrSlug);
-  const conv = db.conversations.find((c) => c.listingId === l?.id && c.buyerId === 'me');
+  const conv = db.conversations.find((c) => c.listingId === l?.id && c.buyerId === uid);
   return ok({
     canReview: Boolean(conv),
     wouldBeVerified: Boolean(conv?.vendorFirstReplyAt),
@@ -276,7 +304,7 @@ GET('/listings/:idOrSlug/reviews', ({ idOrSlug }, q) => {
   const { slice, pagination } = paginate(rows, q, 10);
   return { success: true, data: slice, meta: reviewSummary(rows), pagination };
 });
-POST('/listings/:idOrSlug/reviews', ({ idOrSlug }, _q, body) => {
+POST('/listings/:idOrSlug/reviews', ({ idOrSlug }, _q, body, { uid }) => {
   const l = findListing(idOrSlug);
   const review = {
     id: `rev-new-${db.reviews.length + 1}`,
@@ -285,8 +313,8 @@ POST('/listings/:idOrSlug/reviews', ({ idOrSlug }, _q, body) => {
     rating: body.rating ?? 5,
     title: body.title ?? null,
     comment: body.comment ?? '',
-    userName: db.profile.firstName ? `${db.profile.firstName} ${db.profile.lastName ? `${db.profile.lastName[0]}.` : ''}`.trim() : 'Buyer',
-    userId: db.profile.userId,
+    userName: nameOf(uid) ?? 'Buyer',
+    userId: uid,
     isVerified: true,
     vendorReply: null,
     vendorRepliedAt: null,
@@ -314,11 +342,11 @@ function findListing(idOrSlug) {
 
 GET('/stores/plans', () => ok(plans));
 
-GET('/stores/me/dashboard', () => {
+GET('/stores/me/dashboard', (_p, _q, _b, { uid }) => {
   const store = storeById(MY_STORE_ID);
   const mine = db.vendorListings.filter((l) => l.storeId === MY_STORE_ID);
   const myReviews = db.reviews.filter((r) => r.storeId === MY_STORE_ID);
-  const selling = db.conversations.filter((c) => c.storeId === MY_STORE_ID);
+  const selling = db.conversations.filter((c) => sideOf(c, 'selling', uid));
   const unread = selling.reduce((n, c) => n + c.vendorUnread, 0);
   const drafts = mine.filter((l) => l.status === 'DRAFT').length;
   const unreplied = myReviews.filter((r) => !r.vendorReply).length;
@@ -692,22 +720,34 @@ GET('/malls', (_p, q) => {
 
 // --- Chat ---
 
-const sideOf = (c, side) => (side === 'selling' ? c.storeId === MY_STORE_ID : c.buyerId === 'me');
+// A conversation belongs to its buyer. Everyone signed in also runs the demo
+// shop (MY_STORE_ID), so its conversations show under Selling for every
+// account except the buyer who started them.
+const roleIn = (c, uid) => (c.buyerId === uid ? 'BUYER' : c.storeId === MY_STORE_ID ? 'VENDOR' : null);
+const sideOf = (c, side, uid) => roleIn(c, uid) === (side === 'selling' ? 'VENDOR' : 'BUYER');
+const unreadIn = (c, uid) => (roleIn(c, uid) === 'VENDOR' ? c.vendorUnread : c.buyerUnread);
+const buyerOf = (c) => ({ id: c.buyerId, name: nameOf(c.buyerId) ?? c.buyer?.name ?? 'Buyer' });
+const noConversation = { status: 404, body: { success: false, message: 'Conversation not found' } };
+const mine = (id, uid) => {
+  const c = db.conversations.find((x) => x.id === id);
+  return c && roleIn(c, uid) ? c : null;
+};
 
-GET('/conversations/unread', () => {
-  const buying = db.conversations.filter((c) => c.buyerId === 'me').reduce((n, c) => n + c.buyerUnread, 0);
-  const selling = db.conversations.filter((c) => c.storeId === MY_STORE_ID).reduce((n, c) => n + c.vendorUnread, 0);
+GET('/conversations/unread', (_p, _q, _b, { uid }) => {
+  const total = (side) => db.conversations.filter((c) => sideOf(c, side, uid)).reduce((n, c) => n + unreadIn(c, uid), 0);
+  const buying = total('buying');
+  const selling = total('selling');
   return ok({ buying, selling, total: buying + selling });
 });
 
-GET('/conversations', (_p, q) => {
+GET('/conversations', (_p, q, _b, { uid }) => {
   const side = q.side === 'selling' ? 'selling' : 'buying';
-  let rows = db.conversations.filter((c) => sideOf(c, side));
+  let rows = db.conversations.filter((c) => sideOf(c, side, uid));
   if (q.status) rows = rows.filter((c) => c.status === q.status);
   const shaped = rows.map(({ messages, ...c }) => ({
     ...c,
-    unread: side === 'selling' ? c.vendorUnread : c.buyerUnread,
-    buyer: side === 'selling' ? c.buyer : null,
+    unread: unreadIn(c, uid),
+    buyer: side === 'selling' ? buyerOf(c) : null,
   }));
   const { slice, pagination } = paginate(shaped, q, 20);
   return {
@@ -718,21 +758,20 @@ GET('/conversations', (_p, q) => {
   };
 });
 
-GET('/conversations/:id', ({ id }) => {
-  const c = db.conversations.find((x) => x.id === id);
-  if (!c) return { status: 404, body: { success: false, message: 'Conversation not found' } };
-  const myRole = c.storeId === MY_STORE_ID ? 'VENDOR' : 'BUYER';
-  return ok({ ...c, myRole, unread: myRole === 'VENDOR' ? c.vendorUnread : c.buyerUnread });
+GET('/conversations/:id', ({ id }, _q, _b, { uid }) => {
+  const c = mine(id, uid);
+  if (!c) return noConversation;
+  return ok({ ...c, buyer: buyerOf(c), myRole: roleIn(c, uid), unread: unreadIn(c, uid) });
 });
 
-POST('/conversations/:id/messages', ({ id }, _q, body) => {
-  const c = db.conversations.find((x) => x.id === id);
-  if (!c) return { status: 404, body: { success: false, message: 'Conversation not found' } };
-  const senderRole = c.storeId === MY_STORE_ID ? 'VENDOR' : 'BUYER';
+POST('/conversations/:id/messages', ({ id }, _q, body, { uid }) => {
+  const c = mine(id, uid);
+  if (!c) return noConversation;
+  const senderRole = roleIn(c, uid);
   const msg = {
     id: `msg-${id}-${c.messages.length + 1}`,
     conversationId: id,
-    senderId: senderRole === 'VENDOR' ? 'vendor-me' : 'me',
+    senderId: uid,
     senderRole,
     body: body.body ?? '',
     readAt: null,
@@ -741,43 +780,53 @@ POST('/conversations/:id/messages', ({ id }, _q, body) => {
   c.messages.push(msg);
   c.lastMessage = msg;
   c.lastMessageAt = msg.createdAt;
+  if (senderRole === 'VENDOR') {
+    c.buyerUnread += 1;
+    c.vendorFirstReplyAt ??= msg.createdAt;
+  } else {
+    c.vendorUnread += 1;
+  }
   return { status: 201, body: ok(msg) };
 });
 
-POST('/conversations/:id/read', ({ id }) => {
-  const c = db.conversations.find((x) => x.id === id);
-  if (!c) return { status: 404, body: { success: false, message: 'Conversation not found' } };
-  const n = c.storeId === MY_STORE_ID ? c.vendorUnread : c.buyerUnread;
-  if (c.storeId === MY_STORE_ID) c.vendorUnread = 0; else c.buyerUnread = 0;
+POST('/conversations/:id/read', ({ id }, _q, _b, { uid }) => {
+  const c = mine(id, uid);
+  if (!c) return noConversation;
+  const vendor = roleIn(c, uid) === 'VENDOR';
+  const n = unreadIn(c, uid);
+  if (vendor) c.vendorUnread = 0; else c.buyerUnread = 0;
+  c.messages.forEach((m) => {
+    if (m.senderRole !== (vendor ? 'VENDOR' : 'BUYER')) m.readAt ??= iso(0);
+  });
   return ok({ markedRead: n });
 });
 
-POST('/conversations/:id/archive', ({ id }) => {
-  const c = db.conversations.find((x) => x.id === id);
-  if (!c) return { status: 404, body: { success: false, message: 'Conversation not found' } };
+POST('/conversations/:id/archive', ({ id }, _q, _b, { uid }) => {
+  const c = mine(id, uid);
+  if (!c) return noConversation;
   c.status = 'ARCHIVED';
   const { messages, ...rest } = c;
   return ok(rest);
 });
 
-POST('/conversations', (_p, _q, body) => {
+POST('/conversations', (_p, _q, body, { uid }) => {
   const l = findListing(body.listingId);
   const s = storeById(l?.storeId);
   const id = `conv-${db.conversations.length + 1}`;
   const msg = {
-    id: `msg-${id}-1`, conversationId: id, senderId: 'me', senderRole: 'BUYER',
+    id: `msg-${id}-1`, conversationId: id, senderId: uid, senderRole: 'BUYER',
     body: body.message ?? '', readAt: null, createdAt: iso(0),
   };
   const conv = {
-    id, listingId: l?.id ?? null, storeId: s?.id ?? MY_STORE_ID, buyerId: 'me',
+    id, listingId: l?.id ?? null, storeId: s?.id ?? MY_STORE_ID, buyerId: uid,
     status: 'OPEN', lastMessageAt: msg.createdAt, buyerUnread: 0, vendorUnread: 1,
-    vendorFirstReplyAt: null, buyer: { id: 'me', name: 'You' }, lastMessage: msg,
+    vendorFirstReplyAt: null, buyer: { id: uid, name: nameOf(uid) ?? 'Buyer' }, lastMessage: msg,
     listing: l ? { id: l.id, name: l.name, slug: l.slug, images: l.images, basePrice: l.basePrice, priceType: l.priceType } : null,
     store: s ? { id: s.id, name: s.name, slug: s.slug, logo: s.logo, verificationTier: s.verificationTier } : null,
-    messages: [msg], myRole: 'BUYER', unread: 0,
+    messages: [msg],
   };
   db.conversations.unshift(conv);
-  return { status: 201, body: ok(conv) };
+  return { status: 201, body: ok({ ...conv, myRole: 'BUYER', unread: 0 }) };
 });
 
 // --- Reviews (vendor replies) ---
@@ -817,10 +866,10 @@ GET('/reports/mine', (_p, q) => {
 
 // --- Profile / auth ---
 
-GET('/profile', () => ok(db.profile));
-PATCH('/profile', (_p, _q, body) => {
-  Object.assign(db.profile, body, { updatedAt: iso(0) });
-  return ok(db.profile);
+GET('/profile', (_p, _q, _b, { uid }) => ok(profileOf(uid)));
+PATCH('/profile', (_p, _q, body, { uid }) => {
+  Object.assign(profileOf(uid), body, { id: `profile-${uid}`, userId: uid, updatedAt: iso(0) });
+  return ok(profileOf(uid));
 });
 const currentUser = () => ({
   id: db.profile.userId, email: db.profile.email || 'owen@worldstreet.test',
@@ -1176,7 +1225,7 @@ const server = createServer(async (req, res) => {
   const body = ['POST', 'PUT', 'PATCH'].includes(req.method) ? await readBody(req) : {};
 
   try {
-    const result = await match.handler(match.params, query, body);
+    const result = await match.handler(match.params, query, body, { uid: uidOf(req) });
     const status = result && typeof result === 'object' && 'status' in result && 'body' in result ? result.status : 200;
     const payload = status === 200 ? result : result.body;
     console.log(`  ${status}  ${req.method} ${url.pathname}`);

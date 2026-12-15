@@ -45,14 +45,15 @@ export const cookies: LegalDoc = {
         'These lists stay in your browser so they are there when you come back.',
         {
           terms: [
-            ['ws:saved, ws:saved-searches, ws:alerts', 'Local storage. Listings and searches you saved, and your price alerts.'],
+            ['ws:saved, ws:saved-searches', 'Local storage. Listings and searches you saved, kept separately for each account that signs in on this device.'],
+            ['ws:alerts', 'Local storage. Your price and search alerts, kept separately for each account that signs in on this device.'],
             ['ws-recent, ws:recently-viewed', 'Cookie, one year, and local storage. Listings you viewed recently.'],
             ['ws:recent-searches', 'Local storage. Your recent searches.'],
             ['ws:compare', 'Local storage. The listings in your compare list.'],
             ['ws-hidden, ws:hidden', 'Cookie, one year, and local storage. Listings and sellers you chose to hide.'],
             ['ws:following', 'Local storage. Stores you follow.'],
-            ['ws:notifications', 'Local storage. Notifications shown to you and whether you have read them.'],
-            ['ws:p2p:drafts', 'Local storage. Messages you started writing and have not sent.'],
+            ['ws:notifications', 'Local storage. Notifications shown to you and whether you have read them, kept separately for each account that signs in on this device.'],
+            ['ws:p2p:drafts', 'Local storage. Messages you started writing and have not sent, kept separately for each account that signs in on this device.'],
           ],
         },
       ],
