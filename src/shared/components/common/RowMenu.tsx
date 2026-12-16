@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MoreVertical } from 'lucide-react';
+import { legacyPortalRoot } from '@/shared/lib/legacyPortal';
 
 export interface RowMenuItem {
   label: string;
@@ -17,7 +18,7 @@ const VIEWPORT_MARGIN = 8;
 /**
  * A three-dots row action menu.
  *
- * The panel is portaled to <body> and positioned `fixed` rather than absolutely
+ * The panel is portaled out of the page (legacyPortalRoot) and positioned `fixed` rather than absolutely
  * inside the row. Table rows live in `.ws-card--flush.ws-table-wrap`, which
  * carries `overflow: hidden` and `overflow-x: auto` on the same element; CSS
  * resolves the hidden axis to auto when the other is auto, so that container
@@ -157,7 +158,7 @@ export default function RowMenu({
             </button>
           ))}
         </div>,
-        document.body,
+        legacyPortalRoot(),
       )}
     </>
   );

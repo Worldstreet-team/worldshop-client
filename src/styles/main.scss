@@ -38,3 +38,10 @@
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+
+// The overlay container (shared/lib/legacyPortal.ts): wrapper styles for what it
+// holds, without the page height and background, which would cover the screen.
+.ws-legacy--portal {
+  min-height: 0;
+  background: none;
+}

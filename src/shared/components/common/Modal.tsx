@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { legacyPortalRoot } from '@/shared/lib/legacyPortal';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -131,5 +132,5 @@ export default function Modal({
     </div>
   );
 
-  return createPortal(modalContent, document.body);
+  return createPortal(modalContent, legacyPortalRoot());
 }
