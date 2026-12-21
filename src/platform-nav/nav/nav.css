@@ -637,3 +637,10 @@
   .wsn-trigger--dock .wsn-logo,
   .wsn-dock-item { transition: none; }
 }
+
+/* Safari 16 has no Popover API: the switcher toggles data-open instead (platform-switcher.tsx). */
+@supports not selector(:popover-open) {
+  .wsn-pop { display: none; }
+  .wsn-pop[data-open] { display: flex; flex-direction: column; }
+  .wsn-pop--sheet[data-open] { opacity: 1; transform: none; }
+}
