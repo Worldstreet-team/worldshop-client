@@ -1084,6 +1084,79 @@ POST('/admin/upload/images', () => ok([
 ]));
 DELETE('/admin/upload/images', () => ok(null));
 
+// --- Admin: home hero slider ---
+// Starts empty, as a new database does, so the home page shows only its
+// built-in slides. A slide an admin adds plays ahead of them. Kept in memory
+// until restart.
+
+const HERO_MAX = 10;
+const heroSlides = [];
+const heroInOrder = () => [...heroSlides].sort((a, b) => a.sortOrder - b.sortOrder);
+const heroHrefOk = (v) => /^\/(?!\/)/.test(v) || /^https:\/\/[^\s/]+/i.test(v);
+const heroInvalid = (errors) => ({ status: 400, body: { success: false, message: 'Validation failed', errors } });
+
+GET('/hero-slides', () => ok(
+  heroInOrder()
+    .filter((s) => s.isActive)
+    .map(({ sortOrder: _o, isActive: _a, createdAt: _c, updatedAt: _u, ...slide }) => slide),
+));
+GET('/admin/hero-slides', () => ok(heroInOrder(), { meta: { max: HERO_MAX } }));
+POST('/admin/hero-slides', (_p, _q, body) => {
+  if (heroSlides.length >= HERO_MAX) {
+    return { status: 400, body: { success: false, message: `You can add up to ${HERO_MAX} slides. Remove one before adding another.` } };
+  }
+  const errors = {};
+  if (!body.title?.trim()) errors.title = 'Add a title';
+  if (!body.actionLabel?.trim()) errors.actionLabel = 'Add the button text';
+  if (!heroHrefOk(body.actionHref ?? '')) errors.actionHref = 'Use a page on this site, like /search, or a full https:// address';
+  if (!body.image) errors.image = 'Upload a picture';
+  if (Object.keys(errors).length) return heroInvalid(errors);
+  const now = new Date().toISOString();
+  const slide = {
+    id: `hero-${Date.now().toString(36)}`,
+    title: body.title.trim(),
+    eyebrow: body.eyebrow?.trim() || null,
+    body: body.body?.trim() || null,
+    actionLabel: body.actionLabel.trim(),
+    actionHref: body.actionHref.trim(),
+    image: body.image,
+    imageAlt: body.imageAlt?.trim() ?? '',
+    imageFocus: body.imageFocus ?? 'center',
+    sortOrder: heroSlides.length ? Math.max(...heroSlides.map((s) => s.sortOrder)) + 10 : 0,
+    isActive: body.isActive ?? true,
+    createdAt: now,
+    updatedAt: now,
+  };
+  heroSlides.push(slide);
+  return { status: 201, body: ok(slide) };
+});
+PUT('/admin/hero-slides/order', (_p, _q, body) => {
+  const ids = body.orderedIds ?? [];
+  const complete = ids.length === heroSlides.length && heroSlides.every((s) => ids.includes(s.id));
+  if (!complete) {
+    return { status: 400, body: { success: false, message: 'The order must list every slide exactly once. Reload and try again.' } };
+  }
+  heroSlides.forEach((s) => { s.sortOrder = ids.indexOf(s.id) * 10; });
+  return ok(heroInOrder());
+});
+PATCH('/admin/hero-slides/:id', ({ id }, _q, body) => {
+  const slide = heroSlides.find((s) => s.id === id);
+  if (!slide) return notFound('Slide');
+  if (body.actionHref !== undefined && !heroHrefOk(body.actionHref)) {
+    return heroInvalid({ actionHref: 'Use a page on this site, like /search, or a full https:// address' });
+  }
+  const fields = ['title', 'eyebrow', 'body', 'actionLabel', 'actionHref', 'image', 'imageAlt', 'imageFocus', 'isActive'];
+  for (const field of fields) if (body[field] !== undefined) slide[field] = body[field];
+  slide.updatedAt = new Date().toISOString();
+  return ok(slide);
+});
+DELETE('/admin/hero-slides/:id', ({ id }) => {
+  const index = heroSlides.findIndex((s) => s.id === id);
+  if (index < 0) return notFound('Slide');
+  heroSlides.splice(index, 1);
+  return ok(null);
+});
+
 // --- Admin: reports ---
 // Closed entries leave the queue but stay in the tallies, as on the server.
 

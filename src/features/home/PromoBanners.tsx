@@ -13,7 +13,7 @@ import { APP_LINKS, hasApp } from './appLinks';
 export function InternationalBanner({ countries }: { countries: readonly string[] }) {
   return (
     <section aria-labelledby="home-global-banner" className="relative isolate overflow-hidden rounded-card bg-surface-default">
-      <EarthIcon aria-hidden className="absolute inset-end-10 -top-10 -z-1 size-72 text-surface-strong" />
+      <EarthIcon aria-hidden className="absolute end-10 -top-10 -z-1 size-72 text-surface-strong" />
       <div className="flex flex-col gap-stack-md p-card lg:flex-row lg:items-center lg:justify-between">
         <div className="flex max-w-xl flex-col gap-stack-sm">
           <p className="type-overline text-fg-muted">{t('International marketplace')}</p>

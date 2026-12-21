@@ -1,6 +1,8 @@
 export type ListingFilters = Record<string, unknown>;
 
 export const queryKeys = {
+  heroSlides: () => ['hero-slides'] as const,
+
   categories: () => ['categories'] as const,
   categoryAttributes: (categoryId: string) => ['categories', categoryId, 'attributes'] as const,
 

@@ -1,7 +1,7 @@
 import { Suspense, useState, type ComponentType } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import {
-  DashboardIcon, ChevronLeftIcon, ChevronRightIcon, FolderTreeIcon, LogoutIcon, MenuIcon, ShopIcon, TagIcon, TrendingUpIcon, UsersIcon,
+  DashboardIcon, ChevronLeftIcon, ChevronRightIcon, FolderTreeIcon, ImagesIcon, LogoutIcon, MenuIcon, ShopIcon, TagIcon, TrendingUpIcon, UsersIcon,
 } from '@worldstreet/icons';
 import { useAdminAuthStore } from '@/features/auth/store/adminAuthStore';
 import { PlatformSwitcher } from '@/platform-nav/nav/platform-switcher';
@@ -17,6 +17,7 @@ type NavItem = { path: string; label: string; Icon: ComponentType<{ weight?: 'Ou
 const navItems: NavItem[] = [
   { path: '/admin', label: 'Dashboard', Icon: DashboardIcon },
   { path: '/admin/categories', label: 'Categories', Icon: FolderTreeIcon },
+  { path: '/admin/hero', label: 'Hero slider', Icon: ImagesIcon },
   { path: '/admin/users', label: 'Users', Icon: UsersIcon },
   { path: '/admin/pricing', label: 'Pricing', Icon: TagIcon },
   { path: '/admin/revenue', label: 'Revenue', Icon: TrendingUpIcon },
