@@ -29,7 +29,7 @@ export function MegaMenu({ categories }: { categories: readonly NavCategory[] })
     const at = `${pathname}?${params}`;
     if (shownFor.current === at) return;
     shownFor.current = at;
-    panel.current?.hidePopover();
+    panel.current?.hidePopover?.(); // no Popover API on Safari 16: calling it crashed every page change
   }, [pathname, params]);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export function MegaMenu({ categories }: { categories: readonly NavCategory[] })
     };
     el.addEventListener("toggle", onToggle);
     // Opened before scripts loaded (popovertarget works without them): catch up.
-    const frame = requestAnimationFrame(() => el.matches(":popover-open") && setOpen(true));
+    const frame = requestAnimationFrame(() => "showPopover" in el && el.matches(":popover-open") && setOpen(true));
     return () => {
       cancelAnimationFrame(frame);
       el.removeEventListener("toggle", onToggle);

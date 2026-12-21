@@ -69,14 +69,14 @@ export function Menu({ label, trigger, iconOnly = true, items, variant = "quiet"
     };
     menu.addEventListener("toggle", onToggle);
     // Opened before scripts loaded (popovertarget works without them): catch up.
-    const frame = requestAnimationFrame(() => menu.matches(":popover-open") && setOpen(true));
+    const frame = requestAnimationFrame(() => "showPopover" in menu && menu.matches(":popover-open") && setOpen(true));
     return () => {
       cancelAnimationFrame(frame);
       menu.removeEventListener("toggle", onToggle);
     };
   }, [sheetTitle]);
 
-  const close = () => menuRef.current?.hidePopover();
+  const close = () => menuRef.current?.hidePopover?.(); // no Popover API on Safari 16
 
   const onKeyDown = (e: KeyboardEvent) => {
     const all = [...(menuRef.current?.querySelectorAll<HTMLElement>(ITEM) ?? [])];
