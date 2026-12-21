@@ -17,6 +17,7 @@ import { CategoryShowcase } from './CategoryShowcase';
 import { FeaturedSellers } from './FeaturedSellers';
 import { CarouselSkeleton, FeedBody, GridSkeleton, ListingCarousel, ListingGrid, ServiceList, ServiceSkeleton, TrendingBoard, TrendingSkeleton } from './FeedLayouts';
 import { HeroSlider } from './HeroSlider';
+import { useHeroSlides } from './heroSlides';
 import { HomeSection, SectionMessage } from './HomeSection';
 import { AppBanner, ClosingBanner, InternationalBanner, SellBanner } from './PromoBanners';
 import { HeroSkeleton } from './skeletons';
@@ -34,6 +35,7 @@ export default function HomePage() {
   const scope = useHomeScope();
   const feeds = useHomeFeeds(scope);
   const catalogue = useHomeCatalogue(scope);
+  const hero = useHeroSlides();
   const categories = useHomeCategories(scope);
   const sellers = useFeaturedSellers(scope);
   const viewed = useRecentlyViewedListings(scope);
@@ -50,7 +52,11 @@ export default function HomePage() {
       <h1 className="sr-only">{t('WorldStore: discover products and connect with sellers worldwide')}</h1>
 
       <div className="flex flex-col gap-stack-md">
-        {catalogue.data ? <HeroSlider listings={catalogue.data} place={place} /> : <HeroSkeleton />}
+        {hero.isPending || (!catalogue.data && (catalogue.isPending || !hero.data?.length)) ? (
+          <HeroSkeleton />
+        ) : (
+          <HeroSlider slides={hero.data} listings={catalogue.data ?? []} place={place} />
+        )}
         <TrustStrip />
       </div>
 

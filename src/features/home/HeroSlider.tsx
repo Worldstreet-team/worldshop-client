@@ -8,10 +8,35 @@ import { rules } from '@ws/config/marketplace-rules';
 import type { ListingWithSeller } from '@ws/lib/data/types';
 import { discountPercent } from '@ws/lib/money';
 import { HeroCompact, type CompactSlide } from './HeroCompact';
+import { focusPosition, type HeroSlide } from './heroSlides';
 
 const art = (name: string, alt = '') => ({ src: `/banners/${name}.webp`, alt });
 
-function content(listings: readonly ListingWithSeller[], place: string) {
+function managed(slides: readonly HeroSlide[]) {
+  const picture = (slide: HeroSlide) => ({ src: slide.image, alt: slide.imageAlt, position: focusPosition(slide.imageFocus) });
+  const full = slides.map((slide) => (
+    <PhotoBanner
+      key={slide.id}
+      eyebrow={slide.eyebrow ?? undefined}
+      title={slide.title}
+      body={slide.body ?? undefined}
+      action={{ label: slide.actionLabel, href: slide.actionHref }}
+      image={picture(slide)}
+      scheme="light"
+    />
+  ));
+  const compact: CompactSlide[] = slides.map((slide) => ({
+    key: slide.id,
+    eyebrow: slide.eyebrow ?? undefined,
+    title: slide.title,
+    action: { label: slide.actionLabel, href: slide.actionHref },
+    image: picture(slide),
+    fit: 'cover',
+  }));
+  return { full, compact };
+}
+
+function builtIn(listings: readonly ListingWithSeller[], place: string) {
   const pictured = listings.filter((l) => l.media[0]);
   const photo = (l: ListingWithSeller) => ({ src: l.media[0]!.url, alt: l.media[0]!.alt });
   const onePerCategory = pictured.filter((l, i) => pictured.findIndex((o) => o.category_id === l.category_id) === i);
@@ -127,9 +152,14 @@ function content(listings: readonly ListingWithSeller[], place: string) {
   return { full, compact };
 }
 
-export function HeroSlider({ listings, place }: { listings: readonly ListingWithSeller[]; place: string }) {
+type Props = { slides?: readonly HeroSlide[]; listings: readonly ListingWithSeller[]; place: string };
+
+export function HeroSlider({ slides, listings, place }: Props) {
   const onLinkClick = useSpaLinks();
-  const { full, compact } = content(listings, place);
+  const added = managed(slides ?? []);
+  const standing = builtIn(listings, place);
+  const full = [...added.full, ...standing.full];
+  const compact = [...added.compact, ...standing.compact];
   return (
     <div onClick={onLinkClick}>
       <HeroCompact slides={compact} label={t('Highlights')} interval={rules.home.heroAutoplayMs} className="md:hidden" />

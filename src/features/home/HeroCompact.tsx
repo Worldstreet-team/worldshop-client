@@ -10,7 +10,7 @@ export type CompactSlide = {
   eyebrow?: string;
   title: string;
   action: { label: string; href: string };
-  image: { src: string; alt: string };
+  image: { src: string; alt: string; position?: string };
   fit: 'cover' | 'contain';
   tone?: BannerTone;
 };
@@ -92,6 +92,7 @@ export function HeroCompact({ slides, label, interval, className }: Props) {
               src={slide.image.src}
               alt={slide.image.alt}
               loading={i === 0 ? 'eager' : 'lazy'}
+              style={{ objectPosition: slide.image.position }}
               className={cn('col-span-2 size-full min-h-0', slide.fit === 'cover' ? 'object-cover' : 'object-contain p-3')}
             />
           </li>

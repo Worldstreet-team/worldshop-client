@@ -82,7 +82,7 @@ function PhotoBanner({ eyebrow, title, body, action, image, scheme = "dark" }: P
   const light = scheme === "light";
   return (
     <Banner aria-label={title} className={light ? "bg-surface-default text-fg [--banner-fill:var(--ws-brand-on-solid)] [--banner-ink:var(--ws-brand-solid)]" : toneClass("ink")}>
-      <Photo image={image} className="absolute inset-y-0 inset-end-0 -z-1 @3xl:w-2/3" />
+      <Photo image={image} className="absolute inset-y-0 end-0 -z-1 @3xl:w-2/3" />
       <div
         aria-hidden
         className={cn(

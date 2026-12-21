@@ -36,6 +36,7 @@ const AdminCategories = lazy(() => import('@/features/admin/pages/Categories'));
 const AdminUsers = lazy(() => import('@/features/admin/pages/Users'));
 const AdminPricing = lazy(() => import('@/features/admin/pages/Pricing'));
 const AdminRevenue = lazy(() => import('@/features/admin/pages/Revenue'));
+const AdminHeroSlides = lazy(() => import('@/features/admin/pages/HeroSlides'));
 
 const VendorRegistration = lazy(() => import('@/features/stores/pages/Registration'));
 const VendorProducts = lazy(() => import('@/features/stores/pages/Products'));
@@ -249,6 +250,10 @@ const router = createBrowserRouter([
       {
         path: 'categories',
         element: <AdminCategories />,
+      },
+      {
+        path: 'hero',
+        element: <AdminHeroSlides />,
       },
       {
         path: 'users',

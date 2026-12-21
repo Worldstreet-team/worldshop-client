@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FolderTreeIcon, UsersIcon, ShopIcon } from '@worldstreet/icons';
+import { FolderTreeIcon, ImagesIcon, UsersIcon, ShopIcon } from '@worldstreet/icons';
 import {
   adminReportService,
   ACTIONS_BY_TARGET,
@@ -180,10 +180,14 @@ export default function AdminDashboard() {
 
         <section>
           <h2 className="mb-stack-md type-heading-3">Manage</h2>
-          <div className="grid gap-stack-grid sm:grid-cols-3">
+          <div className="grid gap-stack-grid sm:grid-cols-2 lg:grid-cols-4">
             <Link to="/admin/categories" className="flex items-center gap-stack-sm rounded-card bg-surface-default p-card-sm hover:bg-surface-hover">
               <FolderTreeIcon aria-hidden className="size-icon-sm" />
               <span className="type-label">Categories &amp; Attributes</span>
+            </Link>
+            <Link to="/admin/hero" className="flex items-center gap-stack-sm rounded-card bg-surface-default p-card-sm hover:bg-surface-hover">
+              <ImagesIcon aria-hidden className="size-icon-sm" />
+              <span className="type-label">Home Hero Slider</span>
             </Link>
             <Link to="/admin/users" className="flex items-center gap-stack-sm rounded-card bg-surface-default p-card-sm hover:bg-surface-hover">
               <UsersIcon aria-hidden className="size-icon-sm" />
