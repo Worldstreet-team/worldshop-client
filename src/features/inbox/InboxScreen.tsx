@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { CommentIcon, InfoIcon } from '@worldstreet/icons';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { CommentIcon, InfoIcon, ShopIcon } from '@worldstreet/icons';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/app/skeleton';
@@ -11,7 +11,7 @@ import { replyTime } from '@/features/marketplace/replyTime';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { requireAuth, signIn, useSession } from '@ws/features/auth/session';
 import type { DealListing } from '@ws/features/negotiation/data';
-import { errorText, listingFromConversation, toThread, useConversations, useMarkRead, useOfferIds, useSend, useThread } from '@ws/features/negotiation/live';
+import { errorText, hasNoStore, listingFromConversation, listingHref, offerErrorText, toThread, useConversations, useMarkRead, useOfferIds, useSend, useThread } from '@ws/features/negotiation/live';
 import type { Role } from '@ws/features/negotiation/model';
 import { formatCurrency, kobo } from '@ws/lib/money';
 import { ConversationList } from './ConversationList';
@@ -26,6 +26,7 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
   usePageTitle(title);
   const navigate = useNavigate();
   const { id } = useParams();
+  const { state } = useLocation();
   const [params] = useSearchParams();
   const { signedIn, loaded } = useSession();
   const listingId = params.get('listing') ?? undefined;
@@ -50,10 +51,11 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
     mode === 'offers'
       ? `/offers?conversation=${conversationId}${side && `&${side}`}`
       : `/inbox/${conversationId}${side && `?${side}`}`;
-  const backHref = side ? `${base}?${side}` : base;
+  const listHref = side ? `${base}?${side}` : base;
+  const fromListing = !!listingId || !!(state as { fromListing?: boolean } | null)?.fromListing;
 
   useEffect(() => {
-    if (mode === 'inbox' && existing && !id) navigate(`/inbox/${existing.id}`, { replace: true });
+    if (mode === 'inbox' && existing && !id) navigate(`/inbox/${existing.id}`, { replace: true, state: { fromListing: true } });
   }, [mode, existing, id, navigate]);
 
   const markRead = useMarkRead();
@@ -68,15 +70,20 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
   const askedQty = Number(params.get('qty'));
   const qty = listing && Number.isInteger(askedQty) && askedQty > 1 ? Math.min(askedQty, Math.max(listing.qty, 1)) : 1;
 
-  const send = useSend((conversationId) => navigate(hrefFor(conversationId), { replace: true }));
+  const send = useSend((conversationId) => navigate(hrefFor(conversationId), { replace: true, state: { fromListing } }));
   const [error, setError] = useState('');
-  useEffect(() => setError(''), [openId, listingId, role]);
+  const [offerError, setOfferError] = useState('');
+  useEffect(() => {
+    setError('');
+    setOfferError('');
+  }, [openId, listingId, role]);
 
-  const deliver = (body: string, done?: () => void) => {
+  const deliver = (body: string, done: () => void, failed: (e: unknown) => void) => {
     if (!listing) return;
     setError('');
+    setOfferError('');
     requireAuth(mode === 'offers' ? 'make an offer' : 'send messages', () => {
-      send.mutate({ conversationId: openId, listingId: listing.id, body }, { onSuccess: () => done?.(), onError: (e) => setError(errorText(e)) });
+      send.mutate({ conversationId: openId, listingId: listing.id, body }, { onSuccess: done, onError: failed });
     });
   };
 
@@ -85,11 +92,14 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
   const offer = (amountMinor: number, note: string) => {
     const ask = (listing?.price_minor ?? 0) * qty;
     if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 || (ask > 0 && amountMinor > ask)) {
-      setError(ask > 0 ? `Offer up to the asking price of ${formatCurrency(kobo(ask))}.` : 'Enter an amount to offer.');
-      setDetailsOpen(false);
+      setOfferError(ask > 0 ? `Offer up to the asking price of ${formatCurrency(kobo(ask))}.` : 'Enter an amount to offer.');
       return;
     }
-    deliver([`Offer: ${formatCurrency(kobo(amountMinor))}${qty > 1 ? ` for ${qty}` : ''}.`, note].filter(Boolean).join('\n'), () => setDetailsOpen(false));
+    deliver(
+      [`Offer: ${formatCurrency(kobo(amountMinor))}${qty > 1 ? ` for ${qty}` : ''}.`, note].filter(Boolean).join('\n'),
+      () => setDetailsOpen(false),
+      (e) => setOfferError(offerErrorText(e)),
+    );
   };
 
   if (loaded && !signedIn) {
@@ -100,15 +110,17 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
     );
   }
 
-  const active = !!listing || !!openId;
+  const noStore = role === 'seller' && !openId && hasNoStore(list.error);
+  const active = !noStore && (!!listing || !!openId);
+  const formVisible = detailsOpen || window.matchMedia(SIDE_PANEL).matches;
   const closed = detail.data?.status === 'BLOCKED';
   const details = listing && (
-    <DealDetails listing={listing} role={role} mode={mode} qty={qty} pending={!!listingId && !openId} closed={closed} busy={send.isPending} onOffer={offer} />
+    <DealDetails listing={listing} role={role} mode={mode} qty={qty} pending={!!listingId && !openId} closed={closed} busy={send.isPending} error={offerError} onOffer={offer} />
   );
 
   return (
-    <div className="flex flex-col gap-stack-md">
-      <header className={cn('flex flex-wrap items-center justify-between gap-stack-md', active && 'max-md:sr-only')}>
+    <div className="flex min-h-0 flex-1 flex-col gap-stack-md">
+      <header className={cn('flex shrink-0 flex-wrap items-center justify-between gap-stack-md', active && 'max-md:sr-only')}>
         <h1 className="type-heading-1">{title}</h1>
         <Tabs value={role} onValueChange={(next) => navigate(next === 'seller' ? `${base}?as=seller` : base)}>
           <TabsList aria-label="Side">
@@ -118,74 +130,84 @@ export function InboxScreen({ mode, listings }: { mode: 'offers' | 'inbox'; list
         </Tabs>
       </header>
 
-      <div className="grid h-[calc(100dvh-14rem)] min-h-112 grid-cols-1 grid-rows-1 gap-stack-lg md:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)_17rem]">
-        <div className={cn('flex min-h-0 min-w-0 flex-col', active && 'max-md:hidden')}>
-          <ConversationList
-            conversations={conversations}
-            role={role}
-            mode={mode}
-            openId={openId}
-            offerIds={offers.ids}
-            loading={!loaded || (signedIn && (list.isPending || offers.pending))}
-            failed={list.isError}
-            onRetry={() => void list.refetch()}
-            hrefFor={hrefFor}
-          />
-        </div>
-
-        {listing ? (
-          <>
-            <Thread
-              key={`${openId ?? listing.id}:${role}`}
-              listing={listing}
-              messages={detail.data ? toThread(detail.data).messages : []}
+      {noStore ? (
+        <EmptyState
+          icon={<ShopIcon />}
+          title="You haven't opened a store yet"
+          action={<Button asChild><Link to="/vendor/register">Open a store</Link></Button>}
+        >
+          There are no chats here yet. Once you open a store, messages from your buyers will show up here.
+        </EmptyState>
+      ) : (
+        <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 gap-stack-lg md:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)_17rem]">
+          <div className={cn('flex min-h-0 min-w-0 flex-col', active && 'max-md:hidden')}>
+            <ConversationList
+              conversations={conversations}
               role={role}
-              who={{
-                name: summary ? counterpart(summary, role) : listing.shop_name,
-                logo: role === 'buyer' ? (summary?.store.logo ?? undefined) : undefined,
-                status:
-                  role === 'seller'
-                    ? `About ${listing.title}`
-                    : listing.seller?.reply_hours !== undefined ? `Usually replies ${replyTime(listing.seller.reply_hours)}` : undefined,
-              }}
-              backHref={backHref}
-              loading={!!openId && detail.isPending}
-              closed={closed}
-              sending={send.isPending}
-              error={error}
-              onSend={deliver}
-              details={
-                <Sheet open={detailsOpen} onOpenChange={setDetailsOpen}>
-                  <SheetTrigger asChild>
-                    <Button type="button" variant="ghost" size="sm" className="xl:hidden">
-                      <InfoIcon />{mode === 'offers' && role === 'buyer' ? 'Make offer' : 'Details'}
-                    </Button>
-                  </SheetTrigger>
-                  <SheetContent aria-describedby={undefined} className="overflow-y-auto overscroll-contain">
-                    <SheetHeader><SheetTitle>Deal details</SheetTitle></SheetHeader>
-                    <div className="px-card-sm pb-card-sm">{details}</div>
-                  </SheetContent>
-                </Sheet>
-              }
+              mode={mode}
+              openId={openId}
+              offerIds={offers.ids}
+              loading={!loaded || (signedIn && (list.isPending || offers.pending))}
+              failed={list.isError}
+              onRetry={() => void list.refetch()}
+              hrefFor={hrefFor}
             />
-            <aside aria-label="Deal details" className="hidden min-h-0 overflow-y-auto overscroll-contain xl:block">{details}</aside>
-          </>
-        ) : (
-          <section aria-label="No conversation selected" className={cn('flex flex-col items-center justify-center md:col-span-1 xl:col-span-2', !active && 'max-md:hidden')}>
-            {openId && detail.isPending ? (
-              <Skeleton className="h-full w-full" />
-            ) : (
-              <EmptyState
-                icon={<CommentIcon />}
-                title={openId ? "This conversation isn't available" : 'A good deal starts with a conversation'}
-                action={<Button asChild variant="secondary"><Link to="/search">Browse listings</Link></Button>}
-              >
-                {openId ? 'Choose another conversation or browse listings.' : 'Choose a conversation, or find something you like and message the seller.'}
-              </EmptyState>
-            )}
-          </section>
-        )}
-      </div>
+          </div>
+
+          {listing ? (
+            <>
+              <Thread
+                key={`${openId ?? listing.id}:${role}`}
+                listing={listing}
+                messages={detail.data ? toThread(detail.data).messages : []}
+                role={role}
+                who={{
+                  name: summary ? counterpart(summary, role) : listing.shop_name,
+                  logo: role === 'buyer' ? (summary?.store.logo ?? undefined) : undefined,
+                  status:
+                    role === 'seller'
+                      ? `About ${listing.title}`
+                      : listing.seller?.reply_hours !== undefined ? `Usually replies ${replyTime(listing.seller.reply_hours)}` : undefined,
+                }}
+                backHref={fromListing ? listingHref(listing) : listHref}
+                loading={!!openId && detail.isPending}
+                closed={closed}
+                sending={send.isPending}
+                error={error || (formVisible ? '' : offerError)}
+                onSend={(body, done) => deliver(body, done, (e) => setError(errorText(e)))}
+                details={
+                  <Sheet open={detailsOpen} onOpenChange={(open) => { if (open) setOfferError(''); setDetailsOpen(open); }}>
+                    <SheetTrigger asChild>
+                      <Button type="button" variant="ghost" size="sm" className="xl:hidden">
+                        <InfoIcon />{mode === 'offers' && role === 'buyer' ? 'Make offer' : 'Details'}
+                      </Button>
+                    </SheetTrigger>
+                    <SheetContent aria-describedby={undefined} className="overflow-y-auto overscroll-contain">
+                      <SheetHeader><SheetTitle>Deal details</SheetTitle></SheetHeader>
+                      <div className="px-card-sm pb-card-sm">{details}</div>
+                    </SheetContent>
+                  </Sheet>
+                }
+              />
+              <aside aria-label="Deal details" className="relative hidden min-h-0 overflow-y-auto overscroll-contain xl:block">{details}</aside>
+            </>
+          ) : (
+            <section aria-label="No conversation selected" className={cn('flex flex-col items-center justify-center md:col-span-1 xl:col-span-2', !active && 'max-md:hidden')}>
+              {openId && detail.isPending ? (
+                <Skeleton className="h-full w-full" />
+              ) : (
+                <EmptyState
+                  icon={<CommentIcon />}
+                  title={openId ? "This conversation isn't available" : 'A good deal starts with a conversation'}
+                  action={<Button asChild variant="secondary"><Link to="/search">Browse listings</Link></Button>}
+                >
+                  {openId ? 'Choose another conversation or browse listings.' : 'Choose a conversation, or find something you like and message the seller.'}
+                </EmptyState>
+              )}
+            </section>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../worldstreet/styles/index.css";
 @import "./theme/worldstore-header.css";
+@import "./theme/worldstore-keyboard.css";
 @import "./theme/worldstore-icons.css";
 @import "./theme/worldstore-motion.css";
 

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Outlet, ScrollRestoration, useNavigate } from "react-router-dom";
+import { Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router-dom";
 import { ScrollState } from "@ws/components/three/ScrollState";
 import { Toasts } from "@/components/app/toasts";
 import { registerRuntime } from "@ws/compat/runtime";
@@ -9,6 +9,8 @@ import { ClerkSession } from "@ws/features/auth/ClerkSession";
 import { SignInSheet } from "@ws/features/auth/SignInSheet";
 import { CompareTray } from "@ws/features/compare/CompareTray";
 import { useCanonical } from "@/app/useCanonical";
+import { cn } from "@/lib/utils";
+import { isChatPath } from "@/features/shell/chatPath";
 import { ShopFooter } from "@/features/shell/ShopFooter";
 import { ShopDock } from "@/features/shell/ShopDock";
 import { Header } from "@/features/shell/header/Header";
@@ -44,6 +46,7 @@ function useWarmPages() {
 export default function RootLayout() {
   useCanonical();
   useWarmPages();
+  const chat = isChatPath(useLocation().pathname);
   const { data } = useQuery({
     queryKey: ["ws-shell"],
     queryFn: async () => {
@@ -60,13 +63,13 @@ export default function RootLayout() {
       <ScrollRestoration />
       <ScrollMemory />
       <SmoothScroll />
-      <div className="wsn-dock-space flex min-h-svh flex-col">
-        <SkipLinks />
+      <div data-chat-shell={chat || undefined} className={cn("wsn-dock-space flex flex-col", chat ? "relative h-dvh overflow-clip" : "min-h-svh")}>
+        <SkipLinks footer={!chat} />
         <Header categories={data?.nav ?? []} trending={data?.trending ?? []} />
-        <div className="flex flex-1 flex-col">
+        <div className={cn("flex flex-1 flex-col", chat && "min-h-0")}>
           <Outlet />
         </div>
-        <ShopFooter categories={data?.nav ?? []} />
+        {!chat && <ShopFooter categories={data?.nav ?? []} />}
       </div>
       <ShopDock />
       <CompareTray />

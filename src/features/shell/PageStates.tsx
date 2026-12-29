@@ -122,9 +122,9 @@ export function StoreLoading() {
 
 export function InboxLoading() {
   return (
-    <div role="status" aria-label={t('Loading messages')} className="flex flex-col gap-stack-md">
-      <Skeleton className="h-10 w-48" />
-      <div className="grid h-[calc(100dvh-14rem)] min-h-112 grid-cols-1 grid-rows-1 gap-stack-lg overflow-hidden md:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)_17rem]">
+    <div role="status" aria-label={t('Loading messages')} className="flex min-h-0 flex-1 flex-col gap-stack-md">
+      <Skeleton className="h-10 w-48 shrink-0" />
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 gap-stack-lg overflow-hidden md:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)_17rem]">
         <div className="flex min-h-0 flex-col gap-stack-md">
           <Skeleton className="h-control-md rounded-pill" />
           <Rows count={6} />

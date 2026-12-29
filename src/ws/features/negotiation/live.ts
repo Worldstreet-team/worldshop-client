@@ -15,12 +15,15 @@ const KEYS = {
   thread: (id: string) => ["ws-chat", "thread", id] as const,
 };
 
+export const hasNoStore = (error: unknown) => toApiError(error, "").statusCode === 403;
+
 export function useConversations(role: Role, enabled: boolean) {
   return useQuery({
     queryKey: KEYS.list(sideOf(role)),
     queryFn: () => chatService.list({ side: sideOf(role), limit: 50 }).then((r) => r.data),
     enabled,
-    refetchInterval: 30_000,
+    retry: (count, error) => !hasNoStore(error) && count < 1,
+    refetchInterval: (query) => (hasNoStore(query.state.error) ? false : 30_000),
   });
 }
 
@@ -112,6 +115,13 @@ export function useMarkRead() {
       void client.invalidateQueries({ queryKey: queryKeys.vendorDashboard() });
     },
   });
+}
+
+export function offerErrorText(err: unknown) {
+  const { message, statusCode } = toApiError(err, "");
+  if (statusCode === undefined && /network|timeout/i.test(message)) return "Your offer didn't send. Check your connection and try again.";
+  if (!message || (statusCode ?? 0) >= 500) return "Your offer didn't send. Something went wrong on our side, so try again in a moment.";
+  return `Your offer didn't send. ${message}`;
 }
 
 export const errorText = (err: unknown) => toApiError(err, "Your message didn't send. Try again.").message;

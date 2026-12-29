@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
 import { useAuthRedirect } from '@/features/auth/hooks/useAuthRedirect';
-import { FormSkeleton } from '@/components/app/page-skeleton';
+import { Preloader } from '@/components/app/preloader';
 
 export default function RegisterPage() {
   const { isLoaded, isSignedIn } = useAuth();
@@ -25,5 +25,5 @@ export default function RegisterPage() {
     }
   }, [isLoaded, isSignedIn, toSignUp, returnUrl, navigate, returnUrlParam]);
 
-  return <FormSkeleton label="Redirecting to sign up" />;
+  return <Preloader label="Redirecting to sign up" />;
 }

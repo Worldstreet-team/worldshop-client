@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { storeService, type SubscriptionPlan } from '@/features/stores/api';
 import { billingInterval } from '@/features/stores/model';
 import { RegistrationForm, RegistrationLoading } from '@/features/registration/RegistrationForm';
@@ -10,6 +11,7 @@ import { toast } from '@/shared/store/uiStore';
 export default function VendorRegistration() {
   usePageTitle('Create your store');
   const navigate = useNavigate();
+  const client = useQueryClient();
   const [plan, setPlan] = useState<SubscriptionPlan | null>(null);
   const [checkingStore, setCheckingStore] = useState(true);
 
@@ -44,6 +46,7 @@ export default function VendorRegistration() {
 
   const create = async (data: PlaceForm) => {
     await storeService.createStore({ ...placePayload(data), planCode: plan?.code });
+    void client.invalidateQueries({ queryKey: ['ws-chat', 'list'] });
     toast.success('Store created. Add your products, then activate to go live.');
     navigate('/vendor');
   };

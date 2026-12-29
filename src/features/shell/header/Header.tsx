@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { PlatformSwitcher } from '@/platform-nav/nav/platform-switcher';
 import type { NavCategory } from '@ws/features/shell/categories';
+import { isChatPath } from '../chatPath';
 import { useSpaLinks } from '../useSpaLinks';
 import { AnnouncementBar } from './AnnouncementBar';
 import { HeaderIcons } from './HeaderIcons';
@@ -22,7 +23,7 @@ export function Header({ categories, trending }: Props) {
   const onLinkClick = useSpaLinks();
   const bar = useRef<HTMLElement>(null);
   const { sentinel, compact } = useCompactHeader();
-  const fullScreen = ['/inbox', '/offers'].some((p) => pathname.startsWith(p));
+  const fullScreen = isChatPath(pathname);
   const [reserved, setReserved] = useState<{ width: number; height: number; fullScreen: boolean }>();
 
   useEffect(() => {

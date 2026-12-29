@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeftIcon, CheckIcon, CheckCheckIcon, SendIcon } from '@worldstreet/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Alert } from '@/components/app/alert';
 import { Skeleton } from '@/components/app/skeleton';
 import { cn } from '@/lib/utils';
+import { useKeyboardFrame } from '@/shared/hooks/useKeyboardFrame';
 import { rules } from '@ws/config/marketplace-rules';
 import type { DealListing } from '@ws/features/negotiation/data';
 import { unsafeMessage, type Message, type Role } from '@ws/features/negotiation/model';
@@ -33,12 +34,17 @@ type Props = {
   details: ReactNode;
 };
 
+const hasEarlierPage = () => ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0;
+
 export function Thread({ listing, messages, role, who, backHref, loading, closed, sending, error, onSend, details }: Props) {
+  const navigate = useNavigate();
   const [draft, setDraft] = useDraft(`${role}:${listing.id}`);
   const [acknowledge, setAcknowledge] = useState(false);
   const [now] = useState(Date.now);
   const risky = unsafeMessage(draft);
   const log = useRef<HTMLDivElement>(null);
+  const thread = useRef<HTMLElement>(null);
+  const keyboard = useKeyboardFrame(thread);
 
   const pinned = useRef(true);
   useEffect(() => {
@@ -52,6 +58,23 @@ export function Thread({ listing, messages, role, who, backHref, loading, closed
     pinned.current = true;
     log.current?.scrollTo({ top: log.current.scrollHeight });
   }, [messages.length]);
+  useLayoutEffect(() => {
+    const settle = () => {
+      const el = log.current;
+      if (!el) return;
+      const end = el.scrollHeight - el.clientHeight;
+      if (pinned.current || el.scrollTop > end) el.scrollTop = end;
+    };
+    settle();
+    const timers = [100, 300, 600].map((ms) => window.setTimeout(settle, ms));
+    return () => timers.forEach(window.clearTimeout);
+  }, [keyboard?.height]);
+
+  const goBack = (e: MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !hasEarlierPage()) return;
+    e.preventDefault();
+    navigate(-1);
+  };
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
@@ -61,10 +84,15 @@ export function Thread({ listing, messages, role, who, backHref, loading, closed
   };
 
   return (
-    <section aria-label={`Conversation with ${who.name}`} className="flex min-h-0 min-w-0 flex-col gap-stack-sm">
-      <header className="flex items-center gap-stack-sm">
+    <section
+      ref={thread}
+      aria-label={`Conversation with ${who.name}`}
+      style={keyboard ? { top: keyboard.top, height: keyboard.height } : undefined}
+      className={cn('flex min-h-0 min-w-0 flex-col gap-stack-sm', keyboard && 'fixed inset-x-0 z-overlay bg-canvas px-gutter pt-stack-xs pb-stack-sm')}
+    >
+      <header className={cn('flex shrink-0 items-center gap-stack-sm', keyboard && 'touch-none')}>
         <Button asChild variant="ghost" size="icon" className="md:hidden">
-          <Link to={backHref} aria-label="All conversations"><ArrowLeftIcon /></Link>
+          <Link to={backHref} aria-label="Back" onClick={goBack}><ArrowLeftIcon /></Link>
         </Button>
         <Avatar>
           {who.logo && <AvatarImage src={who.logo} alt="" />}
@@ -77,7 +105,7 @@ export function Thread({ listing, messages, role, who, backHref, loading, closed
         {details}
       </header>
 
-      <Link to={listingHref(listing)} className="flex items-center gap-stack-sm rounded-control bg-surface-hover p-stack-xs hover:bg-surface-strong">
+      <Link data-chat-listing to={listingHref(listing)} className={cn('flex shrink-0 items-center gap-stack-sm rounded-control bg-surface-hover p-stack-xs hover:bg-surface-strong', keyboard && 'touch-none', keyboard?.short && 'hidden')}>
         {listing.photo && <img src={listing.photo.url} alt="" className="size-control-lg shrink-0 rounded-sm object-cover" />}
         <span className="min-w-0">
           <span className="block truncate type-label-sm">{listing.title}</span>
@@ -93,7 +121,7 @@ export function Thread({ listing, messages, role, who, backHref, loading, closed
         aria-label="Messages"
         aria-relevant="additions"
         onScroll={(e) => { const l = e.currentTarget; pinned.current = l.scrollHeight - l.scrollTop - l.clientHeight < 24; }}
-        className="flex min-h-0 flex-1 flex-col gap-stack-xs overflow-y-auto overscroll-contain"
+        className="relative flex min-h-0 flex-1 flex-col gap-stack-xs overflow-y-auto overscroll-contain"
       >
         <p className="text-center type-caption text-fg-muted">Keep the chat on WorldStore, so there&apos;s a record. WorldStore doesn&apos;t handle payment: see the item before you pay.</p>
         {loading && <><Skeleton className="h-10 w-2/3" /><Skeleton className="h-10 w-1/2 self-end" /></>}
@@ -122,7 +150,7 @@ export function Thread({ listing, messages, role, who, backHref, loading, closed
       {closed ? (
         <Alert tone="info">This conversation has been closed by WorldStore.</Alert>
       ) : (
-        <form onSubmit={submit} className="flex flex-col gap-stack-xs">
+        <form onSubmit={submit} className={cn('flex shrink-0 flex-col gap-stack-xs', keyboard && 'touch-none')}>
           {error && <Alert>{error}</Alert>}
           {!loading && !messages.length && (
             <div className="flex gap-stack-xs overflow-x-auto" role="group" aria-label="Suggested questions">
