@@ -9,6 +9,7 @@ import AdminLayout from '@/app/layouts/AdminLayout';
 import AuthLayout from '@/app/layouts/AuthLayout';
 import MallLayout from '@/app/layouts/MallLayout';
 import { PageSkeleton } from '@/components/app/page-skeleton';
+import { Preloader } from '@/components/app/preloader';
 import RouteError from '@/components/app/route-error';
 import ProtectedRoute from '@/features/auth/components/ProtectedRoute';
 import InboxRedirect from '@/features/inbox/InboxRedirect';
@@ -54,6 +55,12 @@ const SubstoreEdit = lazy(() => import('@/features/malls/pages/SubstoreEdit'));
 
 const SuspenseWrapper = ({ children }: { children: React.ReactNode }) => (
   <Suspense fallback={<PageSkeleton />}>
+    {children}
+  </Suspense>
+);
+
+const PreloaderSuspense = ({ children }: { children: React.ReactNode }) => (
+  <Suspense fallback={<Preloader />}>
     {children}
   </Suspense>
 );
@@ -149,18 +156,20 @@ const router = createBrowserRouter([
     ],
   },
   {
+    path: '/auth/login',
+    element: <PreloaderSuspense><LoginPage /></PreloaderSuspense>,
+    errorElement: <RouteError />,
+  },
+  {
+    path: '/auth/register',
+    element: <PreloaderSuspense><RegisterPage /></PreloaderSuspense>,
+    errorElement: <RouteError />,
+  },
+  {
     path: '/auth',
     element: <AuthLayout />,
     errorElement: <RouteError />,
     children: [
-      {
-        path: 'login',
-        element: <LoginPage />,
-      },
-      {
-        path: 'register',
-        element: <RegisterPage />,
-      },
       {
         path: 'forgot-password',
         element: <ForgotPasswordPage />,

@@ -1,0 +1,23 @@
+@media (max-width: 47.99rem), (pointer: coarse) and (max-height: 30rem) {
+  [data-keyboard-open] .wsn-dock {
+    display: none;
+  }
+}
+
+:root:has([data-chat-shell]):has([data-slot="sheet-content"]) .wsn-dock {
+  display: none;
+}
+
+html:has([data-chat-shell]) {
+  overscroll-behavior: none;
+}
+
+@media (max-width: 63.99rem) and (max-height: 30rem) {
+  :root:has([data-chat-shell]) .wsn-dock,
+  [data-chat-shell] [data-chat-listing] {
+    display: none;
+  }
+  [data-chat-shell] {
+    padding-bottom: 0;
+  }
+}

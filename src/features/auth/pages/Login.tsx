@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
 import { useAuthRedirect } from '@/features/auth/hooks/useAuthRedirect';
-import { FormSkeleton } from '@/components/app/page-skeleton';
+import { Preloader } from '@/components/app/preloader';
 
 export default function LoginPage() {
   const location = useLocation();
@@ -29,5 +29,5 @@ export default function LoginPage() {
     }
   }, [isLoaded, isSignedIn, toSignIn, returnUrl, navigate, from, returnUrlParam]);
 
-  return <FormSkeleton label="Redirecting to sign in" />;
+  return <Preloader label="Redirecting to sign in" />;
 }
